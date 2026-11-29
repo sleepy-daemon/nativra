@@ -125,7 +125,13 @@ export function registerUpdateCommand(program: Command) {
           // The default style dependency becomes the project's configured style.
           if (item.type === "style" && !lock.items[item.id] && item.id !== id && config.style && config.style !== item.id) {
             try {
-              item = await client.getItem(config.style, registryOf.get(item.id) ?? "default");
+              const swapped = await client.getItem(config.style, registryOf.get(item.id) ?? "default");
+              // A hand-edited nativra.json could point `style` at a non-style id; refuse it
+              // instead of silently installing a component into style.ts.
+              if (swapped.type !== "style") {
+                throw new Error(`Configured style "${config.style}" is a ${swapped.type}, not a style. Fix nativra.json or run \`nativra style add <id>\`.`);
+              }
+              item = swapped;
               handled.add(item.id);
             } catch (err) {
               console.error(chalk.red(`  ✗ style "${printable(config.style)}": ${printable((err as Error).message)}`));

@@ -117,6 +117,11 @@ export async function applyThemeCss(cwd: string, id: string, styleId?: string): 
     return false;
   }
 
+  // Symlink / containment guards are hardened elsewhere; a failure here means the project tree
+  // has been tampered with. Let it propagate instead of masking it as a styling warning, so the
+  // outer command surfaces the security failure and exits non-zero.
+  const safeTarget = await assertSafeWriteTarget(cwd, targetCss);
+
   try {
     const existingCss = await readFile(targetCss, "utf8");
     const style = getStylePreset(styleId);
@@ -127,7 +132,7 @@ export async function applyThemeCss(cwd: string, id: string, styleId?: string): 
     let seen = 0;
     const replaced = existingCss.replace(THEME_BLOCK_GLOBAL, () => (seen++ === 0 ? block : ""));
     const updatedCss = seen > 0 ? replaced : `${existingCss.trimEnd()}\n\n${block}\n`;
-    await writeFile(await assertSafeWriteTarget(cwd, targetCss), updatedCss, "utf8");
+    await writeFile(safeTarget, updatedCss, "utf8");
     console.log(chalk.green(`  ✓ Wrote the "${id}" theme with the "${style.id}" style into ${targetCss}`));
     return true;
   } catch (err) {

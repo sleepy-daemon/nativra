@@ -161,7 +161,13 @@ export function registerAddCommand(program: Command) {
             // gets that style instead.
             for (const r of resolved) {
               if (r.item.type === "style" && r.item.id !== ref.id && config.style && config.style !== r.item.id) {
-                r.item = await client.getItem(config.style, r.registry);
+                const swapped = await client.getItem(config.style, r.registry);
+                // A hand-edited nativra.json could point `style` at a non-style id; refuse it
+                // instead of silently installing a component into style.ts.
+                if (swapped.type !== "style") {
+                  throw new Error(`Configured style "${config.style}" is a ${swapped.type}, not a style. Fix nativra.json or run \`nativra style add <id>\`.`);
+                }
+                r.item = swapped;
               }
             }
             items = resolved.map((r) => r.item);

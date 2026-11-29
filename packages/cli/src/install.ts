@@ -400,7 +400,7 @@ export function backupDirFor(cwd: string, componentId: string): string {
 export async function createBackup(
   cwd: string,
   componentId: string,
-  filesToModify: Array<{ destPath: string; exists: boolean; contentAfter?: string }>,
+  filesToModify: Array<{ destPath: string; exists: boolean; contentAfter?: string; contentBefore?: string }>,
   lockEntry?: LockEntry
 ): Promise<string> {
   const componentDir = backupDirFor(cwd, componentId);
@@ -409,38 +409,48 @@ export async function createBackup(
   const backupDir = await assertSafeWriteTarget(cwd, join(componentDir, snapshot));
   await mkdir(backupDir, { recursive: true });
 
-  const entries: BackupFileEntry[] = [];
-  for (const [index, { destPath, exists, contentAfter }] of filesToModify.entries()) {
-    const relPath = toLockKey(cwd, destPath);
-    const after = contentAfter !== undefined ? { hashAfter: contentHash(contentAfter) } : {};
-    if (!exists) {
-      entries.push({ projectRelativePath: relPath, stateBefore: "absent", ...after });
-      continue;
+  // Snapshots are all-or-nothing: if any backup write or the manifest write fails partway
+  // through, delete the half-written snapshot dir so the next `rollback` doesn't try to consume
+  // it as the most-recent one and crash on a missing manifest.
+  try {
+    const entries: BackupFileEntry[] = [];
+    for (const [index, { destPath, exists, contentAfter, contentBefore }] of filesToModify.entries()) {
+      const relPath = toLockKey(cwd, destPath);
+      const after = contentAfter !== undefined ? { hashAfter: contentHash(contentAfter) } : {};
+      if (!exists) {
+        entries.push({ projectRelativePath: relPath, stateBefore: "absent", ...after });
+        continue;
+      }
+
+      // Prefer pre-read content: callers that already read the file (audit --fix) can hand it in,
+      // so the backup bytes and the hash the caller recorded come from the exact same read.
+      const localContent = contentBefore ?? (await readFile(destPath, "utf8"));
+      const baseName = destPath.split(/[/\\]/).pop() ?? "file";
+      const backupFileName = `${index}-${baseName}.bak`;
+      await writeFile(join(backupDir, backupFileName), localContent, "utf8");
+      entries.push({
+        projectRelativePath: relPath,
+        backupFileName,
+        stateBefore: "present",
+        sha256: sha256(localContent),
+        ...after,
+      });
     }
 
-    const localContent = await readFile(destPath, "utf8");
-    const baseName = destPath.split(/[/\\]/).pop() ?? "file";
-    const backupFileName = `${index}-${baseName}.bak`;
-    await writeFile(join(backupDir, backupFileName), localContent, "utf8");
-    entries.push({
-      projectRelativePath: relPath,
-      backupFileName,
-      stateBefore: "present",
-      sha256: sha256(localContent),
-      ...after,
-    });
+    const manifest: BackupManifest = {
+      schemaVersion: 1,
+      backupId: `${componentId}/${snapshot}`,
+      componentId,
+      createdAt: new Date().toISOString(),
+      files: entries,
+      ...(lockEntry ? { lockEntry } : {}),
+    };
+    await writeFile(join(backupDir, "manifest.json"), JSON.stringify(manifest, null, 2), "utf8");
+    return manifest.backupId;
+  } catch (err) {
+    await rm(backupDir, { recursive: true, force: true }).catch(() => undefined);
+    throw err;
   }
-
-  const manifest: BackupManifest = {
-    schemaVersion: 1,
-    backupId: `${componentId}/${snapshot}`,
-    componentId,
-    createdAt: new Date().toISOString(),
-    files: entries,
-    ...(lockEntry ? { lockEntry } : {}),
-  };
-  await writeFile(join(backupDir, "manifest.json"), JSON.stringify(manifest, null, 2), "utf8");
-  return manifest.backupId;
 }
 
 /**

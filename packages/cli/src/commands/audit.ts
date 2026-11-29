@@ -290,11 +290,9 @@ export async function planLegacyTouchableFix(cwd: string): Promise<FixResult> {
 export async function applyLegacyTouchableFix(cwd: string, plan: FixResult): Promise<number> {
   if (plan.changed.length === 0) return 0;
   for (const { file } of plan.changed) await assertSafeWriteTarget(cwd, file);
-  await createBackup(
-    cwd,
-    "audit-fix",
-    plan.changed.map((c) => ({ destPath: c.file, exists: true }))
-  );
+  // Read every file once and hand that same content to both the backup and the hash record:
+  // a second read could catch a transient edit (watcher, concurrent CLI) and leave the backup
+  // and the lock-refresh decision disagreeing about what was on disk when the fix ran.
   const previousHashes = new Map<string, string>();
   const previousContent = new Map<string, string>();
   for (const { file } of plan.changed) {
@@ -302,6 +300,16 @@ export async function applyLegacyTouchableFix(cwd: string, plan: FixResult): Pro
     previousContent.set(file, original);
     previousHashes.set(file, contentHash(original));
   }
+  await createBackup(
+    cwd,
+    "audit-fix",
+    plan.changed.map((c) => {
+      const before = previousContent.get(c.file);
+      return before !== undefined
+        ? { destPath: c.file, exists: true as const, contentBefore: before }
+        : { destPath: c.file, exists: true as const };
+    })
+  );
 
   // Mirror executeInstallTransaction: if a mid-loop write fails, restore every file we already
   // rewrote so the project never holds a half-migrated state. The audit-fix backup still exists
@@ -448,13 +456,16 @@ export async function runProjectAudit(cwd: string): Promise<AuditReport> {
       }
     }
 
-    // 4. Count hardcoded hex colors outside theme/token/ui files
+    // 4. Count hardcoded hex colors outside theme/token/ui files. All four CSS/RN forms count —
+    // 3-digit (`#fff`), 4-digit shorthand with alpha (`#fffa`), 6-digit (`#ffffff`) and 8-digit
+    // RGBA (`#ffffff80`): previously anything but 6-digit was invisible to the token-hygiene
+    // score. Longest alternatives come first so 8-hex isn't greedily truncated to 6.
     if (
       !relPath.includes("theme") &&
       !relPath.includes("tokens") &&
       !isNativraManaged
     ) {
-      const hexMatches = content.match(/#[0-9a-fA-F]{6}\b/g) ?? [];
+      const hexMatches = content.match(/#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g) ?? [];
       if (hexMatches.length > 0) {
         hardcodedHexCount += hexMatches.length;
       }

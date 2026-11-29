@@ -209,7 +209,21 @@ export function registerRollbackCommand(program: Command) {
         // pre-0.3 layout: manifest and files live directly in the component dir
         await rm(join(backupDir, "manifest.json"), { force: true });
         for (const entry of manifest.files) {
-          if (entry.backupFileName) await rm(join(backupDir, entry.backupFileName), { force: true });
+          // "absent" entries never have a backup file in a legitimate manifest.
+          if (entry.stateBefore !== "present" || !entry.backupFileName) continue;
+          // A tampered manifest could point `backupFileName` outside the backup dir (e.g.
+          // "../../.ssh/authorized_keys"); contain the rm to this snapshot before touching disk.
+          // The containment check runs OUTSIDE the rm — Phase 1 has already rejected tampered
+          // names, so a throw here is a defensive log, not a silent skip. The rm itself has no
+          // catch: a real I/O failure (EACCES, EBUSY) must surface instead of leaking a .bak.
+          let safeBackupFile: string;
+          try {
+            safeBackupFile = assertChildOfRoot(backupDir, join(backupDir, entry.backupFileName), "backup source file");
+          } catch (err) {
+            console.warn(chalk.yellow(`  ⚠ Skipping tampered backup entry: ${(err as Error).message}`));
+            continue;
+          }
+          await rm(safeBackupFile, { force: true });
         }
       } else {
         await rm(backupDir, { recursive: true, force: true });
