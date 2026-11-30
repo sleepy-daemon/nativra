@@ -29,3 +29,5 @@ apps/native-preview/public/playground-tailwind.js
 
 # Registry built for the docs tests (apps/docs pretest)
 apps/docs/.test-registry/
+
+.idea/
