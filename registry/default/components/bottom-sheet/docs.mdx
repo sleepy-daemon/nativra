@@ -52,7 +52,7 @@ Each snap point must be a number followed by `%`, greater than `0%` and at most 
 
 ## Gestures
 
-- Dragging the sheet resizes it. On release it settles at the nearest snap point, or closes if it was dragged below half the smallest one.
+- Dragging the sheet resizes it between snap points. Below the smallest one, it slides down instead of shrinking, and the backdrop fades as it goes. On release it settles at the nearest snap point, or closes if less than half of the smallest one is still showing.
 - A fast flick carries the sheet on to the next snap point in that direction, or closes it from the smallest one.
 - Tapping the backdrop or pressing the Android back button calls `onClose`.
 

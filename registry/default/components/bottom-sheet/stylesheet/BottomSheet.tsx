@@ -49,8 +49,6 @@ const CLOSE_SPRING_CONFIG = {
 };
 
 const SHEET_BORDER_WIDTH = 1;
-// Smallest height the sheet can be dragged down to before release.
-const MIN_DRAG_HEIGHT = 100;
 // A content-sized sheet never grows past this share of the screen.
 const MAX_CONTENT_HEIGHT_RATIO = 0.9;
 // How far ahead (in seconds) a release is projected at its current speed, so
@@ -106,6 +104,8 @@ export function BottomSheet({
   const [snapIndex, setSnapIndex] = React.useState(0);
   // True between the start of the open animation and the start of the close animation.
   const presented = React.useRef(false);
+  // True while the close animation runs, until the sheet unmounts.
+  const closing = React.useRef(false);
   const rootRef = React.useRef<React.ComponentRef<typeof View>>(null);
 
   // Keyed on the joined string so an inline snapPoints array doesn't re-parse
@@ -134,8 +134,11 @@ export function BottomSheet({
   const height = useSharedValue(0);
   const translateY = useSharedValue(screenHeight);
   const startHeight = useSharedValue(0);
+  const startTranslateY = useSharedValue(0);
   const backdropOpacity = useSharedValue(0);
   const isClosing = useSharedValue(false);
+  // True while the user is dragging the sheet.
+  const isDragging = useSharedValue(false);
   // How far the keyboard overlaps the sheet's window.
   const keyboardOffset = useSharedValue(0);
   // The gesture worklet reads snap points from here so it never sees stale values.
@@ -146,6 +149,7 @@ export function BottomSheet({
   }, [points, snapHeights]);
 
   const handleClosed = React.useCallback(() => {
+    closing.current = false;
     setVisible(false);
     setContentHeight(0);
     setSnapIndex(0);
@@ -166,22 +170,43 @@ export function BottomSheet({
   /* Pan Gesture */
   // onUpdate and onDeactivate only run once the pan has activated, so a tap on
   // the sheet (e.g. on a button inside it) never moves it or the backdrop.
+  // Above the lowest snap point a drag resizes the sheet; below it the sheet
+  // keeps that height and slides down instead, so dragging towards close never
+  // re-lays out the content and the backdrop fades over the sheet's full height.
   const panGesture = usePanGesture({
     onBegin: () => {
       startHeight.value = height.value;
+      startTranslateY.value = translateY.value;
+    },
+
+    onActivate: () => {
+      isDragging.value = true;
+    },
+
+    onFinalize: () => {
+      isDragging.value = false;
     },
 
     onUpdate: (e) => {
       const heights = snapHeights.value;
       if (isClosing.value || heights.length === 0) return;
 
-      const floor = Math.min(MIN_DRAG_HEIGHT, heights[0] / 2);
-      height.value = Math.max(floor, Math.min(screenHeight, startHeight.value - e.translationY));
+      const minHeight = heights[0];
+      // How much of the sheet the drag would leave on screen.
+      const shown = startHeight.value - startTranslateY.value - e.translationY;
+
+      if (shown >= minHeight) {
+        height.value = Math.min(screenHeight, shown);
+        translateY.value = 0;
+      } else {
+        height.value = minHeight;
+        translateY.value = Math.min(minHeight, minHeight - shown);
+      }
 
       backdropOpacity.value = interpolate(
-        height.value,
-        [floor, heights[0]],
-        [0, 1],
+        translateY.value,
+        [0, minHeight],
+        [1, 0],
         Extrapolation.CLAMP,
       );
     },
@@ -191,7 +216,7 @@ export function BottomSheet({
       if (isClosing.value || heights.length === 0) return;
 
       // Where the sheet would come to rest if it kept moving at release speed.
-      const projected = height.value - e.velocityY * FLICK_PROJECTION;
+      const projected = height.value - translateY.value - e.velocityY * FLICK_PROJECTION;
 
       if (projected < heights[0] * 0.5) {
         runOnJS(onClose)();
@@ -211,8 +236,11 @@ export function BottomSheet({
         }
       }
 
-      // Animate sheet to nearest snap point, carrying the release speed
-      height.value = withSpring(heights[nearestIndex], { ...SPRING_CONFIG, velocity: -e.velocityY });
+      // Animate sheet to nearest snap point, carrying the release speed into
+      // whichever value the drag was moving.
+      const sliding = translateY.value > 0;
+      height.value = withSpring(heights[nearestIndex], { ...SPRING_CONFIG, velocity: sliding ? 0 : -e.velocityY });
+      translateY.value = withSpring(0, { ...SPRING_CONFIG, velocity: sliding ? e.velocityY : 0 });
       backdropOpacity.value = withSpring(1, SPRING_CONFIG);
       runOnJS(setSnapIndex)(nearestIndex);
     },
@@ -288,6 +316,7 @@ export function BottomSheet({
 
       if (!presented.current) {
         presented.current = true;
+        closing.current = false;
         isClosing.value = false;
         setSnapIndex(0);
 
@@ -297,12 +326,14 @@ export function BottomSheet({
         translateY.value = Math.min(translateY.value, minPoint);
         translateY.value = withSpring(0, SPRING_CONFIG);
         backdropOpacity.value = withTiming(1, { duration: 200 });
-      } else if (fitsContent) {
-        // Content changed size while open.
+      } else if (fitsContent && !isDragging.value) {
+        // Content changed size while open. Skipped mid-drag so it doesn't fight
+        // the finger; the release snaps to the updated height instead.
         height.value = withSpring(minPoint, SPRING_CONFIG);
       }
     } else if (presented.current) {
       presented.current = false;
+      closing.current = true;
       isClosing.value = true;
       Keyboard.dismiss();
 
@@ -313,11 +344,14 @@ export function BottomSheet({
           runOnJS(handleClosed)();
         }
       });
-    } else if (visible) {
-      // Closed before the open animation started.
+    } else if (visible && !closing.current) {
+      // Closed before the open animation started. Not while the close
+      // animation runs: a content-sized sheet re-runs this effect when its
+      // content resizes (e.g. the parent resetting its form on close), and
+      // unmounting here would cut the animation short.
       handleClosed();
     }
-  }, [isOpen, visible, points, minPoint, fitsContent, screenHeight, height, translateY, backdropOpacity, isClosing, handleClosed]);
+  }, [isOpen, visible, points, minPoint, fitsContent, screenHeight, height, translateY, backdropOpacity, isClosing, isDragging, handleClosed]);
 
   if (!visible) return null;
 
