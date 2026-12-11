@@ -40,7 +40,7 @@
     "@nativra/config": "workspace:*",
     "@nativra/native-preview": "workspace:*",
     "@nativra/registry-builder": "workspace:*",
-    "@types/node": "^22.10.1",
+    "@types/node": "^26.6.11",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "~6.3.0",
