@@ -1,13 +1,86 @@
 import * as React from "react";
-import { View, Text, Modal, Pressable } from "react-native";
+import {
+  Keyboard,
+  type KeyboardEvent,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { GestureDetector, GestureHandlerRootView, usePanGesture } from "react-native-gesture-handler";
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
+import { runOnJS } from "react-native-worklets";
+import { elevation, themeStyle } from "@/hooks/use-theme-colors";
 import { cn } from "@/lib/utils";
+
+/** A height as a percentage of the screen, greater than 0 and at most 100, e.g. "50%". */
+export type SnapPoint = `${number}%`;
 
 export interface BottomSheetProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
   children: React.ReactNode;
+  /** Heights as screen percentages, e.g. ["40%", "90%"]. Omit to fit the content. */
+  snapPoints?: SnapPoint[];
   className?: string;
+}
+
+const SPRING_CONFIG = {
+  damping: 22,
+  stiffness: 180,
+  mass: 0.8,
+};
+
+const CLOSE_SPRING_CONFIG = {
+  ...SPRING_CONFIG,
+  mass: SPRING_CONFIG.mass / 2,
+};
+
+// Matches the panel's `border-t`.
+const SHEET_BORDER_WIDTH = 1;
+// A content-sized sheet never grows past this share of the screen.
+const MAX_CONTENT_HEIGHT_RATIO = 0.9;
+// How far ahead (in seconds) a release is projected at its current speed, so
+// a fast flick carries the sheet to the next snap point or closes it.
+const FLICK_PROJECTION = 0.15;
+// Android's keyboard events carry no duration.
+const KEYBOARD_FALLBACK_DURATION = 250;
+
+const SNAP_POINT_PATTERN = /^\d+(\.\d+)?%$/;
+
+/**
+ * Converts snap points to fractions of the screen (0–1], sorted and
+ * de-duplicated. Invalid entries are dropped with a dev warning; the type
+ * catches most of them, but not "0%", "150%" or "-10%".
+ */
+function parseSnapPoints(snapPoints: readonly string[] | undefined): number[] {
+  if (!snapPoints) return [];
+
+  const fractions = new Set<number>();
+  for (const point of snapPoints) {
+    const value = SNAP_POINT_PATTERN.test(point) ? parseFloat(point) : NaN;
+
+    if (value > 0 && value <= 100) {
+      fractions.add(value / 100);
+    } else if (__DEV__) {
+      console.warn(
+        `BottomSheet: ignoring snap point "${point}". Snap points must be percentages greater than 0% and at most 100%, e.g. "50%".`,
+      );
+    }
+  }
+
+  return [...fractions].sort((a, b) => a - b);
 }
 
 export function BottomSheet({
@@ -15,48 +88,347 @@ export function BottomSheet({
   onClose,
   title,
   children,
+  snapPoints,
   className,
 }: BottomSheetProps) {
-  if (!isOpen) return null;
+  const screenHeight = useWindowDimensions().height;
+
+  const [visible, setVisible] = React.useState(isOpen);
+  // Natural height of the sheet's content (handle, title, children, padding).
+  // Reset on close so a reopen measures the current content.
+  const [contentHeight, setContentHeight] = React.useState(0);
+  // Snap point the sheet rests at, for screen readers.
+  const [snapIndex, setSnapIndex] = React.useState(0);
+  // True between the start of the open animation and the start of the close animation.
+  const presented = React.useRef(false);
+  // True while the close animation runs, until the sheet unmounts.
+  const closing = React.useRef(false);
+  const rootRef = React.useRef<React.ComponentRef<typeof View>>(null);
+
+  // Keyed on the joined string so an inline snapPoints array doesn't re-parse
+  // (and re-warn) on every render.
+  const snapPointsKey = snapPoints?.join("|");
+  const snapFractions = React.useMemo(
+    () => parseSnapPoints(snapPointsKey?.split("|")),
+    [snapPointsKey],
+  );
+  // With no valid snap points the sheet fits its content.
+  const fitsContent = snapFractions.length === 0;
+
+  const points = React.useMemo(() => {
+    if (fitsContent) {
+      if (contentHeight === 0) return null;
+      return [Math.min(contentHeight + SHEET_BORDER_WIDTH, screenHeight * MAX_CONTENT_HEIGHT_RATIO)];
+    }
+
+    return snapFractions.map((fraction) => screenHeight * fraction);
+  }, [fitsContent, snapFractions, screenHeight, contentHeight]);
+
+  const minPoint = points?.[0] ?? 0;
+
+  // While not presented the sheet is parked below the screen, so a frame
+  // rendered before the open animation starts never shows it.
+  const height = useSharedValue(0);
+  const translateY = useSharedValue(screenHeight);
+  const startHeight = useSharedValue(0);
+  const startTranslateY = useSharedValue(0);
+  const backdropOpacity = useSharedValue(0);
+  const isClosing = useSharedValue(false);
+  // True while the user is dragging the sheet.
+  const isDragging = useSharedValue(false);
+  // How far the keyboard overlaps the sheet's window.
+  const keyboardOffset = useSharedValue(0);
+  // The gesture worklet reads snap points from here so it never sees stale values.
+  const snapHeights = useSharedValue<number[]>(points ?? []);
+
+  React.useEffect(() => {
+    snapHeights.value = points ?? [];
+  }, [points, snapHeights]);
+
+  const handleClosed = React.useCallback(() => {
+    closing.current = false;
+    setVisible(false);
+    setContentHeight(0);
+    setSnapIndex(0);
+  }, []);
+
+  /* Animated Styles */
+  // Reanimated views take only animated styles; the classes sit on plain Views inside them.
+  const animatedStyle = useAnimatedStyle(() => ({
+    // Above the keyboard there is less room; the sheet shrinks rather than
+    // pushing its top off-screen.
+    height: Math.min(height.value, screenHeight - keyboardOffset.value),
+    transform: [{ translateY: translateY.value - keyboardOffset.value }],
+  }));
+
+  const animatedBackdropStyle = useAnimatedStyle(() => ({
+    opacity: backdropOpacity.value,
+  }));
+
+  /* Pan Gesture */
+  // onUpdate and onDeactivate only run once the pan has activated, so a tap on
+  // the sheet (e.g. on a button inside it) never moves it or the backdrop.
+  // Above the lowest snap point a drag resizes the sheet; below it the sheet
+  // keeps that height and slides down instead, so dragging towards close never
+  // re-lays out the content and the backdrop fades over the sheet's full height.
+  const panGesture = usePanGesture({
+    onBegin: () => {
+      startHeight.value = height.value;
+      startTranslateY.value = translateY.value;
+    },
+
+    onActivate: () => {
+      isDragging.value = true;
+    },
+
+    onFinalize: () => {
+      isDragging.value = false;
+    },
+
+    onUpdate: (e) => {
+      const heights = snapHeights.value;
+      if (isClosing.value || heights.length === 0) return;
+
+      const minHeight = heights[0];
+      // How much of the sheet the drag would leave on screen.
+      const shown = startHeight.value - startTranslateY.value - e.translationY;
+
+      if (shown >= minHeight) {
+        height.value = Math.min(screenHeight, shown);
+        translateY.value = 0;
+      } else {
+        height.value = minHeight;
+        translateY.value = Math.min(minHeight, minHeight - shown);
+      }
+
+      backdropOpacity.value = interpolate(
+        translateY.value,
+        [0, minHeight],
+        [1, 0],
+        Extrapolation.CLAMP,
+      );
+    },
+
+    onDeactivate: (e) => {
+      const heights = snapHeights.value;
+      if (isClosing.value || heights.length === 0) return;
+
+      // Where the sheet would come to rest if it kept moving at release speed.
+      const projected = height.value - translateY.value - e.velocityY * FLICK_PROJECTION;
+
+      if (projected < heights[0] * 0.5) {
+        runOnJS(onClose)();
+        return;
+      }
+
+      // Find nearest snap point
+      let nearestIndex = 0;
+      let nearestDistance = Math.abs(projected - heights[0]);
+
+      for (let i = 1; i < heights.length; i++) {
+        const distance = Math.abs(projected - heights[i]);
+
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestIndex = i;
+        }
+      }
+
+      // Animate sheet to nearest snap point, carrying the release speed into
+      // whichever value the drag was moving.
+      const sliding = translateY.value > 0;
+      height.value = withSpring(heights[nearestIndex], { ...SPRING_CONFIG, velocity: sliding ? 0 : -e.velocityY });
+      translateY.value = withSpring(0, { ...SPRING_CONFIG, velocity: sliding ? e.velocityY : 0 });
+      backdropOpacity.value = withSpring(1, SPRING_CONFIG);
+      runOnJS(setSnapIndex)(nearestIndex);
+    },
+  });
+
+  /* Accessibility */
+  const hasSnapPoints = points !== null && points.length > 1;
+
+  const snapTo = (index: number) => {
+    if (!points || index < 0 || index >= points.length) return;
+
+    height.value = withSpring(points[index], SPRING_CONFIG);
+    backdropOpacity.value = withSpring(1, SPRING_CONFIG);
+    setSnapIndex(index);
+  };
+
+  const onHandleAccessibilityAction = (actionName: string) => {
+    switch (actionName) {
+      case "increment":
+        snapTo(snapIndex + 1);
+        break;
+      case "decrement":
+        snapTo(snapIndex - 1);
+        break;
+      case "activate":
+      case "dismiss":
+        onClose();
+        break;
+    }
+  };
+
+  /* Keyboard */
+  React.useEffect(() => {
+    if (!visible) return;
+
+    const onShow = (e: KeyboardEvent) => {
+      const duration = e.duration || KEYBOARD_FALLBACK_DURATION;
+
+      // Lift by the overlap with the sheet's window rather than the keyboard's
+      // height, so a window the OS already shrank isn't lifted twice.
+      rootRef.current?.measureInWindow((_x, y, _width, windowHeight) => {
+        const overlap = Math.max(0, y + windowHeight - e.endCoordinates.screenY);
+        keyboardOffset.value = withTiming(overlap, { duration });
+      });
+    };
+
+    const onHide = (e: KeyboardEvent | undefined) => {
+      keyboardOffset.value = withTiming(0, { duration: e?.duration || KEYBOARD_FALLBACK_DURATION });
+    };
+
+    // iOS sends "will" events as the keyboard starts moving, so the sheet moves
+    // with it; Android only sends "did" events.
+    const ios = Platform.OS === "ios";
+    const showSub = Keyboard.addListener(ios ? "keyboardWillShow" : "keyboardDidShow", onShow);
+    const hideSub = Keyboard.addListener(ios ? "keyboardWillHide" : "keyboardDidHide", onHide);
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+      keyboardOffset.value = 0;
+    };
+  }, [visible, keyboardOffset]);
+
+  /* Open and close animations */
+  React.useEffect(() => {
+    if (isOpen) {
+      // Mount the modal first; the sheet stays off-screen until it is measured.
+      if (!visible) {
+        setVisible(true);
+        return;
+      }
+      if (points === null) return;
+
+      if (!presented.current) {
+        presented.current = true;
+        closing.current = false;
+        isClosing.value = false;
+        setSnapIndex(0);
+
+        // Size the sheet before it slides in, then start it just below the
+        // screen edge (or wherever an interrupted close left it).
+        height.value = minPoint;
+        translateY.value = Math.min(translateY.value, minPoint);
+        translateY.value = withSpring(0, SPRING_CONFIG);
+        backdropOpacity.value = withTiming(1, { duration: 200 });
+      } else if (fitsContent && !isDragging.value) {
+        // Content changed size while open. Skipped mid-drag so it doesn't fight
+        // the finger; the release snaps to the updated height instead.
+        height.value = withSpring(minPoint, SPRING_CONFIG);
+      }
+    } else if (presented.current) {
+      presented.current = false;
+      closing.current = true;
+      isClosing.value = true;
+      Keyboard.dismiss();
+
+      backdropOpacity.value = withTiming(0, { duration: 100 });
+      translateY.value = withSpring(height.value, CLOSE_SPRING_CONFIG, (finished) => {
+        if (finished) {
+          translateY.value = screenHeight;
+          runOnJS(handleClosed)();
+        }
+      });
+    } else if (visible && !closing.current) {
+      // Closed before the open animation started. Not while the close
+      // animation runs: a content-sized sheet re-runs this effect when its
+      // content resizes (e.g. the parent resetting its form on close), and
+      // unmounting here would cut the animation short.
+      handleClosed();
+    }
+  }, [isOpen, visible, points, minPoint, fitsContent, screenHeight, height, translateY, backdropOpacity, isClosing, isDragging, handleClosed]);
+
+  if (!visible) return null;
 
   return (
-    <Modal
-      transparent
-      visible={isOpen}
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      {/* accessibilityViewIsModal: VoiceOver stays inside the sheet, like Dialog and Select. */}
-      <View className="flex-1 justify-end bg-scrim" accessibilityViewIsModal>
-        {/* Backdrop Dismiss */}
-        <Pressable accessibilityRole="button"
-          className="absolute inset-0"
-          onPress={onClose}
-          accessibilityLabel="Dismiss bottom sheet"
-        />
-
-        {/* Sheet Content Panel */}
+    <Modal transparent visible={visible} onRequestClose={onClose}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        {/* accessibilityViewIsModal: VoiceOver stays inside the sheet, like Dialog and Select.
+            onAccessibilityEscape: the VoiceOver two-finger scrub dismisses it. */}
         <View
-          className={cn(
-            "w-full rounded-t-surface border-t border-border bg-card sp-p-6 sp-pb-10 shadow-2xl",
-            className
-          )}
+          ref={rootRef}
+          className="flex-1 justify-end"
+          accessibilityViewIsModal
+          onAccessibilityEscape={onClose}
         >
-          {/* Grab Handle */}
-          <View className="mb-4 items-center">
-            <View className="h-1.5 w-12 rounded-full bg-muted" />
-          </View>
+          {/* Animated Backdrop */}
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, animatedBackdropStyle]}>
+            <View className="flex-1 bg-scrim" />
+          </Animated.View>
 
-          {title && (
-            <Text className="mb-4 type-base weight-title text-foreground">
-              {title}
-            </Text>
-          )}
+          {/* Backdrop Dismiss: hidden from screen readers, which dismiss from the handle instead. */}
+          <Pressable
+            accessible={false}
+            importantForAccessibility="no"
+            className="absolute inset-0"
+            onPress={onClose}
+          />
 
-          {children}
+          {/* Sheet Content Panel */}
+          <GestureDetector gesture={panGesture}>
+            <Animated.View style={[{ width: "100%" }, animatedStyle]}>
+              <View
+                className={cn("flex-1 rounded-t-surface border-t border-border bg-card", className)}
+                style={[elevation("overlay"), { shadowOffset: { width: 0, height: -themeStyle.shadow.overlay.offsetY } }]}
+              >
+                {/* Clips content while the sheet is shorter than it; kept off the
+                    shadowed panel so iOS still draws the shadow. */}
+                <View className="flex-1 overflow-hidden rounded-t-surface">
+                  {/* Not flex-sized, so it reports its natural height whatever
+                      height the sheet is animated to. */}
+                  <View
+                    className="sp-p-6 sp-pb-10"
+                    onLayout={(event) => {
+                      const measured = event.nativeEvent.layout.height;
+                      setContentHeight((prev) => (Math.abs(prev - measured) < 0.5 ? prev : measured));
+                    }}
+                  >
+                    {/* Grab Handle: resizes between snap points and dismisses for screen readers. */}
+                    <View
+                      className="mb-4 items-center"
+                      accessible
+                      accessibilityRole={hasSnapPoints ? "adjustable" : "button"}
+                      accessibilityLabel="Sheet grabber"
+                      accessibilityHint={hasSnapPoints ? "Adjust to resize the sheet" : "Double-tap to dismiss"}
+                      accessibilityValue={
+                        hasSnapPoints ? { text: `${Math.round(snapFractions[snapIndex] * 100)}% of screen` } : undefined
+                      }
+                      accessibilityActions={[
+                        ...(hasSnapPoints ? [{ name: "increment" }, { name: "decrement" }] : [{ name: "activate" }]),
+                        { name: "dismiss", label: "Dismiss" },
+                      ]}
+                      onAccessibilityAction={(event) => onHandleAccessibilityAction(event.nativeEvent.actionName)}
+                    >
+                      <View className="h-1.5 w-12 rounded-full bg-muted" />
+                    </View>
+
+                    {title && (
+                      <Text className="mb-4 type-base weight-title text-foreground" accessibilityRole="header">
+                        {title}
+                      </Text>
+                    )}
+
+                    {children}
+                  </View>
+                </View>
+              </View>
+            </Animated.View>
+          </GestureDetector>
         </View>
-      </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
-

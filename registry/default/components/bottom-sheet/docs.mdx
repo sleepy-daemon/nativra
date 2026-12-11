@@ -1,6 +1,18 @@
 # Bottom Sheet
 
-A sliding modal surface anchored to the bottom of the screen.
+A sliding modal surface anchored to the bottom of the screen. Drag it between snap points, flick it down or tap the backdrop to dismiss it.
+
+## Installation
+
+The sheet animates with Reanimated and drags with Gesture Handler. The CLI installs these peer packages for you:
+
+- `react-native-gesture-handler`
+- `react-native-reanimated`
+- `react-native-worklets`
+
+In Expo projects, `babel-preset-expo` configures the worklets Babel plugin automatically. In bare React Native projects, add `react-native-worklets/plugin` as the last entry in `plugins` in your `babel.config.js`.
+
+The sheet renders its own `GestureHandlerRootView` inside its modal, so you don't need to wrap your app for it.
 
 ## Usage
 
@@ -24,3 +36,50 @@ export default function Example() {
 }
 ```
 
+## Snap points
+
+Without `snapPoints`, the sheet sizes itself to its content, up to 90% of the screen height.
+
+Pass `snapPoints` to give it fixed heights instead, as percentages of the screen. The sheet opens at the smallest one, and the user drags between them:
+
+```tsx
+<BottomSheet isOpen={open} onClose={() => setOpen(false)} snapPoints={["40%", "90%"]}>
+  {/* ... */}
+</BottomSheet>
+```
+
+Each snap point must be a number followed by `%`, greater than `0%` and at most `100%`. TypeScript rejects values like `"50"` or `"half"`. Out-of-range values such as `"0%"` or `"150%"` are ignored, with a warning in development. If none are valid, the sheet fits its content.
+
+## Gestures
+
+- Dragging the sheet resizes it between snap points. Below the smallest one, it slides down instead of shrinking, and the backdrop fades as it goes. On release it settles at the nearest snap point, or closes if less than half of the smallest one is still showing.
+- A fast flick carries the sheet on to the next snap point in that direction, or closes it from the smallest one.
+- Tapping the backdrop or pressing the Android back button calls `onClose`.
+
+The whole sheet responds to dragging. Content taller than the sheet is clipped, so put long content in a `ScrollView`.
+
+## Keyboard
+
+When a text input inside the sheet opens the keyboard, the sheet moves up above it. If the sheet doesn't fit above the keyboard, it shrinks and clips its content, so put inputs near the top or inside a `ScrollView`. The keyboard is dismissed when the sheet closes.
+
+## Safe areas
+
+The sheet doesn't add safe-area insets. Pad its content with `useSafeAreaInsets()` from `react-native-safe-area-context` if it needs to clear the home indicator.
+
+## Accessibility
+
+- The title is announced as a header.
+- VoiceOver stays inside the open sheet, and the two-finger scrub gesture dismisses it.
+- The grab handle is a screen reader control. With several snap points, it is adjustable: swipe up or down to move between them. With a single height, double-tapping it dismisses the sheet. It always offers a "Dismiss" action.
+- The backdrop is hidden from screen readers. They dismiss from the handle instead.
+
+## Props
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `isOpen` | `boolean` | Whether the sheet is shown. |
+| `onClose` | `() => void` | Called when the user dismisses the sheet. Set `isOpen` to `false` in it. |
+| `title` | `string` | Optional heading above the content. |
+| `children` | `ReactNode` | Sheet content. |
+| `snapPoints` | `` `${number}%`[] `` | Heights as screen percentages. Omit to fit the content. |
+| `style` / `className` | `StyleProp<ViewStyle>` / `string` | Extra styles for the sheet panel (StyleSheet / NativeWind). Put padding on your content, not here. |
