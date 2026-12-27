@@ -35,7 +35,11 @@
       "registry": "default"
     }
   ],
-  "npmDependencies": [],
+  "npmDependencies": [
+    { "package": "react-native-gesture-handler", "version": "~3.3.0" },
+    { "package": "react-native-reanimated", "version": "~4.7.1" },
+    { "package": "react-native-worklets", "version": "~0.13.0" }
+  ],
   "tags": [
     "drawer",
     "modal",

@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { PREVIEW_FIXTURES, type PreviewProps, type PreviewFixture } from "@nativra/preview-runtime";
 import {
   Accordion,
@@ -685,6 +686,7 @@ function InteractiveBottomSheet(p: PreviewProps) {
         isOpen={open}
         onClose={() => setOpen(false)}
         title={title}
+        snapPoints={["50%"]}
       >
         <View style={{ padding: 20, gap: 12 }}>
           <DemoText style={{ fontSize: 16, fontWeight: "700" }}>Native Bottom Sheet Modal</DemoText>
@@ -1380,141 +1382,143 @@ export default function App() {
   );
 
   return (
-    <SafeAreaProvider initialMetrics={DEFAULT_WEB_INSETS}>
-      <SafeAreaView style={[styles.root, { backgroundColor: theme.bg }]}>
-        <StatusBar style={isDark ? "light" : "dark"} />
+      <GestureHandlerRootView style={{flex: 1}}>
+        <SafeAreaProvider initialMetrics={DEFAULT_WEB_INSETS}>
+          <SafeAreaView style={[styles.root, { backgroundColor: theme.bg }]}>
+            <StatusBar style={isDark ? "light" : "dark"} />
 
-        {/* Web Top Navigation Toolbar */}
-        {Platform.OS === "web" && (
-          <View style={[styles.webTopBar, { backgroundColor: theme.topBarBg, borderColor: theme.topBarBorder }]}>
-            <View style={styles.webTopBarInner}>
-              <View style={styles.webTopLeft}>
-                <Image source={require("./assets/icon.png")} style={{ width: 30, height: 30, borderRadius: 8 }} resizeMode="contain" />
-                <Text style={[styles.webTopTitle, { color: theme.textPrimary }]}>Nativra Preview</Text>
-                <View style={[styles.badgePill, { backgroundColor: theme.accentSubtle }]}>
-                  <View style={[styles.statusDot, { backgroundColor: theme.accent }]} />
-                  <Text style={[styles.badgeText, { color: theme.accent }]}>Expo 52</Text>
-                </View>
-              </View>
+            {/* Web Top Navigation Toolbar */}
+            {Platform.OS === "web" && (
+              <View style={[styles.webTopBar, { backgroundColor: theme.topBarBg, borderColor: theme.topBarBorder }]}>
+                <View style={styles.webTopBarInner}>
+                  <View style={styles.webTopLeft}>
+                    <Image source={require("./assets/icon.png")} style={{ width: 30, height: 30, borderRadius: 8 }} resizeMode="contain" />
+                    <Text style={[styles.webTopTitle, { color: theme.textPrimary }]}>Nativra Preview</Text>
+                    <View style={[styles.badgePill, { backgroundColor: theme.accentSubtle }]}>
+                      <View style={[styles.statusDot, { backgroundColor: theme.accent }]} />
+                      <Text style={[styles.badgeText, { color: theme.accent }]}>Expo 52</Text>
+                    </View>
+                  </View>
 
-              <View style={styles.webTopRight}>
-                {/* Viewport Switcher */}
-                <View style={styles.segmentedRow}>
-                  <Pressable
-                    onPress={() => setViewMode("phone")}
-                    style={[
-                      styles.segmentItem,
-                      viewMode === "phone" && [styles.segmentActive, { backgroundColor: theme.pillActiveBg }],
-                    ]}
-                  >
-                    <Text style={[styles.segmentText, { color: viewMode === "phone" ? theme.pillActiveText : theme.textSecondary }]}>
-                      📱 Phone Frame
-                    </Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={() => setViewMode("grid")}
-                    style={[
-                      styles.segmentItem,
-                      viewMode === "grid" && [styles.segmentActive, { backgroundColor: theme.pillActiveBg }],
-                    ]}
-                  >
-                    <Text style={[styles.segmentText, { color: viewMode === "grid" ? theme.pillActiveText : theme.textSecondary }]}>
-                      💻 Wide View
-                    </Text>
-                  </Pressable>
-                </View>
+                  <View style={styles.webTopRight}>
+                    {/* Viewport Switcher */}
+                    <View style={styles.segmentedRow}>
+                      <Pressable
+                        onPress={() => setViewMode("phone")}
+                        style={[
+                          styles.segmentItem,
+                          viewMode === "phone" && [styles.segmentActive, { backgroundColor: theme.pillActiveBg }],
+                        ]}
+                      >
+                        <Text style={[styles.segmentText, { color: viewMode === "phone" ? theme.pillActiveText : theme.textSecondary }]}>
+                          📱 Phone Frame
+                        </Text>
+                      </Pressable>
+                      <Pressable
+                        onPress={() => setViewMode("grid")}
+                        style={[
+                          styles.segmentItem,
+                          viewMode === "grid" && [styles.segmentActive, { backgroundColor: theme.pillActiveBg }],
+                        ]}
+                      >
+                        <Text style={[styles.segmentText, { color: viewMode === "grid" ? theme.pillActiveText : theme.textSecondary }]}>
+                          💻 Wide View
+                        </Text>
+                      </Pressable>
+                    </View>
 
-                {/* Theme Switcher */}
-                <View style={styles.segmentedRow}>
-                  <Pressable
-                    onPress={() => setThemePreference("dark")}
-                    style={[
-                      styles.segmentItem,
-                      themePreference === "dark" && [styles.segmentActive, { backgroundColor: theme.pillActiveBg }],
-                    ]}
-                  >
-                    <Text style={[styles.segmentText, { color: themePreference === "dark" ? theme.pillActiveText : theme.textSecondary }]}>
-                      🌙 Dark
-                    </Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={() => setThemePreference("light")}
-                    style={[
-                      styles.segmentItem,
-                      themePreference === "light" && [styles.segmentActive, { backgroundColor: theme.pillActiveBg }],
-                    ]}
-                  >
-                    <Text style={[styles.segmentText, { color: themePreference === "light" ? theme.pillActiveText : theme.textSecondary }]}>
-                      ☀️ Light
-                    </Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={() => setThemePreference("system")}
-                    style={[
-                      styles.segmentItem,
-                      themePreference === "system" && [styles.segmentActive, { backgroundColor: theme.pillActiveBg }],
-                    ]}
-                  >
-                    <Text style={[styles.segmentText, { color: themePreference === "system" ? theme.pillActiveText : theme.textSecondary }]}>
-                      ⚙ Auto
-                    </Text>
-                  </Pressable>
-                </View>
-              </View>
-            </View>
-          </View>
-        )}
-
-        {/* Content Shell */}
-        {Platform.OS === "web" && viewMode === "phone" ? (
-          <View style={styles.webContainer}>
-            <View style={[styles.phoneShell, { borderColor: theme.shellBorder, backgroundColor: theme.bg }]}>
-              {/* iPhone Dynamic Island & Status Bar */}
-              <View style={styles.phoneHeaderBar}>
-                <Text style={[styles.phoneClockText, { color: theme.textPrimary }]}>9:41</Text>
-                <View style={styles.dynamicIsland}>
-                  <View style={styles.cameraLens} />
-                </View>
-                <View style={styles.phoneStatusIcons}>
-                  <Text style={[styles.phoneIconText, { color: theme.textPrimary }]}>5G</Text>
-                  <View style={[styles.batteryPill, { borderColor: theme.textPrimary }]}>
-                    <View style={[styles.batteryFill, { backgroundColor: theme.textPrimary }]} />
+                    {/* Theme Switcher */}
+                    <View style={styles.segmentedRow}>
+                      <Pressable
+                        onPress={() => setThemePreference("dark")}
+                        style={[
+                          styles.segmentItem,
+                          themePreference === "dark" && [styles.segmentActive, { backgroundColor: theme.pillActiveBg }],
+                        ]}
+                      >
+                        <Text style={[styles.segmentText, { color: themePreference === "dark" ? theme.pillActiveText : theme.textSecondary }]}>
+                          🌙 Dark
+                        </Text>
+                      </Pressable>
+                      <Pressable
+                        onPress={() => setThemePreference("light")}
+                        style={[
+                          styles.segmentItem,
+                          themePreference === "light" && [styles.segmentActive, { backgroundColor: theme.pillActiveBg }],
+                        ]}
+                      >
+                        <Text style={[styles.segmentText, { color: themePreference === "light" ? theme.pillActiveText : theme.textSecondary }]}>
+                          ☀️ Light
+                        </Text>
+                      </Pressable>
+                      <Pressable
+                        onPress={() => setThemePreference("system")}
+                        style={[
+                          styles.segmentItem,
+                          themePreference === "system" && [styles.segmentActive, { backgroundColor: theme.pillActiveBg }],
+                        ]}
+                      >
+                        <Text style={[styles.segmentText, { color: themePreference === "system" ? theme.pillActiveText : theme.textSecondary }]}>
+                          ⚙ Auto
+                        </Text>
+                      </Pressable>
+                    </View>
                   </View>
                 </View>
               </View>
+            )}
 
-              {/* Inner Mobile Screen */}
-              <View style={styles.phoneScreen}>{renderContent()}</View>
+            {/* Content Shell */}
+            {Platform.OS === "web" && viewMode === "phone" ? (
+              <View style={styles.webContainer}>
+                <View style={[styles.phoneShell, { borderColor: theme.shellBorder, backgroundColor: theme.bg }]}>
+                  {/* iPhone Dynamic Island & Status Bar */}
+                  <View style={styles.phoneHeaderBar}>
+                    <Text style={[styles.phoneClockText, { color: theme.textPrimary }]}>9:41</Text>
+                    <View style={styles.dynamicIsland}>
+                      <View style={styles.cameraLens} />
+                    </View>
+                    <View style={styles.phoneStatusIcons}>
+                      <Text style={[styles.phoneIconText, { color: theme.textPrimary }]}>5G</Text>
+                      <View style={[styles.batteryPill, { borderColor: theme.textPrimary }]}>
+                        <View style={[styles.batteryFill, { backgroundColor: theme.textPrimary }]} />
+                      </View>
+                    </View>
+                  </View>
 
-              {/* Bottom Home Indicator */}
-              <View style={styles.homeIndicatorWrap}>
-                <View style={[styles.homeIndicator, { backgroundColor: isDark ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.3)" }]} />
+                  {/* Inner Mobile Screen */}
+                  <View style={styles.phoneScreen}>{renderContent()}</View>
+
+                  {/* Bottom Home Indicator */}
+                  <View style={styles.homeIndicatorWrap}>
+                    <View style={[styles.homeIndicator, { backgroundColor: isDark ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.3)" }]} />
+                  </View>
+                </View>
               </View>
-            </View>
-          </View>
-        ) : (
-          /* Wide View or Native Mobile App */
-          <View style={{ flex: 1 }}>{renderContent()}</View>
-        )}
+            ) : (
+              /* Wide View or Native Mobile App */
+              <View style={{ flex: 1 }}>{renderContent()}</View>
+            )}
 
-        {/* Floating Copied Toast Pill */}
-        {copiedId && (
-          <View style={[styles.floatingToast, { backgroundColor: "#10b981" }]}>
-            <Text style={styles.floatingToastText}>✓ Copied to clipboard: npx nativra-cli add {copiedId}</Text>
-          </View>
-        )}
+            {/* Floating Copied Toast Pill */}
+            {copiedId && (
+              <View style={[styles.floatingToast, { backgroundColor: "#10b981" }]}>
+                <Text style={styles.floatingToastText}>✓ Copied to clipboard: npx nativra-cli add {copiedId}</Text>
+              </View>
+            )}
 
-        {/* Floating Scroll-to-Top Button */}
-        {showScrollTop && (
-          <Pressable
-            onPress={scrollToTop}
-            style={[styles.floatingScrollTop, { backgroundColor: theme.cardBg, borderColor: theme.cardBorder }]}
-          >
-            <Text style={{ fontSize: 16, color: theme.textPrimary }}>↑</Text>
-          </Pressable>
-        )}
-      </SafeAreaView>
-    </SafeAreaProvider>
+            {/* Floating Scroll-to-Top Button */}
+            {showScrollTop && (
+              <Pressable
+                onPress={scrollToTop}
+                style={[styles.floatingScrollTop, { backgroundColor: theme.cardBg, borderColor: theme.cardBorder }]}
+              >
+                <Text style={{ fontSize: 16, color: theme.textPrimary }}>↑</Text>
+              </Pressable>
+            )}
+          </SafeAreaView>
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
   );
 }
 
