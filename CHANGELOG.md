@@ -86,6 +86,9 @@ All 51 components were checked for readability, touch size and screen readers.
 - `cn` works with tailwind-merge 2 and 3. New installs get 3, and Tailwind 3's opacity and gradient classes still merge correctly.
 - The examples use Expo 58.1 and React Native 0.88.2. The docs site uses React Router 8, which needs Node 22.22+ to build.
 
+### 🔗 Repository
+- Links, the npm metadata and the GitHub Packages scope point to `sleepy-daemon/nativra`, the repository's current address. The package on GitHub Packages is now `@sleepy-daemon/nativra-cli`; `nativra-cli` on npm keeps its name.
+
 ### 🔒 Security
 - Patched `cross-spawn`, `domutils` and `hono` in the lockfile (build and development dependencies).
 

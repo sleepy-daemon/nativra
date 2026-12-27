@@ -4,7 +4,7 @@ import { itemsOfType } from "./data";
 export const SITE = {
   name: "Nativra",
   url: "https://nativra.vercel.app",
-  repo: "https://github.com/Imdvlpr99/nativra",
+  repo: "https://github.com/sleepy-daemon/nativra",
   npm: "https://www.npmjs.com/package/nativra-cli",
 } as const;
 

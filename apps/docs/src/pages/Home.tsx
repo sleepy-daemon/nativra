@@ -311,7 +311,7 @@ export default function Home() {
         />
         <div className="rise-group container-docs relative flex flex-col items-center pb-16 pt-16 text-center sm:pt-24">
           <a
-            href="https://github.com/Imdvlpr99/nativra/releases"
+            href="https://github.com/sleepy-daemon/nativra/releases"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-3 py-1 text-sm text-muted-foreground backdrop-blur transition-colors hover:text-foreground"

@@ -11,7 +11,7 @@ permissions: {}
 
 jobs:
   publish-gpr:
-    name: Publish Release & @imdvlpr99/nativra-cli to GitHub Packages
+    name: Publish Release & @sleepy-daemon/nativra-cli to GitHub Packages
     # Only a v* tag may publish: a manual run must be started on a tag (Use workflow from > Tags),
     # so a branch can never ship an unverified version.
     if: startsWith(github.ref, 'refs/tags/v')
@@ -45,7 +45,7 @@ jobs:
         with:
           node-version: "22"
           registry-url: "https://npm.pkg.github.com"
-          scope: "@imdvlpr99"
+          scope: "@sleepy-daemon"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -82,13 +82,13 @@ jobs:
             gh release upload "$TAG" "packages/cli/$TGZ" "dist/registry/registry.json" --clobber
           fi
 
-      - name: Prepare package.json for GitHub Packages (@imdvlpr99/nativra-cli)
+      - name: Prepare package.json for GitHub Packages (@sleepy-daemon/nativra-cli)
         working-directory: packages/cli
         run: |
           node -e '
             const fs = require("fs");
             const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-            pkg.name = "@imdvlpr99/nativra-cli";
+            pkg.name = "@sleepy-daemon/nativra-cli";
             pkg.publishConfig = {
               registry: "https://npm.pkg.github.com",
               access: "public"
@@ -103,15 +103,15 @@ jobs:
         run: |
           VERSION=$(node -p 'require("./package.json").version')
           # Re-runs of an already published version are skipped explicitly; any other failure fails the job.
-          if npm view "@imdvlpr99/nativra-cli@$VERSION" version --registry https://npm.pkg.github.com >/dev/null 2>&1; then
-            echo "@imdvlpr99/nativra-cli@$VERSION is already published; skipping."
+          if npm view "@sleepy-daemon/nativra-cli@$VERSION" version --registry https://npm.pkg.github.com >/dev/null 2>&1; then
+            echo "@sleepy-daemon/nativra-cli@$VERSION is already published; skipping."
           else
             pnpm publish --no-git-checks
           fi
 
   # Publishes nativra-cli to npmjs.com with a provenance attestation, using npm trusted publishing
   # (OIDC, no long-lived token). Off until a trusted publisher is configured for nativra-cli on
-  # npmjs.com (repo Imdvlpr99/Nativra, workflow publish-github-package.yml) and the repository
+  # npmjs.com (repo sleepy-daemon/nativra, workflow publish-github-package.yml) and the repository
   # variable NPM_TRUSTED_PUBLISHING is set to "true".
   publish-npm:
     name: Publish nativra-cli to npm (provenance)

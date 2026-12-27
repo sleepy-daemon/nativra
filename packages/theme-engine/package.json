@@ -31,11 +31,11 @@
   "homepage": "https://nativra.vercel.app",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Imdvlpr99/nativra.git",
+    "url": "git+https://github.com/sleepy-daemon/nativra.git",
     "directory": "packages/theme-engine"
   },
   "bugs": {
-    "url": "https://github.com/Imdvlpr99/nativra/issues"
+    "url": "https://github.com/sleepy-daemon/nativra/issues"
   },
   "files": [
     "dist"
