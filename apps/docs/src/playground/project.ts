@@ -35,7 +35,7 @@ const TSCONFIG = `${JSON.stringify(
   2
 )}\n`;
 
-export function nativraJson(target: Target, style = "soft"): string {
+export function nativraJson(target: Target): string {
   return `${JSON.stringify(
     {
       $schema: "https://nativra.vercel.app/schema.json",
@@ -47,7 +47,6 @@ export function nativraJson(target: Target, style = "soft"): string {
       themesDir: "lib/themes",
       stylingTarget: target,
       aliasPrefix: "@/",
-      style,
     },
     null,
     2

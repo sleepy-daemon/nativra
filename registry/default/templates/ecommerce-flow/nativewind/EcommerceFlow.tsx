@@ -1,6 +1,6 @@
 /**
  * Nativra — eCommerce Flow Template (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,14 +8,18 @@
  * Install: npx nativra-cli add ecommerce-flow
  */
 import React, { useState } from "react";
-import { Pressable, View, ScrollView, SafeAreaView, StatusBar } from "react-native";
+import { View, ScrollView, SafeAreaView, StatusBar } from "react-native";
+import { Star } from "lucide-react-native";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Card } from "./Card";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Text } from "./Text";
 import { Separator } from "./Separator";
+import { Enter, Pressable } from "@/components/ui/Pressable";
 
 export function EcommerceFlow() {
+  const palette = useThemeColors();
   const [selectedCat, setSelectedCat] = useState("all");
   const [cartCount, setCartCount] = useState(2);
 
@@ -73,19 +77,19 @@ export function EcommerceFlow() {
       <StatusBar barStyle="light-content" />
       <ScrollView className="flex-1 sp-px-4 sp-py-6" showsVerticalScrollIndicator={false}>
         {/* Top Bar */}
-        <View className="flex-row items-center justify-between mb-6">
+        <Enter order={0} className="flex-row items-center justify-between mb-6">
           <View>
             <Text className="type-2xl weight-heading text-foreground">Storefront</Text>
             <Text className="type-xs text-muted-foreground mt-1">Curated Tech Essentials</Text>
           </View>
-          <Pressable accessibilityRole="button" className="surface min-h-control sp-px-4 rounded-control flex-row items-center sp-gap-2 active:opacity-80 active:opacity-20">
+          <Pressable accessibilityRole="button" className="surface min-h-control sp-px-4 rounded-control flex-row items-center sp-gap-2">
             <Text className="type-xs weight-label text-foreground">Cart</Text>
             <Badge size="sm" variant="primary" label={String(cartCount)} />
           </Pressable>
-        </View>
+        </Enter>
 
         {/* Promo Hero Banner */}
-        <Card elevated padding="lg" className="rounded-card bg-primary/20 border border-primary/30 mb-6 sp-p-5">
+        <Card order={1} padding="lg" className="rounded-card bg-primary/20 mb-6 sp-p-5">
           <Badge size="sm" variant="secondary" label="Limited Edition" className="self-start mb-2" />
           <Text className="type-xl weight-heading text-foreground leading-tight">
             Next-Gen Spatial Audio
@@ -99,7 +103,7 @@ export function EcommerceFlow() {
         </Card>
 
         {/* Category Pills */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row sp-gap-2 mb-6">
+        <Enter order={2}><ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row sp-gap-2 mb-6">
           {categories.map((c) => {
             const active = c.id === selectedCat;
             return (
@@ -107,11 +111,11 @@ export function EcommerceFlow() {
                 accessibilityRole="button"
                 key={c.id}
                 onPress={() => setSelectedCat(c.id)}
-                className={`${`sp-px-4 sp-py-2 rounded-control border ${
+                className={`sp-px-4 sp-py-2 rounded-control ${
                   active
-                    ? "bg-primary border-primary"
-                    : "bg-card border-border"
-                }`} active:opacity-20`}
+                    ? "bg-primary"
+                    : "bg-muted"
+                }`}
               >
                 <Text
                   className={`type-xs weight-label ${
@@ -123,16 +127,15 @@ export function EcommerceFlow() {
               </Pressable>
             );
           })}
-        </ScrollView>
+        </ScrollView></Enter>
 
         {/* Product Grid */}
         <View className="sp-gap-3.5 mb-8">
-          {filtered.map((item) => (
-            <Card
+          {filtered.map((item, i) => (
+            <Card order={3 + i}
               key={item.id}
-              elevated
               padding="md"
-              className="rounded-card bg-card/80 border border-border sp-p-4"
+              className="rounded-card surface sp-p-4"
             >
               <View className="flex-row justify-between items-start">
                 <View className="flex-1 mr-3">
@@ -143,9 +146,10 @@ export function EcommerceFlow() {
                   <Text className="type-base weight-title text-foreground mt-1 leading-snug">
                     {item.name}
                   </Text>
-                  <Text className="type-xs text-warning weight-label mt-1">
-                    ★ {item.rating} Rating
-                  </Text>
+                  <View className="flex-row items-center gap-1 mt-1">
+                    <Star size={12} color={palette.warning} fill={palette.warning} />
+                    <Text className="type-xs text-warning weight-label">{item.rating} Rating</Text>
+                  </View>
                 </View>
 
                 <View className="items-end sp-gap-2">

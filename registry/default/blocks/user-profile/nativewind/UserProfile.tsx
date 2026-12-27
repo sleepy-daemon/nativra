@@ -1,6 +1,6 @@
 /**
  * Nativra — User Profile Block (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -15,6 +15,7 @@ import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Text } from "./Text";
 import { Separator } from "./Separator";
+import { Enter, Count } from "@/components/ui/Pressable";
 
 export interface UserProfileStats {
   followers?: string;
@@ -48,42 +49,42 @@ export function UserProfile({
   className = "",
 }: UserProfileProps) {
   return (
-    <Card elevated padding="lg" className={`w-full max-w-sm rounded-card ${className}`.trim()}>
-      <View className="flex-row items-center justify-between">
+    <Card padding="lg" className={`w-full max-w-sm rounded-card ${className}`.trim()}>
+      <Enter order={1} className="flex-row items-center justify-between">
         <Avatar size="lg" fallback={avatarFallback} />
         {verified && <Badge variant="primary" size="sm" label="Verified Pro" />}
-      </View>
+      </Enter>
 
-      <View className="mt-4">
+      <Enter order={2} className="mt-4">
         <Text variant="h3">{name}</Text>
         <Text variant="muted" className="type-xs">{handle}</Text>
         <Text variant="p" className="mt-2 type-xs leading-relaxed text-muted-foreground">
           {bio}
         </Text>
-      </View>
+      </Enter>
 
-      <View className="my-4">
+      <Enter order={3} className="my-4">
         <Separator />
-      </View>
+      </Enter>
 
-      <View className="flex-row items-center justify-around sp-py-1 text-center">
+      <Enter order={4} className="flex-row items-center justify-around sp-py-1 text-center">
         <View className="items-center">
-          <Text variant="h4">{stats.followers ?? "0"}</Text>
+          <Text accessibilityLabel={stats.followers ?? "0"} variant="h4"><Count>{stats.followers ?? "0"}</Count></Text>
           <Text variant="muted" className="type-2xs">Followers</Text>
         </View>
         <Separator orientation="vertical" />
         <View className="items-center">
-          <Text variant="h4">{stats.following ?? "0"}</Text>
+          <Text accessibilityLabel={stats.following ?? "0"} variant="h4"><Count>{stats.following ?? "0"}</Count></Text>
           <Text variant="muted" className="type-2xs">Following</Text>
         </View>
         <Separator orientation="vertical" />
         <View className="items-center">
-          <Text variant="h4">{stats.projects ?? "0"}</Text>
+          <Text accessibilityLabel={stats.projects ?? "0"} variant="h4"><Count>{stats.projects ?? "0"}</Count></Text>
           <Text variant="muted" className="type-2xs">Projects</Text>
         </View>
-      </View>
+      </Enter>
 
-      <View className="mt-5 flex-row sp-gap-2">
+      <Enter order={5} className="mt-5 flex-row sp-gap-2">
         <Button
           variant={isFollowing ? "outline" : "default"}
           size="sm"
@@ -97,7 +98,7 @@ export function UserProfile({
             Message
           </Button>
         )}
-      </View>
+      </Enter>
     </Card>
   );
 }

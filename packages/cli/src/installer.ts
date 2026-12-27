@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import chalk from "chalk";
-import { NPM_PACKAGE_REGEX, SEMVER_RANGE_REGEX } from "@nativra/registry-schema";
+import { NPM_PACKAGE_REGEX, SEMVER_RANGE_REGEX, compareVersions, parseVersion } from "@nativra/registry-schema";
 import { detectProjectEnvironment } from "./detect.js";
 
 export interface PackageDependency {
@@ -45,6 +45,37 @@ export async function getMissingDependencies(
   }
 
   return dependencies.filter((d) => !pkgDeps[d.package]);
+}
+
+export interface OutdatedDependency {
+  package: string;
+  required: string;
+  installed: string;
+}
+
+/**
+ * Dependencies the project has in a version older than an item's range starts at. Uses the version
+ * in node_modules, else the lowest one package.json allows. A missing package isn't reported (see
+ * getMissingDependencies), nor is a newer one: item ranges only say what was tested.
+ */
+export async function getOutdatedDependencies(cwd: string, dependencies: PackageDependency[]): Promise<OutdatedDependency[]> {
+  const readJson = async (path: string) => JSON.parse(await readFile(path, "utf8")) as Record<string, unknown>;
+  const pkg = await readJson(join(cwd, "package.json")).catch(() => ({}) as Record<string, unknown>);
+  const declared = { ...(pkg["dependencies"] as object), ...(pkg["devDependencies"] as object) } as Record<string, string>;
+  const outdated: OutdatedDependency[] = [];
+  for (const dep of dependencies) {
+    // Only ranges with a lower bound; the name becomes a path, so it is checked first.
+    if (!dep.version || !/^(\^|~|>=?|=)?\d/.test(dep.version) || !isSafeDependency(dep)) continue;
+    const manifest = await readJson(join(cwd, "node_modules", dep.package, "package.json")).catch(() => null);
+    const range = Object.hasOwn(declared, dep.package) ? declared[dep.package] : undefined;
+    const installed = typeof manifest?.["version"] === "string" ? manifest["version"] : /^[\^~>=]*\d/.test(range ?? "") ? range! : null;
+    const have = installed ? parseVersion(installed) : null;
+    const need = parseVersion(dep.version);
+    if (installed && have && need && compareVersions(have, need) < 0) {
+      outdated.push({ package: dep.package, required: dep.version, installed });
+    }
+  }
+  return outdated;
 }
 
 export async function getInstallCommand(

@@ -1,0 +1,63 @@
+---
+title: Pressable
+description: React Native's Pressable with Nativra's press feel.
+---
+
+# Pressable
+
+Every Nativra component that can be pressed is built on this. It takes the same props as React
+Native's `Pressable`, so you can swap the import in your own screens and they feel the same.
+
+## Installation
+
+```bash
+npx nativra-cli add pressable
+```
+
+## Usage
+
+```tsx
+import { Text } from "react-native";
+import { Pressable } from "@/components/ui/Pressable";
+
+export function FollowButton({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress}>
+      <Text>Follow</Text>
+    </Pressable>
+  );
+}
+```
+
+## Feedback
+
+| `feedback` | Movement | Use it for |
+|---|---|---|
+| `"squash"` (default) | Flattens by 5 dp and springs back | Buttons, chips, icons |
+| `"sink"` | Shrinks slightly and evenly | Rows, cards, tiles |
+| `"none"` | Stays still | Backdrops and other invisible targets |
+
+`onPress` fires on release and never waits for the movement. A disabled Pressable doesn't move.
+With the device's Reduce Motion setting on, a press only dims.
+
+## MotionView
+
+The same file exports `MotionView`: an `Animated.View` that also takes `className`. Pair it with any
+hook from [`use-elastic`](/docs/hooks/use-elastic). Three ready-made ones save you the hook:
+
+```tsx
+import { Count, Enter, Pop } from "@/components/ui/Pressable";
+
+// Rows that rise in one after another
+{rows.map((row, i) => <Enter key={row.id} order={i}>…</Enter>)}
+
+// A bounce when the count changes
+<Pop value={unread}><Badge label={String(unread)} /></Pop>
+
+// Digits that roll up
+<Text accessibilityLabel={total}><Count>{total}</Count></Text>
+```
+
+All of it stays still with Reduce Motion on.
+
+The strength comes from `spring` in `lib/themes/style.ts`.

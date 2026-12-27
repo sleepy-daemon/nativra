@@ -17,7 +17,9 @@ import {
   type LayoutChangeEvent,
   type ViewProps,
 } from "react-native";
-import { type ThemeColors, useThemeColors, elevation, sp } from "@/hooks/use-theme-colors";
+import { type ThemeColors, useThemeColors, sp } from "@/hooks/use-theme-colors";
+import { useTravel } from "@/hooks/use-elastic";
+import { MotionView } from "@/components/ui/Pressable";
 
 export interface SliderProps extends ViewProps {
   /** Controlled value. Leave undefined and use `defaultValue` for an uncontrolled slider. */
@@ -61,6 +63,8 @@ export function Slider({
   const [internal, setInternal] = useState(() => snapValue(defaultValue ?? (min + max) / 2, min, max, step));
   const current = snapValue(value ?? internal, min, max, step);
   const ratio = max > min ? (current - min) / (max - min) : 0;
+  const [width, setWidth] = useState(0);
+  const travel = useTravel(ratio * width, width);
 
   // The responder is created once, so it reads the latest props and layout through a ref.
   const latest = useRef({ current, min, max, step, disabled, width: 0, onValueChange, onSlidingComplete, controlled: value !== undefined });
@@ -146,6 +150,7 @@ export function Slider({
       // Measured here for the drag math, then passed on: a caller's onLayout must not replace it.
       onLayout={(e: LayoutChangeEvent) => {
         latest.current.width = e.nativeEvent.layout.width;
+        setWidth(e.nativeEvent.layout.width);
         onLayout?.(e);
       }}
       // 32pt tall + 6pt above and below = the 44pt minimum touch target
@@ -155,9 +160,9 @@ export function Slider({
       {...props}
     >
       <View pointerEvents="none" style={styles.track}>
-        <View style={[styles.fill, { width: `${ratio * 100}%` }]} />
+        <MotionView style={[styles.fill, { right: width, transform: [travel.transform[0]!] }]} />
       </View>
-      <View pointerEvents="none" style={[styles.thumb, { left: `${ratio * 100}%` }]} />
+      <MotionView pointerEvents="none" style={[styles.thumb, travel]} />
     </View>
   );
 }
@@ -179,22 +184,25 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     backgroundColor: c.muted,
     overflow: "hidden",
   },
+  // As long as the track plus a bounce, slid so it ends under the thumb.
   fill: {
-    height: "100%",
-    borderRadius: 9999,
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: -1000,
     backgroundColor: c.primary,
   },
   thumb: {
     position: "absolute",
     top: "50%",
+    left: 0,
     marginTop: -14,
     marginLeft: -14,
     height: 28,
     width: 28,
     borderRadius: 14,
     backgroundColor: c.background,
-    borderWidth: 2,
+    borderWidth: 6,
     borderColor: c.primary,
-    ...elevation("card"),
   },
 });

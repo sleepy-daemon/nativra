@@ -4,7 +4,7 @@
   "description": "Product tile with image, badge, wishlist heart, name, rating, price with compare-at price, and add-to-cart.",
   "type": "block",
   "status": "beta",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "stylingTargets": ["nativewind", "stylesheet"],
   "platforms": { "android": true, "ios": true, "expoGo": true },
   "files": [
@@ -16,7 +16,8 @@
     { "id": "rating-stars", "registry": "default" },
     { "id": "badge", "registry": "default" },
     { "id": "button", "registry": "default" },
-    { "id": "use-theme-colors", "registry": "default" }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [
     { "package": "lucide-react-native", "version": "^1.73.0" },

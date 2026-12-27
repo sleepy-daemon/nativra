@@ -4,7 +4,7 @@
   "description": "Mobile goal KPI card with target value, percent indicator, and embedded progress bar with milestone indicators.",
   "type": "block",
   "status": "stable",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,24 +26,17 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "card",
-      "registry": "default"
-    },
-    {
-      "id": "badge",
-      "registry": "default"
-    },
-    {
-      "id": "text",
-      "registry": "default"
-    },
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "card", "registry": "default" },
+    { "id": "text", "registry": "default" },
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "progress", "registry": "default" },
+    { "id": "pressable", "registry": "default" },
+    { "id": "use-elastic", "registry": "default" }
   ],
-  "npmDependencies": [],
+  "npmDependencies": [
+    { "package": "lucide-react-native", "version": "^1.73.0" },
+    { "package": "react-native-svg", "version": "^15.8.0" }
+  ],
   "tags": [
     "block",
     "stat",

@@ -22,8 +22,6 @@ const COMPLETIONS = [
   "npx nativra-cli info ",
   "npx nativra-cli theme add ",
   "npx nativra-cli theme list",
-  "npx nativra-cli style add ",
-  "npx nativra-cli style list",
   "npx nativra-cli init --force --target ",
   "help",
   "clear",

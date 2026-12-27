@@ -1,10 +1,12 @@
 /** Nativra — CountryPicker (NativeWind). Install: npx nativra-cli add country-picker */
 import React from "react";
-import { FlatList, Modal, Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { FlatList, Modal, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { Check, ChevronDown, X } from "lucide-react-native";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { COUNTRIES, countryByCode, searchCountries, type Country } from "@/components/ui/countries";
 import { field, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { useArrive } from "@/hooks/use-elastic";
+import { MotionView, Pressable } from "@/components/ui/Pressable";
 
 export interface CountryPickerModalProps {
   visible: boolean;
@@ -62,6 +64,7 @@ export function CountryPickerModal({
   const labels = { ...DEFAULT_COUNTRY_PICKER_LABELS, ...labelOverrides };
   const palette = useThemeColors();
   const [query, setQuery] = React.useState("");
+  const { mounted, panel, backdrop } = useArrive(visible);
   const results = React.useMemo(() => searchCountries(query, countries), [query, countries]);
   const close = () => {
     setQuery("");
@@ -69,13 +72,17 @@ export function CountryPickerModal({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
-      <View className="flex-1 bg-background pt-4">
+    <Modal visible={mounted} transparent animationType="none" onRequestClose={close}>
+      <View className="flex-1 justify-end" pointerEvents={visible ? "auto" : "none"} accessibilityViewIsModal>
+        <MotionView className="absolute inset-0 bg-scrim" style={backdrop} />
+        <Pressable feedback="none" accessible={false} importantForAccessibility="no" className="absolute inset-0" onPress={close} />
+        {/* Reaches 40 below the screen, so the spring never lifts it off the edge. */}
+        <MotionView className="h-[88%] -mb-10 pb-10 sp-pt-5 rounded-t-surface bg-background" style={panel}>
         <View className="flex-row items-center justify-between px-4 mb-3">
           <Text accessibilityRole="header" className="type-lg weight-title text-foreground">
             {title ?? labels.title}
           </Text>
-          <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={labels.close} hitSlop={8} className="active:opacity-70">
+          <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={labels.close} hitSlop={8}>
             <X size={ts(22)} color={palette.foreground} />
           </Pressable>
         </View>
@@ -84,12 +91,13 @@ export function CountryPickerModal({
           data={results}
           keyExtractor={(item) => item.code}
           keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
           initialNumToRender={20}
           ListEmptyComponent={<Text className="p-6 text-center type-base text-muted-foreground">{labels.empty.replace("{query}", query)}</Text>}
           renderItem={({ item }) => {
             const active = item.code === selected;
             return (
-              <Pressable
+              <Pressable feedback="sink"
                 onPress={() => {
                   onSelect(item);
                   close();
@@ -99,7 +107,7 @@ export function CountryPickerModal({
                 accessibilityState={{ selected: active }} aria-selected={active}
                 className="flex-row items-center sp-gap-3 px-4 min-h-control active:bg-muted"
               >
-                <Text className="type-xl">{item.flag}</Text>
+                <Text className="type-xl text-foreground">{item.flag}</Text>
                 <Text numberOfLines={1} className="flex-1 type-base text-foreground">
                   {item.name}
                 </Text>
@@ -113,6 +121,7 @@ export function CountryPickerModal({
             );
           }}
         />
+        </MotionView>
       </View>
     </Modal>
   );
@@ -164,7 +173,7 @@ export function CountryPicker({
         className={`field flex-row items-center sp-gap-2.5 min-h-control rounded-control sp-px-3.5 active:bg-muted ${disabled ? "opacity-50" : ""}`}
         style={open ? field(palette, true) : undefined}
       >
-        {selected ? <Text className="type-xl">{selected.flag}</Text> : null}
+        {selected ? <Text className="type-xl text-foreground">{selected.flag}</Text> : null}
         <Text numberOfLines={1} className={`flex-1 type-base ${selected ? "text-foreground" : "text-muted-foreground"}`}>
           {selected ? (showDialCode ? `${selected.name} (+${selected.dial})` : selected.name) : (placeholder ?? labels.placeholder)}
         </Text>

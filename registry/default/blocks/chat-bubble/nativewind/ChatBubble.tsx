@@ -1,6 +1,6 @@
 /**
  * Nativra — Chat Bubble Block (NativeWind)
- * @version 0.1.0
+ * @version 0.2.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,10 +8,11 @@
  * Install: npx nativra-cli add chat-bubble
  */
 import React from "react";
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { AlertCircle, Check, CheckCheck, Clock } from "lucide-react-native";
 import { Avatar } from "./Avatar";
 import { themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter, Pressable } from "@/components/ui/Pressable";
 
 export type MessageStatus = "sending" | "sent" | "delivered" | "read" | "failed";
 
@@ -101,14 +102,14 @@ export function ChatBubble({
   const grouped = position === "first" || position === "middle";
 
   return (
-    <View className={`flex-row items-end px-3 ${grouped ? "mb-0.5" : "mb-2"} ${mine ? "justify-end" : "justify-start"} ${className}`} style={style}>
+    <Enter className={`flex-row items-end px-3 ${grouped ? "mb-0.5" : "mb-2"} ${mine ? "justify-end" : "justify-start"} ${className}`} style={style}>
       {!mine ? (
         <View className="w-8 mr-2">
           {showAvatar ? <Avatar size="sm" fallback={(senderName ?? "?").slice(0, 2).toUpperCase()} {...(avatarUrl ? { src: avatarUrl } : {})} /> : null}
         </View>
       ) : null}
       <View className={mine ? "items-end" : "items-start"} style={{ maxWidth: "78%" }}>
-        <Pressable
+        <Pressable feedback="sink"
           onLongPress={onLongPress}
           disabled={!onLongPress}
           accessibilityRole="text"
@@ -137,7 +138,7 @@ export function ChatBubble({
           ) : null}
         </Pressable>
         {failed ? (
-          <Pressable
+          <Enter from={-6}><Pressable
             onPress={onRetry}
             disabled={!onRetry}
             accessibilityRole="button"
@@ -146,9 +147,9 @@ export function ChatBubble({
           >
             <AlertCircle size={ts(14)} color={palette.destructive} />
             <Text className="type-xs text-destructive">{onRetry ? `${labels.failed} · ${labels.retry}` : labels.failed}</Text>
-          </Pressable>
+          </Pressable></Enter>
         ) : null}
       </View>
-    </View>
+    </Enter>
   );
 }

@@ -381,7 +381,7 @@ export interface BackupManifest {
 }
 
 export const BACKUP_ID_REGEX = /^[a-z][a-z0-9-]*$/;
-const BACKUP_SNAPSHOT_REGEX = /^\d{13}-[a-z0-9]{6}$/;
+export const BACKUP_SNAPSHOT_REGEX = /^\d{13}-[a-z0-9]{6}$/;
 
 /** Root directory holding every backup snapshot for one component. */
 export function backupDirFor(cwd: string, componentId: string): string {
@@ -401,7 +401,13 @@ export async function createBackup(
   cwd: string,
   componentId: string,
   filesToModify: Array<{ destPath: string; exists: boolean; contentAfter?: string; contentBefore?: string }>,
-  lockEntry?: LockEntry
+  lockEntry?: LockEntry,
+  /**
+   * Keep at most this many snapshots under `.nativra/backups/<componentId>/` after writing;
+   * older ones (by timestamp-prefixed name) are removed. Undefined or 0 disables pruning.
+   * Callers read it from `NativraConfig.maxBackupsPerItem`.
+   */
+  maxSnapshots?: number
 ): Promise<string> {
   const componentDir = backupDirFor(cwd, componentId);
   const snapshot = `${Date.now()}-${Math.random().toString(36).slice(2, 8).padEnd(6, "0")}`;
@@ -446,11 +452,49 @@ export async function createBackup(
       ...(lockEntry ? { lockEntry } : {}),
     };
     await writeFile(join(backupDir, "manifest.json"), JSON.stringify(manifest, null, 2), "utf8");
+    // Prune oldest snapshots AFTER the manifest lands so a crash mid-prune never removes the
+    // snapshot we just created. Failures here must not fail the backup itself — a stale extra
+    // snapshot on disk is strictly less bad than a caller that thinks the backup didn't work.
+    if (maxSnapshots && maxSnapshots > 0) {
+      const removed = await pruneBackupsForItem(cwd, componentId, maxSnapshots).catch(() => 0);
+      // stderr, so it never mixes with --json output.
+      if (removed > 0) {
+        console.error(`  • Removed ${removed} old backup(s) of "${componentId}"; the newest ${maxSnapshots} are kept (maxBackupsPerItem in nativra.json).`);
+      }
+    }
     return manifest.backupId;
   } catch (err) {
     await rm(backupDir, { recursive: true, force: true }).catch(() => undefined);
     throw err;
   }
+}
+
+/**
+ * Removes snapshot directories under `.nativra/backups/<componentId>/` beyond the newest `keep`
+ * (names are timestamp-prefixed, so lexical sort = chronological). Only directories that match
+ * `BACKUP_SNAPSHOT_REGEX` are touched; the pre-0.3 flat layout (manifest.json directly in the
+ * component dir) is ignored. No-ops when the component has no backup dir or fewer than `keep`.
+ * Returns how many it removed.
+ */
+export async function pruneBackupsForItem(cwd: string, componentId: string, keep: number): Promise<number> {
+  if (keep <= 0) return 0;
+  const componentDir = backupDirFor(cwd, componentId);
+  await assertSafeWriteTarget(cwd, componentDir);
+  let entries: string[];
+  try {
+    entries = await readdir(componentDir);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return 0;
+    throw err;
+  }
+  const snapshots = entries.filter((e) => BACKUP_SNAPSHOT_REGEX.test(e)).sort();
+  if (snapshots.length <= keep) return 0;
+  const toRemove = snapshots.slice(0, snapshots.length - keep);
+  for (const snapshot of toRemove) {
+    const snapshotDir = assertChildOfRoot(componentDir, join(componentDir, snapshot), "backup snapshot");
+    await rm(snapshotDir, { recursive: true, force: true });
+  }
+  return toRemove.length;
 }
 
 /**

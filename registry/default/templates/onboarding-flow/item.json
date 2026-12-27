@@ -4,7 +4,7 @@
   "description": "A multi-step walkthrough walkthrough template with slides, pagination indicators, next/skip controls, and completion actions.",
   "type": "template",
   "status": "stable",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,20 +26,15 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "cn",
-      "registry": "default"
-    },
-    {
-      "id": "button",
-      "registry": "default"
-    },
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "cn", "registry": "default" },
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" },
+    { "id": "pagination-dots", "registry": "default" }
   ],
-  "npmDependencies": [],
+  "npmDependencies": [
+    { "package": "lucide-react-native", "version": "^1.73.0" },
+    { "package": "react-native-svg", "version": "^15.8.0" }
+  ],
   "tags": [
     "template",
     "onboarding",

@@ -108,6 +108,7 @@ export default function Configuration() {
                 </>
               ),
             },
+            { term: "maxBackupsPerItem", desc: <>Backups kept per item in <C>.nativra/backups</C>; a new one removes the oldest beyond this. <C>0</C> keeps all. Default: <C>10</C>.</> },
             { term: "version · $schema", desc: "Config format version (currently 4) and the JSON schema URL for editor hints." },
           ]}
         />

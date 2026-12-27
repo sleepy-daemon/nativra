@@ -136,7 +136,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
         role="dialog"
         aria-modal="true"
         aria-label="Search documentation"
-        className="relative w-full max-w-xl overflow-hidden rounded-xl border border-border bg-popover shadow-2xl"
+        className="rise relative w-full max-w-xl overflow-hidden rounded-xl border border-border bg-popover shadow-2xl"
       >
         <div className="flex items-center gap-3 border-b border-border px-4">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />

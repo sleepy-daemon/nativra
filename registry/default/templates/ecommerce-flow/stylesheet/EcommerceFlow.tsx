@@ -1,6 +1,6 @@
 /**
  * Nativra — eCommerce Flow Template (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -9,7 +9,6 @@
  */
 import React, { useState } from "react";
 import {
-  Pressable,
   StyleSheet,
   View,
   ScrollView,
@@ -17,11 +16,13 @@ import {
   StatusBar,
   Text as RNText,
 } from "react-native";
+import { Star } from "lucide-react-native";
 import { Card } from "./Card";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Text } from "./Text";
-import { themeStyle, useThemeColors, alpha, type ThemeColors, ts, sp, surface, pressedStyle } from "@/hooks/use-theme-colors";
+import { themeStyle, useThemeColors, alpha, type ThemeColors, ts, sp, surface } from "@/hooks/use-theme-colors";
+import { Enter, Pressable } from "@/components/ui/Pressable";
 
 export function EcommerceFlow() {
   const palette = useThemeColors();
@@ -83,19 +84,19 @@ export function EcommerceFlow() {
       <StatusBar barStyle="light-content" />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         {/* Top Bar */}
-        <View style={styles.header}>
+        <Enter order={0} style={styles.header}>
           <View>
             <RNText style={styles.title}>Storefront</RNText>
             <RNText style={styles.subtitle}>Curated Tech Essentials</RNText>
           </View>
-          <Pressable accessibilityRole="button" style={({ pressed }) => [styles.cartBtn, pressedStyle(pressed)]}>
+          <Pressable accessibilityRole="button" style={[styles.cartBtn]}>
             <RNText style={styles.cartText}>Cart</RNText>
             <Badge size="sm" variant="primary" label={String(cartCount)} />
           </Pressable>
-        </View>
+        </Enter>
 
         {/* Promo Hero Banner */}
-        <Card elevated padding="lg" style={styles.heroCard}>
+        <Card order={1} padding="lg" style={styles.heroCard}>
           <View style={styles.badgeWrap}>
             <Badge size="sm" variant="secondary" label="Limited Edition" />
           </View>
@@ -109,7 +110,7 @@ export function EcommerceFlow() {
         </Card>
 
         {/* Category Pills */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catScroll}>
+        <Enter order={2}><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catScroll}>
           {categories.map((c) => {
             const active = c.id === selectedCat;
             return (
@@ -117,7 +118,7 @@ export function EcommerceFlow() {
                 accessibilityRole="button"
                 key={c.id}
                 onPress={() => setSelectedCat(c.id)}
-                style={({ pressed }) => [styles.catPill, active ? styles.catPillActive : styles.catPillInactive, pressedStyle(pressed)]}
+                style={[styles.catPill, active ? styles.catPillActive : styles.catPillInactive]}
               >
                 <RNText style={[styles.catText, active ? styles.catTextActive : styles.catTextInactive]}>
                   {c.name}
@@ -125,12 +126,12 @@ export function EcommerceFlow() {
               </Pressable>
             );
           })}
-        </ScrollView>
+        </ScrollView></Enter>
 
         {/* Product Grid */}
         <View style={styles.grid}>
-          {filtered.map((item) => (
-            <Card key={item.id} elevated padding="md" style={styles.productCard}>
+          {filtered.map((item, i) => (
+            <Card order={3 + i} key={item.id} padding="md" style={styles.productCard}>
               <View style={styles.productRow}>
                 <View style={styles.productMeta}>
                   <View style={styles.brandRow}>
@@ -138,7 +139,10 @@ export function EcommerceFlow() {
                     {item.tag && <Badge size="sm" variant="secondary" label={item.tag} />}
                   </View>
                   <RNText style={styles.productName}>{item.name}</RNText>
-                  <RNText style={styles.ratingText}>★ {item.rating} Rating</RNText>
+                  <View style={styles.ratingRow}>
+                    <Star size={12} color={palette.warning} fill={palette.warning} />
+                    <RNText style={styles.ratingText}>{item.rating} Rating</RNText>
+                  </View>
                 </View>
 
                 <View style={styles.actionCol}>
@@ -184,8 +188,6 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
   heroCard: {
     borderRadius: themeStyle.radius.card,
     backgroundColor: alpha(palette.primary, 0.12),
-    borderWidth: themeStyle.borderWidth,
-    borderColor: alpha(palette.primary, 0.25),
     marginBottom: 24,
     padding: sp(20),
   },
@@ -194,9 +196,9 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
   heroSub: { fontSize: ts(12), color: palette["muted-foreground"], marginTop: 4, maxWidth: 260 },
   heroBtnWrap: { marginTop: 16, alignItems: "flex-start" },
   catScroll: { flexDirection: "row", gap: sp(8), marginBottom: 24 },
-  catPill: { paddingHorizontal: sp(16), paddingVertical: sp(8), borderRadius: themeStyle.radius.control, borderWidth: themeStyle.borderWidth },
-  catPillActive: { backgroundColor: palette.primary, borderColor: palette.primary },
-  catPillInactive: { ...surface(palette) },
+  catPill: { paddingHorizontal: sp(16), paddingVertical: sp(8), borderRadius: themeStyle.radius.chip },
+  catPillActive: { backgroundColor: palette.primary, },
+  catPillInactive: { backgroundColor: palette.muted },
   catText: { fontSize: ts(12), fontWeight: themeStyle.fontWeight.label },
   catTextActive: { color: palette["primary-foreground"] },
   catTextInactive: { color: palette["muted-foreground"] },
@@ -207,7 +209,8 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
   brandRow: { flexDirection: "row", alignItems: "center", gap: sp(8) },
   brandText: { fontSize: ts(12), color: palette["muted-foreground"], fontWeight: "500" },
   productName: { fontSize: ts(16), fontWeight: themeStyle.fontWeight.title, color: palette.foreground, marginTop: 4 },
-  ratingText: { fontSize: ts(12), color: palette.warning, fontWeight: themeStyle.fontWeight.label, marginTop: 4 },
+  ratingRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
+  ratingText: { fontSize: ts(12), color: palette.warning, fontWeight: themeStyle.fontWeight.label },
   actionCol: { alignItems: "flex-end", gap: sp(8) },
   priceText: { fontSize: ts(18), fontWeight: themeStyle.fontWeight.heading, color: palette.foreground },
 });

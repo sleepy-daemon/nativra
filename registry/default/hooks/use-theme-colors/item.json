@@ -3,7 +3,7 @@
   "name": "useThemeColors",
   "description": "Returns the installed theme's semantic colors for the current light/dark scheme, and the installed style's tokens and helpers. Used by every component.",
   "type": "hook",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "stylingTargets": ["nativewind", "stylesheet"],
   "platforms": { "android": true, "ios": true, "expoGo": true },
   "files": [{ "path": "use-theme-colors.ts" }],

@@ -21,5 +21,6 @@
     "style",
     "tailwind",
     "tokens"
-  ]
+  ],
+  "unlisted": true
 }

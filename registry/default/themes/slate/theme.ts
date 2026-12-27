@@ -3,11 +3,11 @@
  * Generated from @nativra/theme-engine by scripts/generate-themes.mjs — do not edit in the registry.
  */
 export const slate = {
-  success: "#15803d",
+  success: "#166534",
   "success-foreground": "#ffffff",
-  warning: "#b45309",
+  warning: "#92400e",
   "warning-foreground": "#ffffff",
-  info: "#0369a1",
+  info: "#075985",
   "info-foreground": "#ffffff",
   background: "#ffffff",
   foreground: "#0f172a",
@@ -19,11 +19,11 @@ export const slate = {
   "primary-foreground": "#f8fafc",
   secondary: "#f1f5f9",
   "secondary-foreground": "#0f172a",
-  muted: "#f1f5f9",
-  "muted-foreground": "#64748b",
+  muted: "#e2e8f0",
+  "muted-foreground": "#475569",
   accent: "#f1f5f9",
   "accent-foreground": "#0f172a",
-  destructive: "#ef4444",
+  destructive: "#c81e1e",
   "destructive-foreground": "#f8fafc",
   border: "#e2e8f0",
   input: "#e2e8f0",
@@ -63,6 +63,6 @@ export type SlateTheme = typeof slate;
 /**
  * The active palette pair. Components read this through the use-theme-colors hook, so
  * installing a different theme over this file restyles every component. Shape, type and
- * density live separately in style.ts (npx nativra-cli style add <id>).
+ * movement live separately in style.ts.
  */
 export const themeColors = { light: slate, dark: slateDark } as const;

@@ -4,7 +4,7 @@
   "description": "A country field that opens a searchable list with flags and dial codes. Ships the country data PhoneInput uses.",
   "type": "component",
   "status": "beta",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "stylingTargets": ["nativewind", "stylesheet"],
   "platforms": { "android": true, "ios": true, "expoGo": true },
   "files": [
@@ -14,7 +14,9 @@
   ],
   "registryDependencies": [
     { "id": "search-bar", "registry": "default" },
-    { "id": "use-theme-colors", "registry": "default" }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "use-elastic", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [
     { "package": "lucide-react-native", "version": "^1.73.0" },

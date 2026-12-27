@@ -52,7 +52,7 @@ export function loadApp(files: ProjectFiles, entry = "App.tsx"): ComponentType {
     if (!spec.startsWith(".") && !spec.startsWith("@/")) {
       throw new PlaygroundError(
         `Cannot import "${spec}" in ${from}: the playground provides react, react-native, react-native-svg, ` +
-          `lucide-react-native, react-native-safe-area-context, expo-haptics, clsx, tailwind-merge and class-variance-authority.`,
+          `lucide-react-native, react-native-safe-area-context, react-native-gesture-handler, react-native-reanimated, expo-haptics, clsx, tailwind-merge and class-variance-authority.`,
         from
       );
     }

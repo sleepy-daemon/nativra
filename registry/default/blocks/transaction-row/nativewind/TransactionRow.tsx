@@ -1,6 +1,6 @@
 /**
  * Nativra — Transaction Row Block (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,11 +8,15 @@
  * Install: npx nativra-cli add transaction-row
  */
 import React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Badge } from "./Badge";
 import { Text } from "./Text";
+import { Pressable } from "@/components/ui/Pressable";
+import { useEnter } from "@/hooks/use-elastic";
 
 export interface TransactionRowProps {
+  /** Place in a row or list: later ones rise in a little after the first. */
+  order?: number;
   title: string;
   category?: string;
   date?: string;
@@ -25,6 +29,7 @@ export interface TransactionRowProps {
 }
 
 export function TransactionRow({
+  order,
   title = "Apple Store Subscription",
   category = "Software & Tech",
   date = "Today, 14:20",
@@ -44,15 +49,16 @@ export function TransactionRow({
       ? "outline"
       : "destructive";
 
+  const enter = useEnter(order);
   return (
-    <Pressable
+    <Pressable style={enter} feedback="sink"
       accessibilityRole="button"
       onPress={onPress}
-      className={`${`flex-row items-center justify-between sp-py-3.5 sp-px-4 rounded-card bg-card/60 border border-border/80 active:bg-muted/50 ${className}`.trim()} active:opacity-80`}
+      className={`flex-row items-center justify-between sp-py-3.5 sp-px-4 rounded-card surface active:bg-muted/50 ${className}`.trim()}
     >
       <View className="flex-row items-center sp-gap-3 flex-1 mr-3">
         {/* Avatar / Icon Chip */}
-        <View className="w-10 min-h-control rounded-control bg-muted border border-border items-center justify-center">
+        <View className="w-10 min-h-control rounded-control bg-background items-center justify-center">
           <Text className="type-xs weight-title text-foreground">
             {iconText.slice(0, 3).toUpperCase()}
           </Text>

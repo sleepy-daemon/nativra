@@ -48,8 +48,9 @@ export interface ThemeStyle {
     readonly small: number;
   };
   readonly borderWidth: number;
-  readonly shadow: { readonly card: ShadowToken; readonly raised: ShadowToken; readonly overlay: ShadowToken };
-  readonly pressedScale: number;
+  readonly shadow: { readonly raised: ShadowToken; readonly overlay: ShadowToken };
+  /** The one spring behind presses, travelling parts and overlays (use-elastic) */
+  readonly spring: { readonly stiffness: number; readonly damping: number; readonly squash: number; readonly stretch: number };
   readonly scrimOpacity: number;
   readonly fontWeight: {
     readonly heading: "400" | "500" | "600" | "700" | "800";
@@ -61,44 +62,32 @@ export interface ThemeStyle {
   readonly typeScale: number;
   /** Multiplies padding and gaps */
   readonly density: number;
-  /** How cards stand off the page: shadow, ring, border, tonal (tinted) or fill (grey) */
-  readonly surface: "shadow" | "ring" | "border" | "tonal" | "fill";
-  /** Text inputs: outlined or filled */
-  readonly field: "outline" | "filled";
-  /** Press feedback: shrink or dim */
-  readonly press: "scale" | "opacity";
-  readonly pressedOpacity: number;
   /** Buttons and inputs at their default size */
   readonly control: { readonly height: number; readonly paddingX: number };
 }
 
-/** "Soft", used for any token a style file (or a pre-0.3 theme file) doesn't define. */
+/** Nativra's style, used for any token a style file (or a pre-0.3 theme file) doesn't define. */
 const FALLBACK_STYLE: ThemeStyle = {
   id: "soft",
-  name: "Soft",
-  radius: { button: 9999, control: 14, card: 20, surface: 28, chip: 9999, small: 8 },
+  name: "Nativra",
+  radius: { button: 9999, control: 24, card: 24, surface: 32, chip: 9999, small: 8 },
   borderWidth: 1,
   shadow: {
-    card: { offsetY: 4, radius: 16, opacity: 0.06, elevation: 2 },
     raised: { offsetY: 8, radius: 24, opacity: 0.1, elevation: 6 },
     overlay: { offsetY: 16, radius: 40, opacity: 0.18, elevation: 12 },
   },
-  pressedScale: 0.97,
+  spring: { stiffness: 400, damping: 21, squash: 5, stretch: 0.28 },
   scrimOpacity: 0.5,
   fontWeight: { heading: "700", title: "600", label: "600" },
   headingLetterSpacing: -0.4,
   typeScale: 1,
   density: 1,
-  surface: "shadow",
-  field: "outline",
-  press: "scale",
-  pressedOpacity: 0.7,
   control: { height: 46, paddingX: 20 },
 };
 
 /**
- * The installed style. Every component reads radii, shadows, type, density, surfaces and press
- * feedback from here, so `npx nativra-cli style add <id>` changes the whole UI's character.
+ * The style in lib/themes/style.ts. Every component reads radii, shadows, type, density and
+ * movement from here, so editing that file changes the whole UI's character.
  */
 export const themeStyle: ThemeStyle = {
   ...FALLBACK_STYLE,
@@ -117,14 +106,15 @@ export function sp(px: number): number {
   return Math.round(px * themeStyle.density);
 }
 
-export type ShadowLevel = keyof ThemeStyle["shadow"];
+/** "card" is from before 0.5, when resting cards had a shadow. */
+export type ShadowLevel = keyof ThemeStyle["shadow"] | "card";
 
 /**
- * A drop shadow: iOS shadow props plus Android elevation. Resting cards ("card") only get one
- * in styles whose surfaces are shadowed; menus ("raised") and dialogs ("overlay") always do.
+ * A drop shadow for things that float: menus and toasts ("raised"), dialogs and sheets
+ * ("overlay"). iOS shadow props plus Android elevation. Resting surfaces ("card") have none.
  */
 export function elevation(level: ShadowLevel): ViewStyle {
-  if (level === "card" && themeStyle.surface !== "shadow" && themeStyle.surface !== "ring") return {};
+  if (level === "card") return {};
   const s = themeStyle.shadow[level];
   return {
     shadowColor: "#000",
@@ -136,39 +126,18 @@ export function elevation(level: ShadowLevel): ViewStyle {
   };
 }
 
-/**
- * A card or grouped-list background in the installed style: bordered card, ringed card, tinted
- * (tonal) or grey (fill). Includes the resting shadow where the style has one.
- */
+/** A card or grouped-list background: tinted with the primary color, no outline or shadow. */
 export function surface(c: ThemeColors): ViewStyle {
-  switch (themeStyle.surface) {
-    case "ring":
-      return { backgroundColor: c.card, borderWidth: themeStyle.borderWidth, borderColor: alpha(c.foreground, 0.08), ...elevation("card") };
-    case "border":
-      return { backgroundColor: c.card, borderWidth: themeStyle.borderWidth, borderColor: c.border };
-    case "tonal":
-      return { backgroundColor: alpha(c.primary, 0.07), borderWidth: 0 };
-    case "fill":
-      return { backgroundColor: alpha(c.foreground, 0.05), borderWidth: 0 };
-    default:
-      return { backgroundColor: c.card, borderWidth: themeStyle.borderWidth, borderColor: c.border, ...elevation("card") };
-  }
+  return { backgroundColor: alpha(c.primary, 0.07) };
 }
 
-/** A text input's container in the installed style: outlined, or filled with a neutral tint. */
+/** A text input's container: a neutral fill, with a ring while focused. */
 export function field(c: ThemeColors, focused = false): ViewStyle {
-  if (themeStyle.field === "filled") {
-    return {
-      backgroundColor: alpha(c.foreground, focused ? 0.09 : 0.06),
-      borderWidth: 0,
-      // Material's filled fields mark focus with an underline-weight edge.
-      ...(focused ? { borderBottomWidth: 2, borderBottomColor: c.primary } : null),
-    };
-  }
   return {
-    backgroundColor: c.background,
-    borderWidth: focused ? Math.max(themeStyle.borderWidth, 1.5) : themeStyle.borderWidth,
-    borderColor: focused ? c.ring : c.input,
+    backgroundColor: alpha(c.foreground, 0.06),
+    // The edge is always there, so the ring doesn't move the text.
+    borderWidth: 1.5,
+    borderColor: focused ? c.ring : "transparent",
   };
 }
 
@@ -177,10 +146,7 @@ export function scrim(): string {
   return `rgba(0, 0, 0, ${themeStyle.scrimOpacity})`;
 }
 
-/** Press feedback for Pressable styles: `style={({ pressed }) => [base, pressedStyle(pressed)]}`. */
+/** Press feedback from before 0.5. Use Nativra's Pressable instead, which moves by itself. */
 export function pressedStyle(pressed: boolean): ViewStyle | undefined {
-  if (!pressed) return undefined;
-  return themeStyle.press === "opacity"
-    ? { opacity: themeStyle.pressedOpacity }
-    : { transform: [{ scale: themeStyle.pressedScale }] };
+  return pressed ? { opacity: 0.7 } : undefined;
 }

@@ -3,7 +3,7 @@
   "name": "useReducedMotion",
   "description": "Subscribes to OS-level Reduce Motion accessibility preferences on iOS and Android so animations degrade gracefully.",
   "type": "hook",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "stylingTargets": ["nativewind", "stylesheet"],
   "platforms": { "android": true, "ios": true, "expoGo": true },
   "files": [{ "path": "use-reduced-motion.ts" }],

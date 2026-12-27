@@ -1,6 +1,6 @@
 /**
  * Nativra — Avatar (React Native StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -16,6 +16,8 @@ import {
   type ViewProps,
 } from "react-native";
 import { useThemeColors, themeStyle } from "@/hooks/use-theme-colors";
+import { MotionView } from "@/components/ui/Pressable";
+import { useEnter } from "@/hooks/use-elastic";
 
 export type AvatarSize = "sm" | "md" | "lg" | "xl";
 
@@ -49,7 +51,10 @@ export function Avatar({
   ...props
 }: AvatarProps) {
   const c = useThemeColors();
-  const [hasError, setHasError] = useState(false);
+  // Remembers which image failed, so a new `src` gets its own try.
+  const [failedSrc, setFailedSrc] = useState<string>();
+  const [loadedSrc, setLoadedSrc] = useState<string>();
+  const fadeIn = useEnter(0, { ready: src !== undefined && src === loadedSrc, from: 0 });
   const dimension = SIZE_PX[size];
   const fontSize = FONT_PX[size];
 
@@ -72,14 +77,17 @@ export function Avatar({
       ]}
       {...props}
     >
-      {src && !hasError ? (
-        <Image
-          source={{ uri: src }}
-          onError={() => setHasError(true)}
-          style={{ width: dimension, height: dimension, borderRadius: dimension / 2 }}
-        />
+      {src && src !== failedSrc ? (
+        <MotionView style={fadeIn}>
+          <Image
+            source={{ uri: src }}
+            onLoad={() => setLoadedSrc(src)}
+            onError={() => setFailedSrc(src)}
+            style={{ width: dimension, height: dimension, borderRadius: dimension / 2 }}
+          />
+        </MotionView>
       ) : (
-        <Text style={[styles.fallback, { fontSize, color: fg }]}>
+        <Text allowFontScaling={false} style={[styles.fallback, { fontSize, color: fg }]}>
           {fallback.slice(0, 2).toUpperCase()}
         </Text>
       )}

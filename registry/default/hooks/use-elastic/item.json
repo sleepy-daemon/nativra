@@ -1,0 +1,41 @@
+{
+  "id": "use-elastic",
+  "name": "useElastic",
+  "description": "Nativra's movement: the shared spring, parts that stretch as they travel, values that pop and overlays that spring in. Respects Reduce Motion.",
+  "type": "hook",
+  "status": "stable",
+  "version": "0.1.0",
+  "stylingTargets": [
+    "nativewind",
+    "stylesheet"
+  ],
+  "platforms": {
+    "android": true,
+    "ios": true,
+    "expoGo": true
+  },
+  "files": [
+    {
+      "path": "use-elastic.ts"
+    }
+  ],
+  "registryDependencies": [
+    {
+      "id": "use-reduced-motion",
+      "registry": "default"
+    },
+    {
+      "id": "use-theme-colors",
+      "registry": "default"
+    }
+  ],
+  "npmDependencies": [],
+  "tags": [
+    "hook",
+    "motion",
+    "animation",
+    "spring"
+  ],
+  "docsPath": "docs.mdx",
+  "addedAt": "2026-12-28T00:00:00.000Z"
+}

@@ -1,10 +1,14 @@
 /** Nativra — ListItem (StyleSheet). Install: npx nativra-cli add list-item */
 import React from "react";
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { I18nManager, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { ChevronRight } from "lucide-react-native";
 import { type ThemeColors, sp, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { MotionView, Pressable } from "@/components/ui/Pressable";
+import { useEnter } from "@/hooks/use-elastic";
 
 export interface ListItemProps {
+  /** Place in a row or list: later ones rise in a little after the first. */
+  order?: number;
   title: string;
   subtitle?: string;
   /** Icon or avatar before the text. */
@@ -25,6 +29,7 @@ export interface ListItemProps {
 }
 
 export function ListItem({
+  order,
   title,
   subtitle,
   leading,
@@ -41,6 +46,7 @@ export function ListItem({
   const styles = React.useMemo(() => createStyles(c), [c]);
   const showChevron = chevron ?? Boolean(onPress);
 
+  const enter = useEnter(order);
   const content = (
     <>
       {leading ? <View style={styles.leading}>{leading}</View> : null}
@@ -56,24 +62,24 @@ export function ListItem({
           ) : null}
         </View>
         {trailing}
-        {showChevron ? <ChevronRight size={ts(18)} color={c["muted-foreground"]} /> : null}
+        {showChevron ? <ChevronRight size={ts(18)} color={c["muted-foreground"]} style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined} /> : null}
       </View>
     </>
   );
 
   if (!onPress) {
-    return <View style={[styles.row, disabled && styles.disabled, style]}>{content}</View>;
+    return <MotionView style={[enter, styles.row, disabled && styles.disabled, style]}>{content}</MotionView>;
   }
   return (
-    <Pressable
+    <Pressable feedback="sink"
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled }}
-      // A full-width row highlights instead of fading or scaling (pressedStyle).
-      style={({ pressed }) => [styles.row, pressed && styles.pressed, disabled && styles.disabled, style]}
+      // A full-width row also highlights, so the pressed one is clear in a long list.
+      style={({ pressed }) => [enter, styles.row, pressed && styles.pressed, disabled && styles.disabled, style]}
     >
       {content}
     </Pressable>
@@ -87,7 +93,6 @@ const createStyles = (c: ThemeColors) =>
       alignItems: "center",
       paddingLeft: sp(16),
       minHeight: themeStyle.control.height + 8,
-      backgroundColor: c.background,
     },
     pressed: { backgroundColor: c.muted },
     leading: { marginRight: sp(12) },

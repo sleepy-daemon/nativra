@@ -1,6 +1,6 @@
 /**
  * Nativra — MiniSparklineCard (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -11,6 +11,7 @@ import React from "react";
 import { View, Text, type ViewProps } from "react-native";
 import { TrendingUp, TrendingDown } from "lucide-react-native";
 import { useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter, Count } from "@/components/ui/Pressable";
 
 export interface MiniSparklineCardProps extends ViewProps {
   title: string;
@@ -39,13 +40,13 @@ export function MiniSparklineCard({
   const range = maxVal - minVal || 1;
 
   return (
-    <View
-      className={`surface rounded-card sp-p-4.5 shadow-sm ${className}`.trim()}
+    <Enter
+      className={`surface rounded-card sp-p-4.5 ${className}`.trim()}
       style={style}
       {...props}
     >
-      <View className="flex-row items-center justify-between">
-        <Text className="type-xs weight-label uppercase tracking-wider text-muted-foreground">
+      <View className="flex-row items-center justify-between sp-gap-2">
+        <Text className="shrink type-xs weight-label uppercase tracking-wider text-muted-foreground">
           {title}
         </Text>
         <View
@@ -73,8 +74,8 @@ export function MiniSparklineCard({
       </View>
 
       <View className="mt-3 flex-row items-end justify-between">
-        <Text className="type-2xl weight-heading tracking-tight text-foreground">
-          {value}
+        <Text accessibilityLabel={value} className="type-2xl weight-heading tracking-tight text-foreground">
+          <Count>{value}</Count>
         </Text>
 
         {/* Zero-dependency Micro Sparkline Bar Series */}
@@ -90,7 +91,7 @@ export function MiniSparklineCard({
             const isLast = idx === data.length - 1;
 
             return (
-              <View
+              <Enter order={idx} from={normalizedHeight}
                 key={idx}
                 style={{
                   height: normalizedHeight,
@@ -110,7 +111,7 @@ export function MiniSparklineCard({
           })}
         </View>
       </View>
-    </View>
+    </Enter>
   );
 }
 

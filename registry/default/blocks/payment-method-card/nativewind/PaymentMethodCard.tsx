@@ -1,6 +1,6 @@
 /**
  * Nativra — PaymentMethodCard (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,11 +8,15 @@
  * Install: npx nativra-cli add payment-method-card
  */
 import React from "react";
-import { View, Text, Pressable, type ViewProps } from "react-native";
+import { View, Text, type ViewProps } from "react-native";
 import { CreditCard, CheckCircle2, Trash2 } from "lucide-react-native";
 import { useThemeColors } from "@/hooks/use-theme-colors";
+import { Pop, Pressable } from "@/components/ui/Pressable";
+import { useEnter } from "@/hooks/use-elastic";
 
 export interface PaymentMethodCardProps extends ViewProps {
+  /** Place in a row or list: later ones rise in a little after the first. */
+  order?: number;
   brand?: "visa" | "mastercard" | "amex" | "applepay";
   last4: string;
   expiry: string;
@@ -25,6 +29,7 @@ export interface PaymentMethodCardProps extends ViewProps {
 }
 
 export function PaymentMethodCard({
+  order,
   brand = "visa",
   last4,
   expiry,
@@ -47,22 +52,23 @@ export function PaymentMethodCard({
       ? "Apple Pay"
       : "VISA";
 
+  const enter = useEnter(order);
   return (
-    <Pressable
+    <Pressable feedback="sink"
       accessibilityRole="button"
       accessibilityLabel={`${brandLabel} ending in ${last4}, expires ${expiry}`}
       onPress={onSelect}
-      className={`rounded-card border sp-p-4.5 transition-all ${
+      className={`rounded-card border sp-p-4.5 ${
         selected
           ? "border-primary bg-primary/5"
           : "surface"
       } ${className}`.trim()}
-      style={style}
+      style={[style, enter]}
       {...props}
     >
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center sp-gap-3">
-          <View className="min-h-control w-14 items-center justify-center rounded-control bg-primary sp-px-2 border border-border">
+          <View className="min-h-control w-14 items-center justify-center rounded-control bg-primary sp-px-2">
             <Text className="type-2xs weight-heading tracking-wider text-primary-foreground uppercase">
               {brandLabel}
             </Text>
@@ -100,7 +106,7 @@ export function PaymentMethodCard({
               <Trash2 size={16} color={palette["muted-foreground"]} />
             </Pressable>
           )}
-          {selected && <CheckCircle2 size={20} color={palette.primary} />}
+          {selected && <Pop value onMount><CheckCircle2 size={20} color={palette.primary} /></Pop>}
         </View>
       </View>
 

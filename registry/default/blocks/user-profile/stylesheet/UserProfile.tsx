@@ -1,6 +1,6 @@
 /**
  * Nativra — User Profile Block (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -16,6 +16,7 @@ import { Button } from "./Button";
 import { Text } from "./Text";
 import { Separator } from "./Separator";
 import { themeStyle, ts, sp } from "@/hooks/use-theme-colors";
+import { Enter, Count } from "@/components/ui/Pressable";
 
 export interface UserProfileStats {
   followers?: string;
@@ -47,40 +48,40 @@ export function UserProfile({
   onMessage,
 }: UserProfileProps) {
   return (
-    <Card elevated padding="lg" style={styles.card}>
-      <View style={styles.header}>
+    <Card padding="lg" style={styles.card}>
+      <Enter order={1} style={styles.header}>
         <Avatar size="lg" fallback={avatarFallback} />
         {verified && <Badge variant="primary" size="sm" label="Verified Pro" />}
-      </View>
+      </Enter>
 
-      <View style={styles.info}>
+      <Enter order={2} style={styles.info}>
         <Text variant="h3">{name}</Text>
         <Text variant="muted" style={styles.handle}>{handle}</Text>
         <Text variant="p" style={styles.bio}>{bio}</Text>
-      </View>
+      </Enter>
 
-      <View style={styles.separatorContainer}>
+      <Enter order={3} style={styles.separatorContainer}>
         <Separator />
-      </View>
+      </Enter>
 
-      <View style={styles.statsRow}>
+      <Enter order={4} style={styles.statsRow}>
         <View style={styles.statCol}>
-          <Text variant="h4">{stats.followers ?? "0"}</Text>
+          <Text accessibilityLabel={stats.followers ?? "0"} variant="h4"><Count>{stats.followers ?? "0"}</Count></Text>
           <Text variant="muted" style={styles.statLabel}>Followers</Text>
         </View>
         <Separator orientation="vertical" />
         <View style={styles.statCol}>
-          <Text variant="h4">{stats.following ?? "0"}</Text>
+          <Text accessibilityLabel={stats.following ?? "0"} variant="h4"><Count>{stats.following ?? "0"}</Count></Text>
           <Text variant="muted" style={styles.statLabel}>Following</Text>
         </View>
         <Separator orientation="vertical" />
         <View style={styles.statCol}>
-          <Text variant="h4">{stats.projects ?? "0"}</Text>
+          <Text accessibilityLabel={stats.projects ?? "0"} variant="h4"><Count>{stats.projects ?? "0"}</Count></Text>
           <Text variant="muted" style={styles.statLabel}>Projects</Text>
         </View>
-      </View>
+      </Enter>
 
-      <View style={styles.actionsRow}>
+      <Enter order={5} style={styles.actionsRow}>
         <Button
           variant={isFollowing ? "outline" : "default"}
           size="sm"
@@ -94,7 +95,7 @@ export function UserProfile({
             Message
           </Button>
         )}
-      </View>
+      </Enter>
     </Card>
   );
 }

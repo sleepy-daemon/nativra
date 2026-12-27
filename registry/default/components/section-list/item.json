@@ -4,7 +4,7 @@
   "description": "React Native's SectionList with themed sticky headers, section footers and an inset-grouped (settings) variant.",
   "type": "component",
   "status": "beta",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "stylingTargets": ["nativewind", "stylesheet"],
   "platforms": { "android": true, "ios": true, "expoGo": true },
   "files": [

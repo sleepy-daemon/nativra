@@ -4,7 +4,7 @@
   "description": "Interactive filter, selection, and removable tag chip with selected state and close action.",
   "type": "component",
   "status": "stable",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,12 +26,13 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
-  "npmDependencies": [],
+  "npmDependencies": [
+    { "package": "lucide-react-native", "version": "^1.73.0" },
+    { "package": "react-native-svg", "version": "^15.8.0" }
+  ],
   "tags": [
     "chip",
     "tag",

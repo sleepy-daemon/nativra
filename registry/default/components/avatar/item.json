@@ -4,7 +4,7 @@
   "description": "Avatar component displaying profile image with automatic text initials fallback.",
   "type": "component",
   "status": "stable",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,10 +26,9 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" },
+    { "id": "use-elastic", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": [

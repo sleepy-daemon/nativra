@@ -1,6 +1,9 @@
 /** Nativra — ErrorBoundary (NativeWind). Install: npx nativra-cli add error-boundary */
 import React, { Component, type ErrorInfo, type ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { TriangleAlert } from "lucide-react-native";
+import { Enter, Pressable } from "@/components/ui/Pressable";
+import { useThemeColors, ts } from "@/hooks/use-theme-colors";
 
 export interface ErrorBoundaryProps {
   children?: ReactNode;
@@ -12,6 +15,11 @@ export interface ErrorBoundaryProps {
 interface ErrorBoundaryState {
   hasError: boolean;
   error: Error | null;
+}
+
+/** Function component, because class components can't use hooks. */
+function WarningIcon() {
+  return <TriangleAlert size={ts(20)} color={useThemeColors().destructive} />;
 }
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
@@ -42,28 +50,28 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         "An unexpected rendering error occurred on this screen.";
 
       return (
-        <View
+        <Enter
           accessibilityRole="alert"
-          className="rounded-card border border-destructive/30 bg-destructive/10 sp-p-5"
+          className="rounded-card bg-destructive/10 sp-p-5"
         >
           <View className="flex-row items-center sp-gap-2">
-            <Text className="type-base">⚠️</Text>
-            <Text className="type-sm weight-title text-destructive">
+            <WarningIcon />
+            <Text className="shrink type-base weight-title text-destructive">
               {title}
             </Text>
           </View>
-          <Text className="mt-1.5 type-xs leading-relaxed text-destructive">
+          <Text className="mt-1.5 type-sm text-foreground/80">
             {message}
           </Text>
           <Pressable
             onPress={this.handleReset}
             accessibilityRole="button"
             accessibilityLabel="Try again"
-            className="mt-4 self-start rounded-control bg-destructive sp-px-4 sp-py-2 active:opacity-80"
+            className="mt-4 min-h-control justify-center self-start rounded-control bg-destructive sp-px-5"
           >
-            <Text className="type-xs weight-label text-destructive-foreground">Try Again</Text>
+            <Text className="type-sm weight-label text-destructive-foreground">Try Again</Text>
           </Pressable>
-        </View>
+        </Enter>
       );
     }
 

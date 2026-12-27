@@ -1,9 +1,12 @@
 /** Nativra — StatTile (StyleSheet). Install: npx nativra-cli add stat-tile */
 import React from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewProps, type ViewStyle } from "react-native";
-import { type ThemeColors, alpha, useThemeColors, themeStyle, ts, sp } from "@/hooks/use-theme-colors";
+import { type ThemeColors, alpha, useThemeColors, themeStyle, ts, sp, surface } from "@/hooks/use-theme-colors";
+import { Count, Enter } from "@/components/ui/Pressable";
 
 export interface StatTileProps extends ViewProps {
+  /** Place in a row or list: later ones rise in a little after the first. */
+  order?: number;
   label: string;
   value: string;
   delta?: string;
@@ -13,6 +16,7 @@ export interface StatTileProps extends ViewProps {
 }
 
 export function StatTile({
+  order,
   label,
   value,
   delta,
@@ -24,9 +28,9 @@ export function StatTile({
   const c = useThemeColors();
   const styles = React.useMemo(() => createStyles(c), [c]);
   return (
-    <View accessibilityRole="summary" style={[styles.container, style]} {...rest}>
+    <Enter order={order} accessibilityRole="summary" style={[styles.container, style]} {...rest}>
       <View style={styles.topRow}>
-        <Text style={styles.label}>{label}</Text>
+        <Text numberOfLines={1} style={styles.label}>{label}</Text>
         {delta ? (
           <View
             style={[
@@ -54,32 +58,30 @@ export function StatTile({
         ) : null}
       </View>
 
-      <Text style={styles.value}>{value}</Text>
+      <Text accessibilityLabel={value} style={styles.value}><Count>{value}</Count></Text>
 
       {caption ? <Text style={styles.caption}>{caption}</Text> : null}
-    </View>
+    </Enter>
   );
 }
 
 const createStyles = (c: ThemeColors) => StyleSheet.create({
   container: {
     borderRadius: themeStyle.radius.card,
-    borderWidth: themeStyle.borderWidth,
-    borderColor: c.border,
-    backgroundColor: c.background,
+    ...surface(c),
     padding: sp(16),
   },
-  topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  label: { fontSize: ts(12), fontWeight: "500", color: c["muted-foreground"] },
+  topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: sp(8) },
+  label: { flexShrink: 1, fontSize: ts(14), fontWeight: themeStyle.fontWeight.label, color: c["muted-foreground"] },
   badge: { borderRadius: 9999, paddingHorizontal: sp(8), paddingVertical: sp(2) },
   badgeUp: { backgroundColor: alpha(c.success, 0.1) },
-  badgeDown: { backgroundColor: alpha(c.destructive, 0.08) },
+  badgeDown: { backgroundColor: alpha(c.destructive, 0.1) },
   badgeNeutral: { backgroundColor: c.muted },
-  badgeText: { fontSize: ts(10), fontWeight: themeStyle.fontWeight.title },
+  badgeText: { fontSize: ts(12), fontWeight: themeStyle.fontWeight.title },
   badgeTextUp: { color: c.success },
   badgeTextDown: { color: c.destructive },
   badgeTextNeutral: { color: c.foreground },
   value: { marginTop: 6, fontSize: ts(24), fontWeight: themeStyle.fontWeight.heading, color: c.foreground },
-  caption: { marginTop: 4, fontSize: ts(11), color: c["muted-foreground"] },
+  caption: { marginTop: 4, fontSize: ts(12), color: c["muted-foreground"] },
 });
 

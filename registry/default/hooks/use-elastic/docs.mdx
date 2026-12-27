@@ -1,0 +1,114 @@
+# useElastic
+
+The movement behind Nativra's components, for your own. Everything runs on React Native's built-in
+`Animated`, follows the device's Reduce Motion setting, and can be interrupted at any time.
+
+## Travel
+
+A part that slides to a new place and stretches on the way, such as a switch knob or the selected
+tab. Give the distance from the start edge and the measured size; right-to-left layouts are handled.
+
+```tsx
+import { Animated } from "react-native";
+import { useTravel } from "@/hooks/use-elastic";
+
+const travel = useTravel(selectedIndex * itemWidth, itemWidth);
+return <Animated.View style={[styles.thumb, { width: itemWidth }, travel]} />;
+```
+
+## Pop
+
+One bounce when a value changes, such as an unread count.
+
+```tsx
+import { Animated } from "react-native";
+import { usePop } from "@/hooks/use-elastic";
+
+const pop = usePop(count);
+return <Animated.View style={pop}>{children}</Animated.View>;
+```
+
+`usePop(count, true)` also bounces when the part first appears.
+
+## Enter
+
+A part rises into place when it first appears. Siblings pass 0, 1, 2… to follow each other; from the
+12th on they are simply there, so a long list stays quick.
+
+```tsx
+import { Animated } from "react-native";
+import { useEnter } from "@/hooks/use-elastic";
+
+const enter = useEnter(index);
+return <Animated.View style={enter}>{children}</Animated.View>;
+```
+
+Pass `{ ready: loaded }` as the second argument to wait for something, such as an image. To play it
+again, for example on the next step of a form, change the `key`.
+
+## Shake
+
+A sideways wobble when something goes wrong.
+
+```tsx
+const shake = useShake(errorMessage);
+return <Animated.View style={shake}>{field}</Animated.View>;
+```
+
+## Pulse
+
+A slow beat for something live, such as an unread dot. `usePulse(false)` stops it. For your own loop,
+`useLoop()` gives an `Animated.Value` that goes from 0 to 1 and back.
+
+## Count
+
+The digits of a text roll up to their value, whatever the currency or grouping.
+
+```tsx
+const shown = useCount("$48,290");
+return <Text accessibilityLabel="$48,290">{shown}</Text>;
+```
+
+## Turn
+
+Half a turn while something is open, for its chevron.
+
+```tsx
+import { Animated } from "react-native";
+import { ChevronDown } from "lucide-react-native";
+import { useTurn } from "@/hooks/use-elastic";
+
+const turn = useTurn(open);
+return <Animated.View style={turn}><ChevronDown size={18} /></Animated.View>;
+```
+
+## Arrive
+
+Overlays spring in once and leave faster, without a bounce.
+
+```tsx
+import { Animated, Modal } from "react-native";
+import { useArrive } from "@/hooks/use-elastic";
+
+const { mounted, panel, backdrop } = useArrive(open);
+return (
+  <Modal visible={mounted} transparent animationType="none">
+    <Animated.View style={[styles.backdrop, backdrop]} />
+    <Animated.View style={[styles.panel, panel]}>{children}</Animated.View>
+  </Modal>
+);
+```
+
+With NativeWind, use `MotionView` from [Pressable](/docs/components/pressable) in place of
+`Animated.View`: it takes `className` on every platform.
+
+## Strength
+
+The numbers live in `spring` in `lib/themes/style.ts`:
+
+| Token | Default | Meaning |
+|---|---|---|
+| `stiffness` | 400 | How strongly things are pulled into place |
+| `damping` | 21 | How quickly the bounce dies out |
+| `squash` | 5 | How far a pressed control flattens, in dp |
+| `stretch` | 0.28 | How much a travelling part lengthens at full speed |

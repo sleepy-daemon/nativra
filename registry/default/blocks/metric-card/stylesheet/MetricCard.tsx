@@ -1,6 +1,6 @@
 /**
  * Nativra — Metric Card Block (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -8,11 +8,12 @@
  * Install: npx nativra-cli add metric-card
  */
 import React from "react";
-import { View, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { Card } from "./Card";
 import { Badge } from "./Badge";
 import { Text } from "./Text";
 import { themeStyle, useThemeColors, type ThemeColors, ts, sp } from "@/hooks/use-theme-colors";
+import { Enter, Count } from "@/components/ui/Pressable";
 
 export interface MetricCardProps {
   title?: string;
@@ -34,8 +35,8 @@ export function MetricCard({
   const palette = useThemeColors();
   const styles = React.useMemo(() => createStyles(palette), [palette]);
   return (
-    <Card elevated padding="lg" style={styles.card}>
-      <View style={styles.header}>
+    <Card padding="lg" style={styles.card}>
+      <Enter order={1} style={styles.header}>
         <Text variant="muted" style={styles.title}>
           {title}
         </Text>
@@ -44,18 +45,18 @@ export function MetricCard({
           size="sm"
           label={change}
         />
-      </View>
+      </Enter>
 
-      <View style={styles.valueContainer}>
-        <Text variant="h1" style={styles.value}>
-          {value}
+      <Enter order={2} style={styles.valueContainer}>
+        <Text accessibilityLabel={value} variant="h1" style={styles.value}>
+          <Count>{value}</Count>
         </Text>
-      </View>
+      </Enter>
 
-      <View style={styles.footer}>
+      <Enter order={3} style={styles.footer}>
         <Text variant="muted" style={styles.timeframe}>{timeframe}</Text>
         <Text variant="muted" style={styles.subtitle}>{subtitle}</Text>
-      </View>
+      </Enter>
     </Card>
   );
 }

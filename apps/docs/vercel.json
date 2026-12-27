@@ -4,6 +4,7 @@
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm run build",
   "outputDirectory": "dist",
+  "redirects": [{ "source": "/docs/styles/:path*", "destination": "/docs/theming", "permanent": false }],
   "headers": [
     {
       "source": "/(.*)",

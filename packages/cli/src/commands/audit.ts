@@ -287,7 +287,7 @@ export async function planLegacyTouchableFix(cwd: string): Promise<FixResult> {
 }
 
 /** Applies a planned fix, backing every file up first (`nativra rollback audit-fix` restores it). */
-export async function applyLegacyTouchableFix(cwd: string, plan: FixResult): Promise<number> {
+export async function applyLegacyTouchableFix(cwd: string, plan: FixResult, maxSnapshots?: number): Promise<number> {
   if (plan.changed.length === 0) return 0;
   for (const { file } of plan.changed) await assertSafeWriteTarget(cwd, file);
   // Read every file once and hand that same content to both the backup and the hash record:
@@ -308,7 +308,9 @@ export async function applyLegacyTouchableFix(cwd: string, plan: FixResult): Pro
       return before !== undefined
         ? { destPath: c.file, exists: true as const, contentBefore: before }
         : { destPath: c.file, exists: true as const };
-    })
+    }),
+    undefined,
+    maxSnapshots
   );
 
   // Mirror executeInstallTransaction: if a mid-loop write fails, restore every file we already
@@ -552,7 +554,8 @@ export function registerAuditCommand(program: Command) {
           }));
         }
         if (proceed) {
-          fixedCount = await applyLegacyTouchableFix(options.cwd, plan);
+          const cfg = await loadConfig(options.cwd).catch(() => undefined);
+          fixedCount = await applyLegacyTouchableFix(options.cwd, plan, cfg?.maxBackupsPerItem);
           if (!options.json) {
             console.log(chalk.green(`\n⚡ Migrated ${fixedCount} file(s). Undo with: nativra rollback audit-fix`));
           }

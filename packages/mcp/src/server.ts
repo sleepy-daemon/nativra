@@ -66,11 +66,14 @@ export function createServer(): McpServer {
     "nativra_search",
     {
       title: "Search Nativra",
-      description: "Search every configured registry by id, name, description or tag. Returns matching items with their type and status.",
-      inputSchema: { query: z.string().min(1).max(100), cwd },
+      description:
+        "Search every configured registry by id, name, description or tag. Returns matching items with their type and status. " +
+        "Set includeDocs to also inline the Markdown usage docs of the first 10 matches.",
+      inputSchema: { query: z.string().min(1).max(100), includeDocs: z.boolean().optional(), cwd },
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
-    ({ query, cwd: dir }) => guarded(async () => fromJson(await runCli(["search", query, "--json"], await resolveProjectRoot(dir))))
+    ({ query, includeDocs, cwd: dir }) =>
+      guarded(async () => fromJson(await runCli(["search", query, "--json", ...(includeDocs ? ["--docs"] : [])], await resolveProjectRoot(dir))))
   );
 
   server.registerTool(
@@ -116,11 +119,11 @@ export function createServer(): McpServer {
     {
       title: "Initialize Nativra",
       description: "Create nativra.json in a React Native / Expo project, with detected defaults. Fails if one already exists.",
-      inputSchema: { style: z.string().regex(/^[a-z][a-z0-9-]*$/).optional().describe("UI style id, e.g. soft"), cwd },
+      inputSchema: { cwd },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
     },
-    ({ style, cwd: dir }) =>
-      guarded(async () => fromCli(await runCli(["init", "--yes", ...(style ? ["--style", style] : [])], await resolveProjectRoot(dir))))
+    ({ cwd: dir }) =>
+      guarded(async () => fromCli(await runCli(["init", "--yes"], await resolveProjectRoot(dir))))
   );
 
   server.registerTool(
@@ -182,6 +185,62 @@ export function createServer(): McpServer {
       annotations: { readOnlyHint: true },
     },
     ({ cwd: dir }) => guarded(async () => fromJson(await runCli(["doctor", "--json"], await resolveProjectRoot(dir)), { findingsExit1: true }))
+  );
+
+  server.registerTool(
+    "nativra_remove",
+    {
+      title: "Remove Nativra items",
+      description:
+        "Remove one or more installed items from the project. Refused when files have local edits or other items depend on it, unless force is set. The files are backed up first, so `nativra_rollback` can restore them. Only call when the user asked to remove the item.",
+      inputSchema: {
+        items: z.array(itemRef).min(1).max(20),
+        force: z.boolean().optional().describe("Remove even when files are edited or other items depend on them. Only when the user asked."),
+        cwd,
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true },
+    },
+    ({ items, force, cwd: dir }) =>
+      guarded(async () => fromCli(await runCli(["remove", ...items, "--yes", ...(force ? ["--force"] : [])], await resolveProjectRoot(dir))))
+  );
+
+  server.registerTool(
+    "nativra_rollback",
+    {
+      title: "Roll back the last operation on an item",
+      description:
+        "Undo the most recent write to an item (add, add --overwrite, update, remove, audit-fix). Restores the files to their state before that operation, from the matching backup snapshot. Refused when files were edited since: the user can run `nativra rollback <id> --force` themselves, which discards those edits for good. Use when a just-performed operation went wrong, or when the user asked to undo.",
+      inputSchema: {
+        item: itemRef,
+        cwd,
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
+    },
+    // No force option: a forced rollback discards edits that no backup holds.
+    ({ item, cwd: dir }) => guarded(async () => fromCli(await runCli(["rollback", item], await resolveProjectRoot(dir))))
+  );
+
+  server.registerTool(
+    "nativra_audit",
+    {
+      title: "Audit project health",
+      description:
+        "Scan the project for Nativra adoption, token hygiene (hardcoded hex colors) and mobile accessibility coverage (interactive elements, dynamic type). Returns a 0-100 score with letter grade and a bounded list of findings. Read-only by default; set fix to also migrate legacy <TouchableOpacity>/<TouchableHighlight> to <Pressable> (files are backed up; `nativra_rollback` on \"audit-fix\" undoes it).",
+      inputSchema: {
+        fix: z.boolean().optional().describe("Also run the auto-fix for legacy <Touchable*> tags. Only when the user asked."),
+        minScore: z.number().int().min(0).max(100).optional().describe("Exit the CLI non-zero when the score is below this (surfaces as an error result)."),
+        cwd,
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    },
+    ({ fix, minScore, cwd: dir }) =>
+      guarded(async () => {
+        const args = ["audit", "--json"];
+        if (fix) args.push("--fix", "--yes");
+        if (minScore !== undefined) args.push("--min-score", String(minScore));
+        // audit exits 1 when the score is below minScore: that is a result, not a failure.
+        return fromJson(await runCli(args, await resolveProjectRoot(dir), 600_000), { findingsExit1: minScore !== undefined });
+      })
   );
 
   return server;

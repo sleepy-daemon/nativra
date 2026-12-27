@@ -1,6 +1,6 @@
 /**
  * Nativra — Product Card Block (NativeWind)
- * @version 0.1.0
+ * @version 0.2.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,15 +8,18 @@
  * Install: npx nativra-cli add product-card
  */
 import React from "react";
-import { Pressable, Text, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
+import { Text, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
 import { Heart } from "lucide-react-native";
 import { ImageWithFallback } from "./ImageWithFallback";
 import { RatingStars } from "./RatingStars";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
-import { elevation, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter, Pop, Pressable } from "@/components/ui/Pressable";
 
 export interface ProductCardProps {
+  /** Place in a row or list: later ones rise in a little after the first. */
+  order?: number;
   name: string;
   /** Formatted price, e.g. "$129" or "Rp 1.250.000". */
   price: string;
@@ -68,6 +71,7 @@ const DEFAULT_LABELS: ProductCardLabels = {
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
 
 export function ProductCard({
+  order,
   name,
   price,
   compareAtPrice,
@@ -98,13 +102,13 @@ export function ProductCard({
     .join(", ");
 
   return (
-    <View className={`surface rounded-card overflow-hidden ${className}`} style={style}>
-      <Pressable
+    <Enter order={order} className={`surface rounded-card overflow-hidden ${className}`} style={style}>
+      <Pressable feedback="sink"
         onPress={onPress}
         disabled={!onPress}
         accessibilityRole="button"
         accessibilityLabel={summary}
-        className={onPress ? "active:opacity-80" : ""}
+        className={onPress ? "" : ""}
       >
         <View>
           <ImageWithFallback source={image} aspectRatio={1} radius="none" accessibilityLabel={name} />
@@ -138,10 +142,9 @@ export function ProductCard({
           accessibilityLabel={fill(wishlisted ? labels.removeFromWishlist : labels.addToWishlist, { name })}
           accessibilityState={{ selected: wishlisted }} aria-selected={wishlisted}
           hitSlop={8}
-          className="absolute top-2 right-2 h-9 w-9 rounded-full items-center justify-center bg-background active:opacity-70"
-          style={elevation("card")}
+          className="absolute top-2 right-2 h-9 w-9 rounded-full items-center justify-center bg-background"
         >
-          <Heart size={ts(18)} color={wishlisted ? palette.destructive : palette.foreground} fill={wishlisted ? palette.destructive : "transparent"} />
+          <Pop value={wishlisted}><Heart size={ts(18)} color={wishlisted ? palette.destructive : palette.foreground} fill={wishlisted ? palette.destructive : "transparent"} /></Pop>
         </Pressable>
       ) : null}
       {onAddToCart ? (
@@ -151,6 +154,6 @@ export function ProductCard({
           </Button>
         </View>
       ) : null}
-    </View>
+    </Enter>
   );
 }

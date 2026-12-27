@@ -4,13 +4,14 @@ A sliding modal surface anchored to the bottom of the screen. Drag it between sn
 
 ## Installation
 
-The sheet animates with Reanimated and drags with Gesture Handler. The CLI installs these peer packages for you:
+The sheet animates with Reanimated and drags with Gesture Handler. The CLI installs both packages for you. They contain native code, so rebuild a development build after adding them.
 
-- `react-native-gesture-handler`
-- `react-native-reanimated`
-- `react-native-worklets`
+- `react-native-gesture-handler` 2.16.1 or later
+- `react-native-reanimated` 3.10.1 or later
 
-In Expo projects, `babel-preset-expo` configures the worklets Babel plugin automatically. In bare React Native projects, add `react-native-worklets/plugin` as the last entry in `plugins` in your `babel.config.js`.
+Reanimated 4 (Expo SDK 54 and later) also needs `react-native-worklets`. If your project doesn't have it, run `npx expo install react-native-worklets`.
+
+In Expo projects, `babel-preset-expo` configures the Babel plugin automatically. In bare React Native projects, add `react-native-worklets/plugin` (Reanimated 4) or `react-native-reanimated/plugin` (Reanimated 3) as the last entry in `plugins` in your `babel.config.js`.
 
 The sheet renders its own `GestureHandlerRootView` inside its modal, so you don't need to wrap your app for it.
 
@@ -40,7 +41,7 @@ export default function Example() {
 
 Without `snapPoints`, the sheet sizes itself to its content, up to 90% of the screen height.
 
-Pass `snapPoints` to give it fixed heights instead, as percentages of the screen. The sheet opens at the smallest one, and the user drags between them:
+Pass `snapPoints` to give it fixed heights instead, as percentages of the screen. The sheet opens at the smallest one (or at `initialSnapIndex`), and the user drags between them:
 
 ```tsx
 <BottomSheet isOpen={open} onClose={() => setOpen(false)} snapPoints={["40%", "90%"]}>
@@ -50,13 +51,23 @@ Pass `snapPoints` to give it fixed heights instead, as percentages of the screen
 
 Each snap point must be a number followed by `%`, greater than `0%` and at most `100%`. TypeScript rejects values like `"50"` or `"half"`. Out-of-range values such as `"0%"` or `"150%"` are ignored, with a warning in development. If none are valid, the sheet fits its content.
 
+`onSnapChange` reports the index of the snap point the user moved to, counted from the smallest. When the screen rotates, the sheet moves to its snap point's new height.
+
 ## Gestures
 
 - Dragging the sheet resizes it between snap points. Below the smallest one, it slides down instead of shrinking, and the backdrop fades as it goes. On release it settles at the nearest snap point, or closes if less than half of the smallest one is still showing.
 - A fast flick carries the sheet on to the next snap point in that direction, or closes it from the smallest one.
+- If you keep `isOpen` true in `onClose` (to confirm unsaved changes, say), the sheet springs back.
+- Sideways drags are left to the content, so sliders and horizontal lists work.
 - Tapping the backdrop or pressing the Android back button calls `onClose`.
 
-The whole sheet responds to dragging. Content taller than the sheet is clipped, so put long content in a `ScrollView`.
+The whole sheet responds to dragging. Content taller than the sheet is clipped, so put long content in a `ScrollView` directly inside the sheet, and set `handleOnly` so that only the handle and title drag the sheet:
+
+```tsx
+<BottomSheet isOpen={open} onClose={() => setOpen(false)} snapPoints={["50%", "90%"]} handleOnly>
+  <ScrollView>{/* ... */}</ScrollView>
+</BottomSheet>
+```
 
 ## Keyboard
 
@@ -72,6 +83,7 @@ The sheet doesn't add safe-area insets. Pad its content with `useSafeAreaInsets(
 - VoiceOver stays inside the open sheet, and the two-finger scrub gesture dismisses it.
 - The grab handle is a screen reader control. With several snap points, it is adjustable: swipe up or down to move between them. With a single height, double-tapping it dismisses the sheet. It always offers a "Dismiss" action.
 - The backdrop is hidden from screen readers. They dismiss from the handle instead.
+- Pass `labels` to translate what screen readers say: `handle`, `resizeHint`, `dismissHint`, `dismiss` and `height(percent)`.
 
 ## Props
 
@@ -82,4 +94,8 @@ The sheet doesn't add safe-area insets. Pad its content with `useSafeAreaInsets(
 | `title` | `string` | Optional heading above the content. |
 | `children` | `ReactNode` | Sheet content. |
 | `snapPoints` | `` `${number}%`[] `` | Heights as screen percentages. Omit to fit the content. |
+| `initialSnapIndex` | `number` | Snap point to open at, counted from the smallest. Default: `0`. |
+| `onSnapChange` | `(index: number) => void` | Called when the user moves the sheet to another snap point. |
+| `handleOnly` | `boolean` | Drag only from the handle and title. Set it when the content scrolls. |
+| `labels` | `Partial<BottomSheetLabels>` | Screen reader text, for translation. |
 | `style` / `className` | `StyleProp<ViewStyle>` / `string` | Extra styles for the sheet panel (StyleSheet / NativeWind). Put padding on your content, not here. |

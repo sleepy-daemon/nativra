@@ -1,6 +1,6 @@
 {
   "name": "@nativra/registry-client",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Fetch, cache, and resolve Nativra registry items",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -26,10 +26,10 @@
   },
   "devDependencies": {
     "@nativra/config": "workspace:*",
-    "rimraf": "^6.0.1",
+    "rimraf": "^6.1.5",
     "tsup": "^9.0.0",
     "typescript": "^5.7.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "license": "MIT",
   "homepage": "https://nativra.vercel.app",

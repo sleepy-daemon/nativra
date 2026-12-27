@@ -4,7 +4,7 @@
   "description": "In-app support and customer messaging template with conversation threads, speech bubbles, and keyboard-avoiding input bar.",
   "type": "template",
   "status": "stable",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,34 +26,8 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "card",
-      "registry": "default"
-    },
-    {
-      "id": "badge",
-      "registry": "default"
-    },
-    {
-      "id": "button",
-      "registry": "default"
-    },
-    {
-      "id": "separator",
-      "registry": "default"
-    },
-    {
-      "id": "text",
-      "registry": "default"
-    },
-    {
-      "id": "avatar",
-      "registry": "default"
-    },
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [
     {

@@ -3,13 +3,14 @@ import {
   View,
   TextInput,
   Text,
-  Pressable,
   Platform,
   StyleSheet,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { type ThemeColors, alpha, useThemeColors, themeStyle, elevation, ts, sp } from "@/hooks/use-theme-colors";
+import { type ThemeColors, alpha, useThemeColors, themeStyle, ts, sp } from "@/hooks/use-theme-colors";
+import { usePop, useShake } from "@/hooks/use-elastic";
+import { MotionView, Pressable } from "@/components/ui/Pressable";
 
 export interface OtpInputProps {
   length?: number;
@@ -19,6 +20,12 @@ export interface OtpInputProps {
   error?: boolean;
   secureTextEntry?: boolean;
   style?: StyleProp<ViewStyle>;
+}
+
+/** A digit bounces in as it is typed. */
+function Digit({ value, children }: { value: string; children: React.ReactNode }) {
+  const pop = usePop(value);
+  return <MotionView style={pop}>{children}</MotionView>;
 }
 
 export function OtpInput({
@@ -43,6 +50,7 @@ export function OtpInput({
 
   const digits = Array.from({ length }, (_, i) => value[i] ?? "");
 
+  const shake = useShake(error);
   return (
     <View style={[styles.container, style]}>
       {/* Invisible Native Input */}
@@ -69,7 +77,7 @@ export function OtpInput({
       />
 
       {/* Visible Cell Matrix */}
-      <Pressable accessible={false} importantForAccessibility="no" onPress={handleCellPress} style={styles.cellRow}>
+      <Pressable feedback="none" accessible={false} importantForAccessibility="no" onPress={handleCellPress} style={[styles.cellRow, shake]}>
         {digits.map((digit, idx) => {
           const isActive = isFocused && idx === Math.min(value.length, length - 1);
           const isFilled = digit.length > 0;
@@ -79,15 +87,16 @@ export function OtpInput({
               key={idx}
               style={[
                 styles.cell,
-                isFilled && styles.filledCell,
                 isActive && styles.activeCell,
                 error && styles.errorCell,
                 disabled && styles.disabledCell,
               ]}
             >
-              <Text style={styles.digitText}>
-                {isFilled ? (secureTextEntry ? "•" : digit) : ""}
-              </Text>
+              <Digit value={digit}>
+                <Text style={styles.digitText}>
+                  {isFilled ? (secureTextEntry ? "•" : digit) : ""}
+                </Text>
+              </Digit>
             </View>
           );
         })}
@@ -112,24 +121,25 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     opacity: 0,
   },
   cellRow: {
+    width: "100%",
+    // Codes read left to right in every language.
+    direction: "ltr",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: sp(10),
+    gap: sp(8),
   },
   cell: {
-    width: 48,
+    // Shrinks to fit six cells on a narrow phone.
+    flex: 1,
+    maxWidth: 48,
     height: 56,
     borderRadius: themeStyle.radius.control,
     borderWidth: 2,
-    borderColor: c.border,
-    backgroundColor: c.background,
+    borderColor: "transparent",
+    backgroundColor: alpha(c.foreground, 0.06),
     alignItems: "center",
     justifyContent: "center",
-    ...elevation("card"),
-  },
-  filledCell: {
-    borderColor: c.ring,
   },
   activeCell: {
     borderColor: c.primary,

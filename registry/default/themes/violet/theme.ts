@@ -3,11 +3,11 @@
  * Generated from @nativra/theme-engine by scripts/generate-themes.mjs — do not edit in the registry.
  */
 export const violet = {
-  success: "#15803d",
+  success: "#166534",
   "success-foreground": "#ffffff",
-  warning: "#b45309",
+  warning: "#92400e",
   "warning-foreground": "#ffffff",
-  info: "#0369a1",
+  info: "#075985",
   "info-foreground": "#ffffff",
   background: "#ffffff",
   foreground: "#2e1065",
@@ -19,11 +19,11 @@ export const violet = {
   "primary-foreground": "#ffffff",
   secondary: "#f5f3ff",
   "secondary-foreground": "#5b21b6",
-  muted: "#f5f3ff",
+  muted: "#ede9fe",
   "muted-foreground": "#6d28d9",
   accent: "#ede9fe",
   "accent-foreground": "#5b21b6",
-  destructive: "#ef4444",
+  destructive: "#c81e1e",
   "destructive-foreground": "#ffffff",
   border: "#ddd6fe",
   input: "#ddd6fe",
@@ -43,8 +43,8 @@ export const violetDark = {
   "card-foreground": "#f5f3ff",
   popover: "#1e103a",
   "popover-foreground": "#f5f3ff",
-  primary: "#8b5cf6",
-  "primary-foreground": "#0f0728",
+  primary: "#a78bfa",
+  "primary-foreground": "#2e1065",
   secondary: "#2e1065",
   "secondary-foreground": "#f5f3ff",
   muted: "#2e1065",
@@ -63,6 +63,6 @@ export type VioletTheme = typeof violet;
 /**
  * The active palette pair. Components read this through the use-theme-colors hook, so
  * installing a different theme over this file restyles every component. Shape, type and
- * density live separately in style.ts (npx nativra-cli style add <id>).
+ * movement live separately in style.ts.
  */
 export const themeColors = { light: violet, dark: violetDark } as const;

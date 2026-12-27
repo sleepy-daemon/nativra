@@ -1,6 +1,6 @@
 /**
  * Nativra — Transaction History Block (React Native StyleSheet)
- * @version 0.1.0
+ * @version 0.2.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -142,8 +142,10 @@ export function TransactionHistory({
           </View>
         );
       }}
-      renderItem={({ item }) => (
+      ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
+      renderItem={({ item, index }) => (
         <TransactionRow
+          order={index}
           title={item.title}
           category={item.category ?? ""}
           date={time(item.timestamp)}

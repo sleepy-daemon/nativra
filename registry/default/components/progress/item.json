@@ -4,7 +4,7 @@
   "description": "Displays an indicator showing the completion progress of a task.",
   "type": "component",
   "status": "stable",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,10 +26,9 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "use-elastic", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": [

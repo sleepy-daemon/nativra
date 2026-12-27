@@ -1,10 +1,10 @@
 {
   "id": "filter-sheet",
   "name": "Filter Sheet",
-  "description": "Enterprise slide-up filter sheet with multi-select category chips, price range slider, status toggles, and CTA controls.",
+  "description": "Slide-up filter sheet with multi-select category chips, price range slider, status toggles, and CTA controls.",
   "type": "block",
   "status": "stable",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,30 +26,13 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "bottom-sheet",
-      "registry": "default"
-    },
-    {
-      "id": "button",
-      "registry": "default"
-    },
-    {
-      "id": "badge",
-      "registry": "default"
-    },
-    {
-      "id": "slider",
-      "registry": "default"
-    },
-    {
-      "id": "text",
-      "registry": "default"
-    },
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "bottom-sheet", "registry": "default" },
+    { "id": "button", "registry": "default" },
+    { "id": "badge", "registry": "default" },
+    { "id": "slider", "registry": "default" },
+    { "id": "text", "registry": "default" },
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": [

@@ -1,6 +1,6 @@
 /**
  * Nativra — ChatFlow (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -9,7 +9,6 @@
  */
 import React, { useState } from "react";
 import {
-  Pressable,
   View,
   Text,
   TextInput,
@@ -29,6 +28,7 @@ import {
   MoreVertical,
 } from "lucide-react-native";
 import { useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter, Pop, Pressable } from "@/components/ui/Pressable";
 
 interface Message {
   id: string;
@@ -130,7 +130,7 @@ export function ChatFlow() {
                 accessibilityRole="button"
                 onPress={() => setActiveThreadId(null)}
               accessibilityLabel="Back to conversations"
-                className="sp-p-1 -ml-1 rounded-control active:bg-muted active:opacity-20"
+                className="sp-p-1 -ml-1 rounded-control active:bg-muted"
               >
                 <ChevronLeft size={22} color={palette.foreground} />
               </Pressable>
@@ -139,7 +139,7 @@ export function ChatFlow() {
                 <View className="h-10 w-10 items-center justify-center rounded-full bg-primary">
                   <Text className="type-xs weight-title text-primary-foreground">SD</Text>
                 </View>
-                <View className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-success border-2 border-border" />
+                <View className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-success border-2 border-background" />
               </View>
 
               <View>
@@ -148,7 +148,7 @@ export function ChatFlow() {
               </View>
             </View>
 
-            <Pressable accessibilityRole="button" accessibilityLabel="More options" className="sp-p-1 rounded-control active:opacity-20">
+            <Pressable accessibilityRole="button" accessibilityLabel="More options" className="sp-p-1 rounded-control">
               <MoreVertical size={18} color={palette["muted-foreground"]} />
             </Pressable>
           </View>
@@ -165,10 +165,10 @@ export function ChatFlow() {
               </View>
             </View>
 
-            {messages.map((msg) => {
+            {messages.map((msg, i) => {
               const isUser = msg.sender === "user";
               return (
-                <View
+                <Enter order={i < 3 ? i : 0}
                   key={msg.id}
                   className={`flex-row ${isUser ? "justify-end" : "justify-start"}`}
                 >
@@ -197,14 +197,14 @@ export function ChatFlow() {
                       {isUser && <CheckCheck size={12} color={palette["primary-foreground"]} />}
                     </View>
                   </View>
-                </View>
+                </Enter>
               );
             })}
           </ScrollView>
 
           {/* Message Input Bar */}
           <View className="border-t border-border bg-card sp-px-4 sp-py-3 flex-row items-center sp-gap-2">
-            <Pressable accessibilityRole="button" accessibilityLabel="Attach file" className="sp-p-2 rounded-control bg-muted active:bg-accent active:opacity-20">
+            <Pressable accessibilityRole="button" accessibilityLabel="Attach file" className="sp-p-2 rounded-control bg-muted active:bg-accent">
               <Paperclip size={18} color={palette["muted-foreground"]} />
             </Pressable>
 
@@ -221,12 +221,12 @@ export function ChatFlow() {
               onPress={handleSendMessage}
               accessibilityLabel="Send message"
               accessibilityState={{ disabled: !inputText.trim() }}
-              className={`sp-p-2.5 rounded-control active:opacity-20 ${inputText.trim() ? "bg-primary" : "bg-muted"}`}
+              className={`sp-p-2.5 rounded-control ${inputText.trim() ? "bg-primary" : "bg-muted"}`}
             >
-              <Send
+              <Pop value={Boolean(inputText.trim())}><Send
                 size={18}
                 color={inputText.trim() ? palette.foreground : palette["muted-foreground"]}
-              />
+              /></Pop>
             </Pressable>
           </View>
         </KeyboardAvoidingView>
@@ -257,11 +257,11 @@ export function ChatFlow() {
                 accessibilityRole="button"
                 key={tab}
                 onPress={() => setFilterTab(tab)}
-                className={`${`rounded-control sp-px-3 sp-py-1.5 capitalize ${
+                className={`rounded-control sp-px-3 sp-py-1.5 capitalize ${
                   filterTab === tab
                     ? "bg-foreground"
                     : "surface"
-                }`} active:opacity-20`}
+                }`}
               >
                 <Text
                   className={`type-xs weight-title ${
@@ -277,12 +277,12 @@ export function ChatFlow() {
           {/* Thread List */}
           <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
             <View className="sp-gap-2.5">
-              {filteredThreads.map((thread) => (
-                <Pressable
+              {filteredThreads.map((thread, i) => (
+                <Enter key={thread.id} order={i}><Pressable feedback="sink"
                   accessibilityRole="button"
-                  key={thread.id}
+                  
                   onPress={() => setActiveThreadId(thread.id)}
-                  className="flex-row items-center justify-between rounded-card border border-border bg-card/80 sp-p-3.5 active:bg-muted active:opacity-20"
+                  className="flex-row items-center justify-between rounded-card surface sp-p-3.5 active:bg-muted"
                 >
                   <View className="flex-row items-center sp-gap-3 flex-1 sp-pr-3">
                     <View className="relative">
@@ -290,7 +290,7 @@ export function ChatFlow() {
                         <Text className="type-sm weight-title text-foreground">{thread.initials}</Text>
                       </View>
                       {thread.online && (
-                        <View className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-success border-2 border-border" />
+                        <View className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-success border-2 border-background" />
                       )}
                     </View>
 
@@ -312,7 +312,7 @@ export function ChatFlow() {
                       </View>
                     )}
                   </View>
-                </Pressable>
+                </Pressable></Enter>
               ))}
             </View>
           </ScrollView>

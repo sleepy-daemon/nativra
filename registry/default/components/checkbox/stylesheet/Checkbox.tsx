@@ -1,6 +1,6 @@
 /**
  * Nativra — Checkbox (React Native StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -8,15 +8,11 @@
  * Install: npx nativra-cli add checkbox
  */
 import React from "react";
-import {
-  Pressable,
-  View,
-  Text,
-  StyleSheet,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native";
+import { Text, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
+import { Check } from "lucide-react-native";
 import { useThemeColors, themeStyle, ts } from "@/hooks/use-theme-colors";
+import { usePop } from "@/hooks/use-elastic";
+import { MotionView, Pressable } from "@/components/ui/Pressable";
 
 export interface CheckboxProps {
   checked: boolean;
@@ -36,9 +32,10 @@ export function Checkbox({
   accessibilityLabel,
 }: CheckboxProps) {
   const c = useThemeColors();
-  const activeColor = c.foreground;
-  const inactiveBorder = c.input;
-  const checkColor = c.background;
+  const pop = usePop(checked);
+  const activeColor = c.primary;
+  const inactiveBorder = c["muted-foreground"];
+  const checkColor = c["primary-foreground"];
   const labelColor = c.foreground;
 
   return (
@@ -48,20 +45,20 @@ export function Checkbox({
       accessibilityLabel={accessibilityLabel ?? label}
       disabled={disabled}
       onPress={() => onCheckedChange(!checked)}
+      hitSlop={{ left: 12, right: 12 }}
       style={[styles.container, disabled && styles.disabled, style]}
     >
-      <View
+      <MotionView
         style={[
           styles.box,
           checked
             ? { backgroundColor: activeColor, borderColor: activeColor }
             : { borderColor: inactiveBorder, backgroundColor: "transparent" },
+          pop,
         ]}
       >
-        {checked && (
-          <Text style={[styles.checkmark, { color: checkColor }]}>✓</Text>
-        )}
-      </View>
+        {checked ? <Check size={16} strokeWidth={3} color={checkColor} /> : null}
+      </MotionView>
       {label ? (
         <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
       ) : null}
@@ -71,26 +68,22 @@ export function Checkbox({
 
 const styles = StyleSheet.create({
   container: {
+    minHeight: 44,
     flexDirection: "row",
     alignItems: "center",
   },
   box: {
-    width: 20,
-    height: 20,
+    width: 22,
+    height: 22,
     borderRadius: themeStyle.radius.small,
     borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
   },
-  checkmark: {
-    fontSize: ts(12),
-    fontWeight: themeStyle.fontWeight.title,
-    lineHeight: ts(14),
-  },
   label: {
-    marginLeft: 8,
-    fontSize: ts(14),
-    fontWeight: "500",
+    flexShrink: 1,
+    marginLeft: 10,
+    fontSize: ts(16),
   },
   disabled: {
     opacity: 0.5,

@@ -3,7 +3,6 @@ import React from "react";
 import {
   Animated,
   PanResponder,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -13,6 +12,7 @@ import {
 } from "react-native";
 import { type ThemeColors, sp, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { Pressable } from "@/components/ui/Pressable";
 
 export interface SwipeAction {
   label: string;
@@ -113,21 +113,26 @@ export const SwipeableRow = React.forwardRef<SwipeableRowHandle, SwipeableRowPro
     if (action && !disabled) run(action);
   };
 
-  const renderActions = (actions: SwipeAction[], side: "left" | "right") => (
-    <View
-      style={[styles.actions, side === "left" ? styles.left : styles.right]}
+  const renderActions = (actions: SwipeAction[], side: "left" | "right") => {
+    // Invisible until its side opens: otherwise its color shows as a thin line around the row.
+    const opacity = translate.interpolate(
+      side === "left" ? { inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" } : { inputRange: [-1, 0], outputRange: [1, 0], extrapolate: "clamp" }
+    );
+    return (
+    <Animated.View
+      style={[styles.actions, side === "left" ? styles.left : styles.right, { opacity }]}
       // Hidden from screen readers while covered; they use the row's accessibility actions.
       importantForAccessibility={open === side ? "auto" : "no-hide-descendants"}
       accessibilityElementsHidden={open !== side}
     >
       {/* The first action sits next to the row: rightmost on the left side. */}
       {(side === "left" ? [...actions].reverse() : actions).map((action) => (
-        <Pressable
+        <Pressable feedback="sink"
           key={action.label}
           onPress={() => run(action)}
           accessibilityRole="button"
           accessibilityLabel={action.label}
-          style={({ pressed }) => [styles.action, { width: actionWidth }, variantStyle(c, action.variant), pressed && styles.pressed]}
+          style={[styles.action, { width: actionWidth }, variantStyle(c, action.variant)]}
         >
           {action.icon}
           <Text style={[styles.actionLabel, { color: variantText(c, action.variant) }]} numberOfLines={1}>
@@ -135,8 +140,9 @@ export const SwipeableRow = React.forwardRef<SwipeableRowHandle, SwipeableRowPro
           </Text>
         </Pressable>
       ))}
-    </View>
-  );
+    </Animated.View>
+    );
+  };
 
   return (
     <View style={[styles.container, style]}>
@@ -170,5 +176,4 @@ const createStyles = (c: ThemeColors) =>
     right: { right: 0 },
     action: { alignItems: "center", justifyContent: "center", gap: sp(4), paddingHorizontal: sp(8) },
     actionLabel: { fontSize: ts(13), fontWeight: themeStyle.fontWeight.label },
-    pressed: { opacity: themeStyle.pressedOpacity },
   });

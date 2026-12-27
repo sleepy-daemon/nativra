@@ -1,6 +1,6 @@
 /**
  * Nativra — Register Form Block (React Native StyleSheet)
- * @version 0.1.0
+ * @version 0.2.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -17,6 +17,7 @@ import { Checkbox } from "./Checkbox";
 import { Separator } from "./Separator";
 import { sp, ts, useThemeColors } from "@/hooks/use-theme-colors";
 import { useForm } from "@/hooks/use-form";
+import { Enter } from "@/components/ui/Pressable";
 
 export interface RegisterValues {
   name: string;
@@ -84,18 +85,18 @@ export function RegisterForm({
   const busy = isLoading || form.isSubmitting;
 
   return (
-    <Card elevated padding="lg" style={[styles.card, style]}>
-      <View style={styles.header}>
+    <Card padding="lg" style={[styles.card, style]}>
+      <Enter order={1} style={styles.header}>
         <Text variant="h2" style={styles.center}>
           Create an account
         </Text>
         <Text variant="muted" style={styles.center}>
           It takes less than a minute
         </Text>
-      </View>
+      </Enter>
 
       <View style={styles.form}>
-        <Input
+        <Enter order={2}><Input
           label="Name"
           {...form.field("name")}
           autoComplete="name"
@@ -103,8 +104,8 @@ export function RegisterForm({
           returnKeyType="next"
           submitBehavior="submit"
           onSubmitEditing={() => emailRef.current?.focus()}
-        />
-        <Input
+        /></Enter>
+        <Enter order={3}><Input
           ref={emailRef}
           label="Email"
           {...form.field("email")}
@@ -117,8 +118,8 @@ export function RegisterForm({
           returnKeyType="next"
           submitBehavior="submit"
           onSubmitEditing={() => passwordRef.current?.focus()}
-        />
-        <Input
+        /></Enter>
+        <Enter order={4}><Input
           ref={passwordRef}
           label="Password"
           {...form.field("password")}
@@ -129,8 +130,8 @@ export function RegisterForm({
           returnKeyType="next"
           submitBehavior="submit"
           onSubmitEditing={() => confirmRef.current?.focus()}
-        />
-        <Input
+        /></Enter>
+        <Enter order={5}><Input
           ref={confirmRef}
           label="Confirm password"
           {...form.field("confirm")}
@@ -139,10 +140,10 @@ export function RegisterForm({
           textContentType="newPassword"
           returnKeyType="go"
           onSubmitEditing={submit}
-        />
+        /></Enter>
 
         {termsLabel ? (
-          <View style={styles.terms}>
+          <Enter order={6} style={styles.terms}>
             <Checkbox
               checked={accepted}
               onCheckedChange={(next) => {
@@ -156,29 +157,29 @@ export function RegisterForm({
                 Accept the terms to continue
               </Text>
             ) : null}
-          </View>
+          </Enter>
         ) : null}
 
         {form.submitError ? (
-          <Text accessibilityLiveRegion="polite" style={[styles.termsError, { color: c.destructive }]}>
+          <Enter order={7}><Text accessibilityLiveRegion="polite" style={[styles.termsError, { color: c.destructive }]}>
             {form.submitError.message || "Couldn't create the account. Try again."}
-          </Text>
+          </Text></Enter>
         ) : null}
 
-        <Button variant="default" size="lg" loading={busy} onPress={submit} style={styles.submit}>
+        <Enter order={8}><Button variant="default" size="lg" loading={busy} onPress={submit} style={styles.submit}>
           Create account
-        </Button>
+        </Button></Enter>
       </View>
 
       {onSignIn ? (
         <>
-          <Separator style={styles.separator} />
-          <View style={styles.footer}>
+          <Enter order={9}><Separator style={styles.separator} /></Enter>
+          <Enter order={10} style={styles.footer}>
             <Text variant="muted">Already have an account?</Text>
             <Button variant="link" size="sm" onPress={onSignIn}>
               Sign in
             </Button>
-          </View>
+          </Enter>
         </>
       ) : null}
     </Card>

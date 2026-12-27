@@ -41,5 +41,6 @@ function run(command, args) {
 const started = Date.now();
 run("node", ["scripts/sync-components.mjs"]);
 await rm(out, { recursive: true, force: true });
-run("npx", ["expo", "export", "--platform", "web", "--output-dir", out]);
+// Not npx: on Windows it can run the package's .cmd shim with the wrong folder.
+run("pnpm", ["exec", "expo", "export", "--platform", "web", "--output-dir", out]);
 console.log(`✅ Live previews exported to public/preview in ${((Date.now() - started) / 1000).toFixed(0)}s`);

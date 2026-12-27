@@ -3,13 +3,14 @@ import {
   View,
   Text,
   TextInput,
-  Pressable,
   ScrollView,
   StyleSheet,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { themeStyle, useThemeColors, type ThemeColors, elevation, ts, sp, surface, pressedStyle } from "@/hooks/use-theme-colors";
+import { alpha, themeStyle, useThemeColors, type ThemeColors, ts, sp, surface } from "@/hooks/use-theme-colors";
+import { Enter, Pressable } from "@/components/ui/Pressable";
+import { useShake } from "@/hooks/use-elastic";
 
 export type AuthStep = "login" | "signup" | "forgot" | "otp";
 
@@ -89,6 +90,7 @@ export function AuthFlow({
     }
   };
 
+  const shake = useShake(error);
   return (
     <ScrollView
       contentContainerStyle={styles.scrollContent}
@@ -96,7 +98,7 @@ export function AuthFlow({
     >
       <View style={styles.contentWrap}>
         {/* Header Branding */}
-        <View style={styles.header}>
+        <Enter key={`header-${step}`} style={styles.header}>
           <View style={styles.logoBadge}>
             <Text style={styles.logoText}>NV</Text>
           </View>
@@ -112,10 +114,10 @@ export function AuthFlow({
             {step === "forgot" && "We will send a 6-digit one-time code to your email."}
             {step === "otp" && `Enter the 6-digit code sent to ${email || "your email"}.`}
           </Text>
-        </View>
+        </Enter>
 
         {/* Form Card Body */}
-        <View style={styles.card}>
+        <Enter key={`form-${step}`} order={1} style={styles.card}>
           {step === "signup" && (
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Full Name</Text>
@@ -196,9 +198,9 @@ export function AuthFlow({
           )}
 
           {error ? (
-            <Text accessibilityRole="alert" style={styles.errorText}>
+            <Enter from={-6}><Text accessibilityRole="alert" style={styles.errorText}>
               {error}
-            </Text>
+            </Text></Enter>
           ) : null}
 
           {/* Submit Action */}
@@ -207,7 +209,7 @@ export function AuthFlow({
             accessibilityState={{ disabled: loading || !canSubmit, busy: loading }}
             disabled={loading || !canSubmit}
             onPress={handleSubmit}
-            style={({ pressed }) => [styles.submitBtn, !canSubmit && styles.submitDisabled, pressed && styles.btnPressed]}
+            style={[[styles.submitBtn, !canSubmit && styles.submitDisabled], shake]}
           >
             <Text style={styles.submitBtnText}>
               {loading
@@ -221,10 +223,10 @@ export function AuthFlow({
                 : "Verify & Enter"}
             </Text>
           </Pressable>
-        </View>
+        </Enter>
 
         {/* Footer Navigation */}
-        <View style={styles.footerRow}>
+        <Enter order={2} style={styles.footerRow}>
           <Text style={styles.footerText}>
             {step === "login" ? "Don't have an account?" : "Already have an account?"}
           </Text>
@@ -233,7 +235,7 @@ export function AuthFlow({
               {step === "login" ? "Sign Up" : "Sign In"}
             </Text>
           </Pressable>
-        </View>
+        </Enter>
       </View>
     </ScrollView>
   );
@@ -251,11 +253,6 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     backgroundColor: palette.primary,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: palette.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 4,
   },
   logoText: { color: palette["primary-foreground"], fontSize: ts(20), fontWeight: themeStyle.fontWeight.heading },
   titleText: { fontSize: ts(22), fontWeight: themeStyle.fontWeight.heading, color: palette.foreground, textAlign: "center" },
@@ -271,9 +268,7 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
   input: {
     width: "100%",
     borderRadius: themeStyle.radius.control,
-    borderWidth: themeStyle.borderWidth,
-    borderColor: palette.border,
-    backgroundColor: palette.background,
+    ...surface(palette),
     paddingHorizontal: sp(14),
     paddingVertical: sp(10),
     fontSize: ts(14),
@@ -287,9 +282,7 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     width: 40,
     height: 48,
     borderRadius: themeStyle.radius.control,
-    borderWidth: 2,
-    borderColor: palette.border,
-    backgroundColor: palette.background,
+    backgroundColor: alpha(palette.foreground, 0.06),
     alignItems: "center",
     justifyContent: "center",
   },
@@ -302,13 +295,7 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     paddingVertical: sp(13),
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: palette.primary,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.25,
-    shadowRadius: 6,
-    elevation: 3,
   },
-  btnPressed: { ...pressedStyle(true) },
   submitDisabled: { opacity: 0.5 },
   errorText: { color: palette.destructive, fontSize: ts(13), lineHeight: ts(18) },
   submitBtnText: { color: palette["primary-foreground"], fontWeight: themeStyle.fontWeight.title, fontSize: ts(14) },

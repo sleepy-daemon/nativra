@@ -16,6 +16,8 @@ import {
   type LayoutChangeEvent,
   type ViewProps,
 } from "react-native";
+import { useTravel } from "@/hooks/use-elastic";
+import { MotionView } from "@/components/ui/Pressable";
 
 export interface SliderProps extends ViewProps {
   /** Controlled value. Leave undefined and use `defaultValue` for an uncontrolled slider. */
@@ -58,6 +60,8 @@ export function Slider({
   const [internal, setInternal] = useState(() => snapValue(defaultValue ?? (min + max) / 2, min, max, step));
   const current = snapValue(value ?? internal, min, max, step);
   const ratio = max > min ? (current - min) / (max - min) : 0;
+  const [width, setWidth] = useState(0);
+  const travel = useTravel(ratio * width, width);
 
   // The responder is created once, so it reads the latest props and layout through a ref.
   const latest = useRef({ current, min, max, step, disabled, width: 0, onValueChange, onSlidingComplete, controlled: value !== undefined });
@@ -143,6 +147,7 @@ export function Slider({
       // Measured here for the drag math, then passed on: a caller's onLayout must not replace it.
       onLayout={(e: LayoutChangeEvent) => {
         latest.current.width = e.nativeEvent.layout.width;
+        setWidth(e.nativeEvent.layout.width);
         onLayout?.(e);
       }}
       // 32pt tall + 6pt above and below = the 44pt minimum touch target
@@ -152,12 +157,13 @@ export function Slider({
       {...props}
     >
       <View pointerEvents="none" className="h-2 w-full overflow-hidden rounded-full bg-muted">
-        <View className="h-full rounded-full bg-primary" style={{ width: `${ratio * 100}%` }} />
+        {/* As long as the track plus a bounce, slid so it ends under the thumb. */}
+        <MotionView className="absolute inset-y-0 -left-[1000px] bg-primary" style={{ right: width, transform: [travel.transform[0]!] }} />
       </View>
-      <View
+      <MotionView
         pointerEvents="none"
-        className="absolute top-1/2 -ml-3.5 -mt-3.5 h-7 w-7 items-center justify-center rounded-full border-2 border-primary bg-background shadow-md"
-        style={{ left: `${ratio * 100}%` }}
+        className="absolute left-0 top-1/2 -ml-3.5 -mt-3.5 h-7 w-7 rounded-full border-[6px] border-primary bg-background"
+        style={travel}
       />
     </View>
   );

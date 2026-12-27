@@ -32,9 +32,12 @@ The server acts on the directory it starts in. Each tool also takes an absolute 
 | `nativra_add` | Install items and their dependencies (`dryRun`, `overwrite`, `installDependencies`) |
 | `nativra_diff` | Compare an installed item with the registry (`summary` for one line per file) |
 | `nativra_update` | Update installed items; files you edited are skipped, never overwritten |
+| `nativra_remove` | Remove items, backed up first; refused for edited files or items others need, unless `force` |
+| `nativra_rollback` | Undo the last operation on an item; refused when its files were edited since |
+| `nativra_audit` | Score adoption, token use and accessibility; `fix` migrates `<TouchableOpacity>` to `<Pressable>` |
 | `nativra_doctor` | Check the setup and report problems |
 
-`nativra_add` keeps existing files unless `overwrite` is set. Overwritten files are backed up, so `npx nativra-cli rollback <id>` restores them. Nothing here can force-update edited files or remove items: do that yourself with the CLI.
+`nativra_add` keeps existing files unless `overwrite` is set. Overwritten files are backed up, so `nativra_rollback` restores them. Everything that replaces or removes a file backs it up first. Nothing here can force an update or a rollback over your edits: do that yourself with the CLI.
 
 ## Environment
 

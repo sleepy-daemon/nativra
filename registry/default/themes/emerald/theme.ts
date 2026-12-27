@@ -3,11 +3,11 @@
  * Generated from @nativra/theme-engine by scripts/generate-themes.mjs — do not edit in the registry.
  */
 export const emerald = {
-  success: "#15803d",
+  success: "#166534",
   "success-foreground": "#ffffff",
-  warning: "#b45309",
+  warning: "#92400e",
   "warning-foreground": "#ffffff",
-  info: "#0369a1",
+  info: "#075985",
   "info-foreground": "#ffffff",
   background: "#ffffff",
   foreground: "#064e3b",
@@ -15,15 +15,15 @@ export const emerald = {
   "card-foreground": "#064e3b",
   popover: "#ffffff",
   "popover-foreground": "#064e3b",
-  primary: "#059669",
+  primary: "#047857",
   "primary-foreground": "#ffffff",
   secondary: "#ecfdf5",
   "secondary-foreground": "#065f46",
-  muted: "#f0fdf4",
-  "muted-foreground": "#047857",
+  muted: "#d1fae5",
+  "muted-foreground": "#065f46",
   accent: "#d1fae5",
   "accent-foreground": "#065f46",
-  destructive: "#ef4444",
+  destructive: "#c81e1e",
   "destructive-foreground": "#ffffff",
   border: "#a7f3d0",
   input: "#a7f3d0",
@@ -63,6 +63,6 @@ export type EmeraldTheme = typeof emerald;
 /**
  * The active palette pair. Components read this through the use-theme-colors hook, so
  * installing a different theme over this file restyles every component. Shape, type and
- * density live separately in style.ts (npx nativra-cli style add <id>).
+ * movement live separately in style.ts.
  */
 export const themeColors = { light: emerald, dark: emeraldDark } as const;

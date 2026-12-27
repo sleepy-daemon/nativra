@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import chalk from "chalk";
-import { STYLE_PRESETS, THEME_PRESETS, getStylePreset, toCssVariables, toStyleCss } from "@nativra/theme-engine";
+import { STYLE_CSS_VERSION, STYLE_PRESETS, THEME_PRESETS, getStylePreset, toCssVariables, toStyleCss } from "@nativra/theme-engine";
 import { TAILWIND_CONFIG_NAMES } from "./detect.js";
 import { assertSafeWriteTarget, fileExists, type LockFile } from "./install.js";
 
@@ -94,6 +94,7 @@ export async function outdatedThemeCss(cssPath: string, styleId?: string): Promi
     block.includes(".bg-scrim") &&
     block.includes(".type-base") &&
     block.includes(".sp-p-4") &&
+    block.includes(`/* classes: ${STYLE_CSS_VERSION} */`) &&
     (!styleId || block.includes(`/* style: ${styleId} */`));
   return current ? null : (/NATIVRA THEME START: ([a-z0-9-]+)/.exec(block)?.[1] ?? null);
 }

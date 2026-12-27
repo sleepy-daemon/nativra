@@ -1,6 +1,6 @@
 {
   "name": "nativra-mcp",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "MCP server for Nativra: lets AI agents search, inspect and install React Native components",
   "license": "MIT",
   "type": "module",
@@ -42,15 +42,15 @@
     "clean": "rimraf dist"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "nativra-cli": "workspace:^",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@nativra/config": "workspace:*",
-    "rimraf": "^6.0.1",
+    "rimraf": "^6.1.5",
     "tsup": "^9.0.0",
     "typescript": "^5.7.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }

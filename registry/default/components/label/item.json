@@ -4,7 +4,7 @@
   "description": "Accessible form label component with required asterisk and disabled state.",
   "type": "component",
   "status": "stable",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"

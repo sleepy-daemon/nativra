@@ -1,6 +1,6 @@
 /**
  * Nativra — Pricing Card Block (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -9,12 +9,14 @@
  */
 import React from "react";
 import { View, StyleSheet } from "react-native";
+import { Check } from "lucide-react-native";
 import { Card } from "./Card";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Text } from "./Text";
 import { Separator } from "./Separator";
 import { themeStyle, useThemeColors, type ThemeColors, ts, sp } from "@/hooks/use-theme-colors";
+import { Enter, Count } from "@/components/ui/Pressable";
 
 export interface PricingCardProps {
   planName?: string;
@@ -45,40 +47,40 @@ export function PricingCard({
   const palette = useThemeColors();
   const styles = React.useMemo(() => createStyles(palette), [palette]);
   return (
-    <Card elevated padding="lg" style={styles.card}>
-      <View style={styles.header}>
+    <Card padding="lg" style={styles.card}>
+      <Enter order={1} style={styles.header}>
         <Text variant="h3">{planName}</Text>
         {popular && <Badge variant="primary" size="sm" label="Most Popular" />}
-      </View>
+      </Enter>
 
-      <Text variant="muted" style={styles.description}>{description}</Text>
+      <Enter order={2}><Text variant="muted" style={styles.description}>{description}</Text></Enter>
 
-      <View style={styles.priceRow}>
-        <Text variant="h1" style={styles.price}>{price}</Text>
+      <Enter order={3} style={styles.priceRow}>
+        <Text accessibilityLabel={price} variant="h1" style={styles.price}><Count>{price}</Count></Text>
         <Text variant="muted" style={styles.period}>{period}</Text>
-      </View>
+      </Enter>
 
-      <View style={styles.separatorContainer}>
+      <Enter order={4} style={styles.separatorContainer}>
         <Separator />
-      </View>
+      </Enter>
 
       <View style={styles.featuresList}>
         {features.map((feature, idx) => (
-          <View key={idx} style={styles.featureItem}>
-            <Text style={styles.checkIcon}>✓</Text>
+          <Enter order={5 + idx} key={idx} style={styles.featureItem}>
+            <Check size={16} strokeWidth={3} color={palette.success} />
             <Text variant="p" style={styles.featureText}>{feature}</Text>
-          </View>
+          </Enter>
         ))}
       </View>
 
-      <Button
+      <Enter order={8}><Button
         variant="default"
         size="lg"
         style={styles.submitBtn}
         onPress={onSubscribe}
       >
         {buttonText}
-      </Button>
+      </Button></Enter>
     </Card>
   );
 }
@@ -121,11 +123,6 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: sp(10),
-  },
-  checkIcon: {
-    fontSize: ts(12),
-    fontWeight: themeStyle.fontWeight.title,
-    color: palette.success,
   },
   featureText: {
     fontSize: ts(12),

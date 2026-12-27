@@ -3,11 +3,11 @@
  * Generated from @nativra/theme-engine by scripts/generate-themes.mjs — do not edit in the registry.
  */
 export const zinc = {
-  success: "#15803d",
+  success: "#166534",
   "success-foreground": "#ffffff",
-  warning: "#b45309",
+  warning: "#92400e",
   "warning-foreground": "#ffffff",
-  info: "#0369a1",
+  info: "#075985",
   "info-foreground": "#ffffff",
   background: "#ffffff",
   foreground: "#09090b",
@@ -19,11 +19,11 @@ export const zinc = {
   "primary-foreground": "#fafafa",
   secondary: "#f4f4f5",
   "secondary-foreground": "#18181b",
-  muted: "#f4f4f5",
-  "muted-foreground": "#71717a",
+  muted: "#e4e4e7",
+  "muted-foreground": "#52525b",
   accent: "#f4f4f5",
   "accent-foreground": "#18181b",
-  destructive: "#ef4444",
+  destructive: "#c81e1e",
   "destructive-foreground": "#fafafa",
   border: "#e4e4e7",
   input: "#e4e4e7",
@@ -63,6 +63,6 @@ export type ZincTheme = typeof zinc;
 /**
  * The active palette pair. Components read this through the use-theme-colors hook, so
  * installing a different theme over this file restyles every component. Shape, type and
- * density live separately in style.ts (npx nativra-cli style add <id>).
+ * movement live separately in style.ts.
  */
 export const themeColors = { light: zinc, dark: zincDark } as const;

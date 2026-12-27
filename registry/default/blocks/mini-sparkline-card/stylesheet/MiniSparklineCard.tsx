@@ -1,6 +1,6 @@
 /**
  * Nativra — MiniSparklineCard (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -11,6 +11,7 @@ import React from "react";
 import { View, Text, StyleSheet, type ViewProps } from "react-native";
 import { TrendingUp, TrendingDown } from "lucide-react-native";
 import { themeStyle, useThemeColors, alpha, type ThemeColors, ts, sp, surface } from "@/hooks/use-theme-colors";
+import { Enter, Count } from "@/components/ui/Pressable";
 
 export interface MiniSparklineCardProps extends ViewProps {
   title: string;
@@ -38,7 +39,7 @@ export function MiniSparklineCard({
   const range = maxVal - minVal || 1;
 
   return (
-    <View style={[styles.card, style]} {...props}>
+    <Enter style={[styles.card, style]} {...props}>
       <View style={styles.topRow}>
         <Text style={styles.title}>{title}</Text>
         <View style={[styles.badge, isPositive ? styles.badgePos : styles.badgeNeg]}>
@@ -54,7 +55,7 @@ export function MiniSparklineCard({
       </View>
 
       <View style={styles.bottomRow}>
-        <Text style={styles.value}>{value}</Text>
+        <Text accessibilityLabel={value} style={styles.value}><Count>{value}</Count></Text>
 
         <View style={[styles.sparklineContainer, { height: sparklineHeight }]}>
           {data.map((val, idx) => {
@@ -65,7 +66,7 @@ export function MiniSparklineCard({
             const isLast = idx === data.length - 1;
 
             return (
-              <View
+              <Enter order={idx} from={normalizedHeight}
                 key={idx}
                 style={[
                   styles.sparklineBar,
@@ -83,7 +84,7 @@ export function MiniSparklineCard({
           })}
         </View>
       </View>
-    </View>
+    </Enter>
   );
 }
 
@@ -94,11 +95,13 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     padding: sp(18),
   },
   topRow: {
+    gap: sp(8),
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
   title: {
+    flexShrink: 1,
     fontSize: ts(12),
     fontWeight: themeStyle.fontWeight.label,
     textTransform: "uppercase",

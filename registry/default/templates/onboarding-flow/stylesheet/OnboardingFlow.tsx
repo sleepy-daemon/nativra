@@ -2,19 +2,22 @@ import * as React from "react";
 import {
   View,
   Text,
-  Pressable,
   StyleSheet,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { themeStyle, useThemeColors, type ThemeColors, ts, sp, surface, pressedStyle } from "@/hooks/use-theme-colors";
+import { Code, Layers, Smartphone } from "lucide-react-native";
+import { themeStyle, useThemeColors, type ThemeColors, ts, sp, surface } from "@/hooks/use-theme-colors";
+import { Enter, Pressable } from "@/components/ui/Pressable";
+import { PaginationDots } from "@/components/ui/PaginationDots";
 
 export interface OnboardingSlide {
   id: string;
   badge: string;
   title: string;
   description: string;
-  emoji: string;
+  /** The slide's picture; receives the theme's primary color. */
+  icon: (color: string) => React.ReactElement;
 }
 
 const DEFAULT_SLIDES: OnboardingSlide[] = [
@@ -23,21 +26,21 @@ const DEFAULT_SLIDES: OnboardingSlide[] = [
     badge: "Source First",
     title: "You Own The Code",
     description: "Pure editable TypeScript components copied right into your repository with zero runtime lock-in.",
-    emoji: "🚀",
+    icon: (color) => <Code size={56} strokeWidth={1.5} color={color} />,
   },
   {
     id: "2",
     badge: "Dual Styling",
     title: "NativeWind & StyleSheet",
     description: "Switch seamlessly between Tailwind CSS utility classes and React Native StyleSheet with 100% parity.",
-    emoji: "⚡",
+    icon: (color) => <Layers size={56} strokeWidth={1.5} color={color} />,
   },
   {
     id: "3",
     badge: "Production Ready",
     title: "Built For Native Devices",
     description: "Verified touch targets, haptics, safe areas, and smooth 60fps native performance.",
-    emoji: "📱",
+    icon: (color) => <Smartphone size={56} strokeWidth={1.5} color={color} />,
   },
 ];
 
@@ -78,48 +81,37 @@ export function OnboardingFlow({
         </View>
 
         {!isLast && (
-          <Pressable accessibilityRole="button" onPress={onSkip} style={styles.skipBtn}>
+          <Pressable accessibilityRole="button" onPress={onSkip} hitSlop={8} style={styles.skipBtn}>
             <Text style={styles.skipText}>Skip</Text>
           </Pressable>
         )}
       </View>
 
       {/* Middle Illustration & Text */}
-      <View style={styles.body}>
-        <View style={styles.artBox}>
-          <Text style={styles.emojiText}>{currentSlide.emoji}</Text>
-        </View>
+      <View key={currentIndex} style={styles.body}>
+        <Enter order={0} style={styles.artBox}>
+          {currentSlide.icon(palette.primary)}
+        </Enter>
 
-        <View style={styles.textWrap}>
+        <Enter order={1} style={styles.textWrap}>
           <Text style={styles.titleText}>{currentSlide.title}</Text>
           <Text style={styles.descText}>{currentSlide.description}</Text>
-        </View>
+        </Enter>
       </View>
 
       {/* Bottom Navigation & Pagination Dots */}
-      <View style={styles.footer}>
-        <View style={styles.dotsRow}>
-          {slides.map((_, idx) => (
-            <Pressable accessibilityRole="button" accessibilityLabel={`Go to slide ${idx + 1} of ${slides.length}`} accessibilityState={{ selected: idx === currentIndex }} aria-selected={idx === currentIndex}
-              key={idx}
-              onPress={() => setCurrentIndex(idx)}
-              style={[
-                styles.dot,
-                idx === currentIndex ? styles.activeDot : styles.inactiveDot,
-              ]}
-            />
-          ))}
-        </View>
+      <Enter order={2} style={styles.footer}>
+        <PaginationDots total={slides.length} currentIndex={currentIndex} onDotPress={setCurrentIndex} />
 
         <Pressable accessibilityRole="button"
           onPress={handleNext}
-          style={({ pressed }) => [styles.actionBtn, pressed && styles.btnPressed]}
+          style={styles.actionBtn}
         >
           <Text style={styles.actionBtnText}>
             {isLast ? "Get Started" : "Continue"}
           </Text>
         </Pressable>
-      </View>
+      </Enter>
     </View>
   );
 }
@@ -175,9 +167,6 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  emojiText: {
-    fontSize: ts(54),
-  },
   textWrap: {
     gap: sp(12),
     paddingHorizontal: sp(16),
@@ -197,24 +186,6 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
   footer: {
     gap: sp(24),
   },
-  dotsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: sp(8),
-  },
-  dot: {
-    height: 8,
-    borderRadius: themeStyle.radius.small,
-  },
-  activeDot: {
-    width: 32,
-    backgroundColor: palette.primary,
-  },
-  inactiveDot: {
-    width: 8,
-    backgroundColor: palette.muted,
-  },
   actionBtn: {
     width: "100%",
     borderRadius: themeStyle.radius.card,
@@ -223,7 +194,6 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  btnPressed: { ...pressedStyle(true) },
   actionBtnText: {
     color: palette["primary-foreground"],
     fontWeight: themeStyle.fontWeight.title,

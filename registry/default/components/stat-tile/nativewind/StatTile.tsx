@@ -1,8 +1,11 @@
 /** Nativra — StatTile (NativeWind). Install: npx nativra-cli add stat-tile */
 import React from "react";
 import { Text, View, type ViewProps } from "react-native";
+import { Count, Enter } from "@/components/ui/Pressable";
 
 export interface StatTileProps extends ViewProps {
+  /** Place in a row or list: later ones rise in a little after the first. */
+  order?: number;
   label: string;
   value: string;
   delta?: string;
@@ -12,6 +15,7 @@ export interface StatTileProps extends ViewProps {
 }
 
 export function StatTile({
+  order,
   label,
   value,
   delta,
@@ -29,35 +33,35 @@ export function StatTile({
       : "bg-muted text-foreground";
 
   return (
-    <View
+    <Enter order={order}
       accessibilityRole="summary"
       style={style}
-      className={`surface rounded-card sp-p-4 shadow-sm ${className}`}
+      className={`surface rounded-card sp-p-4 ${className}`}
       {...rest}
     >
-      <View className="flex-row items-center justify-between">
-        <Text className="type-xs font-medium text-muted-foreground">
+      <View className="flex-row items-center justify-between sp-gap-2">
+        <Text numberOfLines={1} className="shrink type-sm weight-label text-muted-foreground">
           {label}
         </Text>
         {delta ? (
           <View className={`rounded-full sp-px-2 sp-py-0.5 ${badgeClasses}`}>
-            <Text className={`type-2xs weight-title ${badgeClasses}`}>
+            <Text className={`type-xs weight-title ${badgeClasses}`}>
               {delta}
             </Text>
           </View>
         ) : null}
       </View>
 
-      <Text className="mt-1.5 type-2xl weight-heading tracking-tight text-foreground">
-        {value}
+      <Text accessibilityLabel={value} className="mt-1.5 type-2xl weight-heading tracking-tight text-foreground">
+        <Count>{value}</Count>
       </Text>
 
       {caption ? (
-        <Text className="mt-1 type-2xs text-muted-foreground">
+        <Text className="mt-1 type-xs text-muted-foreground">
           {caption}
         </Text>
       ) : null}
-    </View>
+    </Enter>
   );
 }
 

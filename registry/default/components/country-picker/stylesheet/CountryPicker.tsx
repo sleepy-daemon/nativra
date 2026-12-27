@@ -1,10 +1,12 @@
 /** Nativra — CountryPicker (StyleSheet). Install: npx nativra-cli add country-picker */
 import React from "react";
-import { FlatList, Modal, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { FlatList, Modal, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { Check, ChevronDown, X } from "lucide-react-native";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { COUNTRIES, countryByCode, searchCountries, type Country } from "@/components/ui/countries";
-import { type ThemeColors, field, pressedStyle, sp, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { type ThemeColors, field, scrim, sp, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { useArrive } from "@/hooks/use-elastic";
+import { MotionView, Pressable } from "@/components/ui/Pressable";
 
 export interface CountryPickerModalProps {
   visible: boolean;
@@ -63,6 +65,7 @@ export function CountryPickerModal({
   const c = useThemeColors();
   const styles = React.useMemo(() => createStyles(c), [c]);
   const [query, setQuery] = React.useState("");
+  const { mounted, panel, backdrop } = useArrive(visible);
   const results = React.useMemo(() => searchCountries(query, countries), [query, countries]);
   const close = () => {
     setQuery("");
@@ -70,13 +73,16 @@ export function CountryPickerModal({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
-      <View style={styles.sheet}>
+    <Modal visible={mounted} transparent animationType="none" onRequestClose={close}>
+      <View style={styles.bottom} pointerEvents={visible ? "auto" : "none"} accessibilityViewIsModal>
+        <MotionView style={[styles.fill, styles.backdrop, backdrop]} />
+        <Pressable feedback="none" accessible={false} importantForAccessibility="no" style={styles.fill} onPress={close} />
+        <MotionView style={[styles.sheet, panel]}>
         <View style={styles.header}>
           <Text accessibilityRole="header" style={styles.title}>
             {title ?? labels.title}
           </Text>
-          <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={labels.close} hitSlop={8} style={({ pressed }) => pressedStyle(pressed)}>
+          <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={labels.close} hitSlop={8}>
             <X size={ts(22)} color={c.foreground} />
           </Pressable>
         </View>
@@ -85,12 +91,13 @@ export function CountryPickerModal({
           data={results}
           keyExtractor={(item) => item.code}
           keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
           initialNumToRender={20}
           ListEmptyComponent={<Text style={styles.empty}>{labels.empty.replace("{query}", query)}</Text>}
           renderItem={({ item }) => {
             const active = item.code === selected;
             return (
-              <Pressable
+              <Pressable feedback="sink"
                 onPress={() => {
                   onSelect(item);
                   close();
@@ -110,6 +117,7 @@ export function CountryPickerModal({
             );
           }}
         />
+        </MotionView>
       </View>
     </Modal>
   );
@@ -193,13 +201,25 @@ const createStyles = (c: ThemeColors) =>
     value: { flex: 1, fontSize: ts(16), color: c.foreground },
     placeholder: { color: c["muted-foreground"] },
     disabled: { opacity: 0.5 },
-    sheet: { flex: 1, backgroundColor: c.background, paddingTop: sp(16) },
+    bottom: { flex: 1, justifyContent: "flex-end" },
+    fill: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
+    backdrop: { backgroundColor: scrim() },
+    // Reaches 40 below the screen, so the spring never lifts it off the edge.
+    sheet: {
+      height: "88%",
+      marginBottom: -40,
+      paddingBottom: 40,
+      paddingTop: sp(20),
+      borderTopLeftRadius: themeStyle.radius.surface,
+      borderTopRightRadius: themeStyle.radius.surface,
+      backgroundColor: c.background,
+    },
     header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: sp(16), marginBottom: sp(12) },
     title: { fontSize: ts(18), fontWeight: themeStyle.fontWeight.title, color: c.foreground },
     search: { paddingHorizontal: sp(16), marginBottom: sp(8) },
     row: { flexDirection: "row", alignItems: "center", gap: sp(12), paddingHorizontal: sp(16), minHeight: themeStyle.control.height + 4 },
     rowPressed: { backgroundColor: c.muted },
-    flag: { fontSize: ts(22) },
+    flag: { fontSize: ts(22), color: c.foreground },
     name: { flex: 1, fontSize: ts(16), color: c.foreground },
     dial: { fontSize: ts(15), color: c["muted-foreground"], fontVariant: ["tabular-nums"] },
     empty: { padding: sp(24), textAlign: "center", color: c["muted-foreground"], fontSize: ts(15) },

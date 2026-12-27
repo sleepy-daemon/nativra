@@ -4,7 +4,7 @@
   "description": "A full authentication block with email, password, and sign-in action.",
   "type": "block",
   "status": "stable",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "stylingTargets": ["nativewind", "stylesheet"],
   "platforms": {
     "android": true,
@@ -28,7 +28,9 @@
     { "id": "input", "registry": "default" },
     { "id": "label", "registry": "default" },
     { "id": "separator", "registry": "default" },
-    { "id": "text", "registry": "default" }
+    { "id": "text", "registry": "default" },
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": ["block", "auth", "login", "form"],

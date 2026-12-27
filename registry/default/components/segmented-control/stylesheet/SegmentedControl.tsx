@@ -1,23 +1,23 @@
 /**
  * Nativra — SegmentedControl (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
  * Copy this file into your project. You own this code.
  * Install: npx nativra-cli add segmented-control
  */
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
-  Pressable,
-  Animated,
   StyleSheet,
   type LayoutChangeEvent,
   type ViewProps,
 } from "react-native";
-import { type ThemeColors, useThemeColors, themeStyle, elevation, ts, sp } from "@/hooks/use-theme-colors";
+import { type ThemeColors, useThemeColors, themeStyle, ts, sp } from "@/hooks/use-theme-colors";
+import { useTravel } from "@/hooks/use-elastic";
+import { MotionView, Pressable } from "@/components/ui/Pressable";
 
 export interface SegmentedControlOption {
   value: string;
@@ -60,33 +60,18 @@ export function SegmentedControl({
   );
 
   const [containerWidth, setContainerWidth] = useState(0);
-  const animatedIndex = useRef(new Animated.Value(activeIndex)).current;
-
-  useEffect(() => {
-    Animated.spring(animatedIndex, {
-      toValue: activeIndex,
-      damping: 22,
-      stiffness: 240,
-      mass: 0.8,
-      useNativeDriver: true,
-    }).start();
-  }, [activeIndex, animatedIndex]);
 
   const handleLayout = (e: LayoutChangeEvent) => {
     const w = e.nativeEvent.layout.width;
     if (w > 0) setContainerWidth(w);
   };
 
-  const padding = 4;
+  const padding = sp(4);
   const count = options.length || 1;
   const availableWidth = Math.max(0, containerWidth - padding * 2);
   const itemWidth = availableWidth / count;
 
-  const translateX = animatedIndex.interpolate({
-    inputRange: options.map((_, i) => i),
-    outputRange: options.map((_, i) => i * itemWidth),
-    extrapolate: "clamp",
-  });
+  const travel = useTravel(activeIndex * itemWidth, itemWidth);
 
   const sizeStyle =
     size === "sm" ? styles.containerSm : size === "lg" ? styles.containerLg : styles.containerMd;
@@ -101,17 +86,8 @@ export function SegmentedControl({
       {...props}
     >
       {containerWidth > 0 && count > 0 && (
-        <Animated.View
-          style={[
-            styles.indicator,
-            {
-              top: padding,
-              bottom: padding,
-              left: padding,
-              width: itemWidth,
-              transform: [{ translateX }],
-            },
-          ]}
+        <MotionView
+          style={[styles.indicator, { top: padding, bottom: padding, left: padding, width: itemWidth }, travel]}
         />
       )}
 
@@ -127,6 +103,7 @@ export function SegmentedControl({
             accessibilityLabel={option.label}
             disabled={isItemDisabled}
             onPress={() => onValueChange(option.value)}
+            hitSlop={size === "sm" ? { top: 8, bottom: 8 } : { top: 4, bottom: 4 }}
             style={styles.item}
           >
             {option.icon && <View style={styles.iconContainer}>{option.icon}</View>}
@@ -167,8 +144,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     alignItems: "center",
     borderRadius: themeStyle.radius.control,
     backgroundColor: c.muted,
-    borderWidth: themeStyle.borderWidth,
-    borderColor: c.border,
     padding: sp(4),
   },
   containerSm: {
@@ -185,9 +160,8 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   indicator: {
     position: "absolute",
-    borderRadius: themeStyle.radius.small,
+    borderRadius: themeStyle.radius.control,
     backgroundColor: c.background,
-    ...elevation("card"),
   },
   item: {
     flex: 1,

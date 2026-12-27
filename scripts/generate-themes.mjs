@@ -3,22 +3,21 @@
  * scripts/generate-themes.mjs
  *
  * @nativra/theme-engine is the single source of truth for theme tokens. This script writes
- * registry/default/themes/<id>/theme.ts from THEME_PRESETS and registry/default/styles/<id>/style.ts
- * from STYLE_PRESETS (plus a starter item.json for new presets), so the installable files can
- * never drift from the engine.
+ * registry/default/themes/<id>/theme.ts from THEME_PRESETS and registry/default/styles/soft/style.ts
+ * from softStyle (plus a starter item.json for new themes), so the installable files can never
+ * drift from the engine. The other folders in styles/ were retired in 0.5 and stay as published.
  *
  * Usage:
  *   node scripts/generate-themes.mjs          # write files
  *   node scripts/generate-themes.mjs --check  # exit 1 if any file is out of date (CI)
  */
-import { STYLE_PRESETS, THEME_PRESETS } from "@nativra/theme-engine";
+import { THEME_PRESETS, softStyle } from "@nativra/theme-engine";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const themesDir = join(root, "registry", "default", "themes");
-const stylesDir = join(root, "registry", "default", "styles");
 const check = process.argv.includes("--check");
 
 const camel = (id) => id.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
@@ -47,7 +46,7 @@ export type ${pascal(theme.id)}Theme = typeof ${name};
 /**
  * The active palette pair. Components read this through the use-theme-colors hook, so
  * installing a different theme over this file restyles every component. Shape, type and
- * density live separately in style.ts (npx nativra-cli style add <id>).
+ * movement live separately in style.ts.
  */
 export const themeColors = { light: ${name}, dark: ${name}Dark } as const;
 `;
@@ -58,38 +57,11 @@ function renderStyleFile(style) {
  * Nativra style — ${style.name}. Edit freely; you own this file.
  * Generated from @nativra/theme-engine by scripts/generate-themes.mjs — do not edit in the registry.
  *
- * The UI's character, independent of its colors: radii by role, shadows, type scale, density,
- * surfaces, input fields and press feedback. Every component reads it through use-theme-colors,
- * so installing another style (npx nativra-cli style add <id>) restyles the whole app.
+ * The UI's character, independent of its colors: radii by role, shadows, type scale, density and
+ * the spring behind every movement. Every component reads it through use-theme-colors.
  */
 export const themeStyle = ${renderStyle(style)} as const;
 `;
-}
-
-const STYLE_DESCRIPTIONS = {
-  soft: "Pill buttons, generous rounding and soft layered shadows. The default.",
-  crisp: "Small radii, hairline borders instead of shadows, compact and neutral, in the spirit of shadcn/ui.",
-  tailwind: "Medium radii, faint rings with layered shadows and roomy spacing, in the spirit of Tailwind UI.",
-  material: "Large radii, tonal surfaces, filled fields and lighter headings, in the spirit of Material 3.",
-  ios: "Grey grouped surfaces, hairlines, larger type and dimming press feedback, in the spirit of iOS.",
-};
-
-function renderStyleItem(style) {
-  return `${JSON.stringify(
-    {
-      id: style.id,
-      name: `${style.name} style`,
-      description: STYLE_DESCRIPTIONS[style.id] ?? `The ${style.name} style.`,
-      type: "style",
-      version: "0.1.0",
-      stylingTargets: ["nativewind", "stylesheet"],
-      platforms: { android: true, ios: true },
-      files: [{ path: "style.ts" }],
-      tags: ["style", style.id, "tokens"],
-    },
-    null,
-    2
-  )}\n`;
 }
 
 /** Pretty-prints the style tokens as a TypeScript object literal. */
@@ -141,13 +113,8 @@ for (const theme of themes) {
   await emit(dir, outputs);
 }
 
-for (const style of Object.values(STYLE_PRESETS)) {
-  const dir = join(stylesDir, style.id);
-  await emit(dir, [
-    [join(dir, "style.ts"), renderStyleFile(style), true],
-    [join(dir, "item.json"), renderStyleItem(style), false],
-  ]);
-}
+const styleDir = join(root, "registry", "default", "styles", softStyle.id);
+await emit(styleDir, [[join(styleDir, "style.ts"), renderStyleFile(softStyle), true]]);
 
 async function emit(dir, outputs) {
   for (const [path, content, owned] of outputs) {

@@ -1,10 +1,12 @@
 /** Nativra — PhoneInput (NativeWind). Install: npx nativra-cli add phone-input */
 import React from "react";
-import { Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
-import { ChevronDown } from "lucide-react-native";
+import { StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
+import { ChevronDown, Globe } from "lucide-react-native";
 import { CountryPickerModal, type CountryPickerLabels } from "@/components/ui/CountryPicker";
 import { COUNTRIES, countryByCode, type Country } from "@/components/ui/countries";
 import { field, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter, MotionView, Pressable } from "@/components/ui/Pressable";
+import { useShake } from "@/hooks/use-elastic";
 
 export interface PhoneInputProps extends Omit<TextInputProps, "value" | "onChangeText" | "style"> {
   label?: string;
@@ -85,10 +87,11 @@ export const PhoneInput = React.forwardRef<React.ComponentRef<typeof TextInput>,
     onChangeText(text.replace(/[^\d]/g, ""));
   };
 
+  const shake = useShake(error && (errorMessage || true));
   return (
-    <View className={`w-full sp-gap-1.5 ${className}`} style={style}>
+    <MotionView className={`w-full sp-gap-1.5 ${className}`} style={[style, shake]}>
       {label ? <Text className="type-sm weight-label text-foreground">{label}</Text> : null}
-      {/* `field` (outlined or filled, from the style) is the resting look; focus is drawn in JS. */}
+      {/* `field` is the resting look; the focus ring is drawn in JS. */}
       <View
         className={`field flex-row items-center min-h-control rounded-control ${error ? "border-destructive" : ""} ${disabled ? "opacity-50" : ""}`}
         style={focused && !error ? field(palette, true) : undefined}
@@ -101,7 +104,7 @@ export const PhoneInput = React.forwardRef<React.ComponentRef<typeof TextInput>,
           accessibilityHint={labels.countryCodeHint}
           className="flex-row items-center sp-gap-1 pl-3 pr-2 self-stretch"
         >
-          <Text className="type-lg">{selected?.flag ?? "🌐"}</Text>
+          {selected ? <Text className="type-lg text-foreground">{selected.flag}</Text> : <Globe size={ts(20)} color={palette["muted-foreground"]} />}
           <Text className="type-base text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
             +{selected?.dial ?? ""}
           </Text>
@@ -131,7 +134,7 @@ export const PhoneInput = React.forwardRef<React.ComponentRef<typeof TextInput>,
           {...rest}
         />
       </View>
-      {error && errorMessage ? <Text className="type-xs text-destructive">{errorMessage}</Text> : null}
+      {error && errorMessage ? <Enter from={-6}><Text accessibilityLiveRegion="polite" className="type-sm text-destructive">{errorMessage}</Text></Enter> : null}
       <CountryPickerModal
         visible={picking}
         onClose={() => setPicking(false)}
@@ -141,6 +144,6 @@ export const PhoneInput = React.forwardRef<React.ComponentRef<typeof TextInput>,
         labels={labels}
         showDialCode
       />
-    </View>
+    </MotionView>
   );
 });

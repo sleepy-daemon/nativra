@@ -33,40 +33,32 @@ npx nativra-cli theme add midnight --overwrite
 `destructive`, `success`, `warning` and `info` (each with a `-foreground` pair), plus `border`,
 `input` and `ring`.
 
-## Styles
+## Style
 
-The UI's character (shape, type, density, surfaces and press feedback) comes from
-`lib/themes/style.ts`, separate from the colors. It's installed with the default **soft** style.
-Switch every component to another style with:
+Shape, type size, spacing and movement come from `lib/themes/style.ts`, separate from the colors.
+The file is yours: edit a value and every component follows.
 
-```bash
-npx nativra-cli style add ios
-```
-
-Available styles: `soft`, `crisp` (shadcn/ui-like), `tailwind` (Tailwind UI-like), `material`
-(Material 3-like) and `ios` (Apple-like).
-
-Helpers that follow the installed style, for your own components:
+Helpers for your own components:
 
 | Helper | Returns |
 |---|---|
 | `themeStyle` | The style tokens: `radius.button`, `control.height`, `fontWeight.title`, … |
 | `ts(16)` | A font size from the base design, in the style's type scale |
 | `sp(12)` | A padding or gap from the base design, at the style's density |
-| `surface(c)` | A card background: bordered, ringed, tinted or grey, with its shadow |
-| `field(c, focused)` | A text input container: outlined or filled |
+| `surface(c)` | A card background: a soft tint of the primary color |
+| `field(c, focused)` | A text input container, with a ring while focused |
 | `elevation("raised")` | A drop shadow for menus (`raised`) and dialogs (`overlay`) |
-| `pressedStyle(pressed)` | Press feedback: shrink or dim |
 | `scrim()` | The backdrop color behind dialogs and sheets |
 
 ```tsx
-import { Pressable, Text } from "react-native";
-import { pressedStyle, sp, surface, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { Text } from "react-native";
+import { Pressable } from "@/components/ui/Pressable";
+import { sp, surface, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
 
 export function Tile({ title }: { title: string }) {
   const c = useThemeColors();
   return (
-    <Pressable style={({ pressed }) => [surface(c), { padding: sp(16), borderRadius: themeStyle.radius.card }, pressedStyle(pressed)]}>
+    <Pressable feedback="sink" style={[surface(c), { padding: sp(16), borderRadius: themeStyle.radius.card }]}>
       <Text style={{ color: c.foreground, fontSize: ts(16), fontWeight: themeStyle.fontWeight.title }}>{title}</Text>
     </Pressable>
   );

@@ -5,7 +5,89 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ---
 
-## [Unreleased]
+## [v0.5.0] - 2026-12-28
+
+### 💥 One style
+Nativra now has its own look and movement, the same in every component, block and template. The style picker is gone.
+
+- Buttons, chips, switches and icons squash while pressed and spring back. Rows and cards sink slightly. The selected mark of tabs, segments, switches, sliders and dots stretches as it travels. Ticks, stars, digits and badges bounce once when they change. Dialogs, selects and toasts spring in.
+- Resting parts are soft and tinted instead of outlined or shadowed. Only things that float, such as dialogs, toasts and FABs, have a shadow.
+- With the device's Reduce Motion setting on, a press only dims and changes are instant.
+- **Removed:** `nativra style list`, `nativra style add`, `init --style`, the style question in `init`, and `style` in the MCP server's `nativra_init`.
+- **Projects on crisp, tailwind, material or ios** keep their shape, and `add` and `update` still work. To move to the new style, run `npx nativra-cli add soft --overwrite`.
+- `update` changes how installed components look. Run `nativra update --dry-run` first; `rollback` undoes it.
+- New `pressable` component and `use-elastic` hook: the same movement for your own screens.
+- `switch` is drawn by Nativra instead of the platform, so `ios_backgroundColor` and `onChange` are gone. Use `onValueChange`.
+- `country-picker` opens in Nativra's own sheet instead of the iOS page sheet.
+- `themeStyle` no longer has `press`, `surface`, `field` or `shadow.card`. `pressedStyle()` is deprecated and only dims.
+- Items no longer install dependencies they don't import.
+
+### 💥 Mobile only
+- Every item is now made for phones. Removed the desktop-style ones: `data-table`, `app-sidebar`, `app-header`, `team-member-row`, `kpi-comparison-card`, `account-settings-flow` and `analytics-dashboard`.
+- Use `list-item` or `section-list` for tables and rows, `bottom-tab-bar` for navigation, `header-bar` for headers, `metric-card` or `stat-progress-card` for figures and `settings-flow` for account screens.
+- Copies already in your project stay, and `update` says the item is no longer in the registry instead of failing. CLI versions before 0.5 report a 404 for them.
+
+### ✨ Everything moves
+Every component, block and template that is more than plain text or spacing now has its own animation.
+
+- **Entrances:** cards, tiles, rows, forms and screens rise into place, one part after another. From the 12th sibling on they are simply there, so long lists stay quick.
+- **Changes:** a new step, month, message or filter result comes in the same way. Icons, hearts, ticks and counts bounce, errors shake their field, money and figures roll up, progress fills from empty, images fade in once loaded, and the clock hand swings to the chosen time.
+- **Live parts:** unread dots and the streak flame beat slowly, and the code scanner sweeps while it looks.
+- With Reduce Motion on, all of it stays still.
+- `order` on Card, StatTile, ActionTile, ListItem, Alert and the row and card blocks sets a part's place in the sequence.
+- For your own screens: `Enter`, `Pop` and `Count` from `pressable`, and `useEnter`, `useShake`, `usePulse`, `useLoop` and `useCount` from `use-elastic`. `usePop(value, true)` also bounces on first show.
+- Label, SafeArea, SectionList, Separator, Stack and Text only hold content, so they stay still.
+
+### ✨ Component review
+All 51 components were checked for readability, touch size and screen readers.
+
+- **HeaderBar is redesigned:** a round back button, icon `actions` with badges, `leading`, a `large` title and `rightDisabled`. The title is always centered. It is flat at rest, and `elevated` now adds a shadow while content scrolls under it.
+- **Theme colors:** text is at least 4.5:1 against what it sits on in all ten themes, light and dark. The light primary of emerald, amber, orange, rose, cyan and dark-slate is a shade darker, as are the light status colors. The dark primary of violet, rose and midnight is lighter and has dark text. `muted` is stronger, so skeletons, tracks and avatars show up in light mode.
+- **ActionTile is redesigned:** a card with the icon on top and the text at the bottom left, or `layout="compact"` for a round button with its label below. New `badge`.
+- **BottomTabBar is redesigned:** the highlight covers the whole tab and stretches to the next one, the icon bounces when its tab becomes active, `badge: true` shows a dot, and `floating` makes a rounded bar that hovers over the content.
+- **DatePicker has five layouts:** `layout` is `field` (as before), `sheet`, `inline`, `strip` (one week) or `wheel` (day, month and year columns in the locale's order). Month arrows stop at `minDate` and `maxDate`.
+- **TimePicker has five layouts:** `layout` is `wheel` (as before), `field`, `slots`, `stepper` or `clock`. With `value=""` nothing is chosen, and hour stays before minute in right-to-left languages.
+- **Icons instead of emoji:** lucide icons replace every emoji and text symbol except country flags. `icon` of ActionTile, BottomTabBar and EmptyState is now an icon element or a function that receives the color, no longer text; in BottomTabBar it is required. OnboardingFlow slides have `icon` instead of `emoji`. Alert and Toast show a status icon; pass `icon={null}` to Alert for none.
+- **Touch targets:** checkboxes, chips, rating stars, page dots, tabs, and the close and back buttons reach 44 points.
+- **RatingStars** draws half stars.
+- **Screen readers:** radios and stars report "checked"; read-only stars are one image; chips offer "Remove" as an action; Select reads its label and value; field errors are announced on Android.
+- **Dialog**'s confirm button and a ticked Checkbox use the primary color.
+
+### ✨ Registry
+- BottomSheet 0.3.0 drags with Gesture Handler and animates with Reanimated: snap points, flicks, keyboard avoidance and screen reader actions. It now needs `react-native-gesture-handler` (2.16.1+) and `react-native-reanimated` (3.10.1+), which contain native code, so rebuild development builds. It works with the versions Expo SDK 51 to 58 install.
+- BottomSheet has `initialSnapIndex`, `onSnapChange`, `handleOnly` (for scrolling content) and `labels`.
+
+### ✨ CLI
+- `nativra backups list [id]` shows what `rollback` will restore, newest first (`--json` too).
+- `add`, `update` and `doctor` warn when the project has an npm package older than an item needs.
+- `maxBackupsPerItem` in `nativra.json` (default 10; 0 keeps all): a new backup removes the item's oldest ones beyond it, and says so. This applies to existing projects too.
+- `nativra search --json --docs` includes the docs of the first 10 matches.
+- `remove` and `rollback` accept `<registry>/<id>`, like `add`.
+
+### ✨ MCP server
+- New tools: `nativra_remove`, `nativra_rollback` and `nativra_audit`. Removed files are backed up first, and a rollback that would discard edits is refused.
+
+### ✨ Docs
+- The landing page and docs animate: parts rise in on load and while scrolling, buttons squash and answers open smoothly. Off with Reduce Motion.
+- The landing page shows a wall of example cards built from the components, right below the introduction.
+- Component and block previews all have the same height, and grow only when their content needs more.
+
+### 🐛 Fixes
+- NativeWind: gaps and dividers written with `space-y-*` and `divide-y` were missing on phones (accordion, alert, order-summary, notification-item, auth, onboarding and settings flows).
+- NativeWind: the large IconButton and large SegmentedControl had no set size.
+- OtpInput fits six digits on narrow phones and stays left to right in right-to-left languages. Back, next and chevron icons flip there.
+- Avatar tries again when `src` changes after a failed image.
+- FAB labels and tab badges use the right text color on every variant.
+- SwipeableRow no longer shows a thin line of its hidden actions.
+- Docs links to a section of another page scroll to that section.
+- The docs playground can run `bottom-sheet` and `filter-sheet`.
+
+### 📦 Dependencies
+- `cn` works with tailwind-merge 2 and 3. New installs get 3, and Tailwind 3's opacity and gradient classes still merge correctly.
+- The examples use Expo 58.1 and React Native 0.88.2. The docs site uses React Router 8, which needs Node 22.22+ to build.
+
+### 🔒 Security
+- Patched `cross-spawn`, `domutils` and `hono` in the lockfile (build and development dependencies).
 
 ## [v0.4.0] - 2026-11-21
 

@@ -4,14 +4,17 @@
   "description": "A row of selectable color choices (product variants, label colors) that screen readers treat as a radio group.",
   "type": "component",
   "status": "beta",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "stylingTargets": ["nativewind", "stylesheet"],
   "platforms": { "android": true, "ios": true, "expoGo": true },
   "files": [
     { "path": "nativewind/ColorSwatch.tsx", "target": "nativewind" },
     { "path": "stylesheet/ColorSwatch.tsx", "target": "stylesheet" }
   ],
-  "registryDependencies": [{ "id": "use-theme-colors", "registry": "default" }],
+  "registryDependencies": [
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
+  ],
   "npmDependencies": [
     { "package": "lucide-react-native", "version": "^1.73.0" },
     { "package": "react-native-svg", "version": "^15.8.0" }

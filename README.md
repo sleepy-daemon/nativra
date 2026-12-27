@@ -46,7 +46,7 @@ You need:
 npx nativra-cli init
 ```
 
-`init` looks at your project and asks a few questions: NativeWind or StyleSheet, which style you want, and where components should go. Your answers are saved in `nativra.json`. To accept the detected defaults without questions, add `--yes`.
+`init` looks at your project and asks a few questions: NativeWind or StyleSheet, and where components should go. Your answers are saved in `nativra.json`. To accept the detected defaults without questions, add `--yes`.
 
 **2. Add a component.**
 
@@ -60,7 +60,7 @@ The CLI copies `components/ui/Button.tsx` into your project, plus everything it 
 components/ui/Button.tsx      the component
 hooks/use-theme-colors.ts     reads your theme and style
 lib/themes/theme.ts           your color theme
-lib/themes/style.ts           your style: shape, type, spacing
+lib/themes/style.ts           shape, type size, spacing and movement
 ```
 
 If the component needs npm packages, the CLI shows the install command and offers to run it.
@@ -81,31 +81,21 @@ Imports use your project's path alias (`@/` above). `init` reads it from your `t
 
 | Kind | Examples | Browse |
 |---|---|---|
-| 39 components | Button, Input, Card, Select, Dialog, BottomSheet, Tabs, Toast | [Components](https://nativra.vercel.app/docs/components) |
-| 18 blocks | Login form, Settings list, Order summary, Pricing card | [Blocks](https://nativra.vercel.app/docs/blocks) |
-| 8 templates | Auth flow, Onboarding, Chat, Fintech wallet, Analytics dashboard | [Templates](https://nativra.vercel.app/docs/templates) |
-| 8 hooks | Theme colors, Haptics, Keyboard, Reduced motion | [Hooks](https://nativra.vercel.app/docs/hooks) |
+| 51 components | Button, Input, Card, Select, Dialog, BottomSheet, Tabs, Toast | [Components](https://nativra.vercel.app/docs/components) |
+| 19 blocks | Login form, Settings list, Order summary, Pricing card | [Blocks](https://nativra.vercel.app/docs/blocks) |
+| 9 templates | Auth flow, Onboarding, Chat, Fintech wallet, Social feed | [Templates](https://nativra.vercel.app/docs/templates) |
+| 12 hooks | Theme colors, Haptics, Keyboard, Reduced motion | [Hooks](https://nativra.vercel.app/docs/hooks) |
 
 Add several at once with `npx nativra-cli add card input select`. Each item's docs page has a live preview, its props and the source.
 
-## Change the look
+## The look
 
-Two settings control how every component looks. You can change either one at any time.
+Every item shares one style. Buttons, chips and switches squash when you press them and spring back; the selected mark of tabs and sliders stretches as it travels. Shapes are soft and tinted, without outlines. With the device's Reduce Motion setting on, a press only dims.
 
-- **Theme**: the colors, in light and dark. There are 10 themes: zinc, slate, dark-slate, midnight, violet, rose, orange, amber, emerald and cyan.
-- **Style**: shape, type size, spacing and how cards and inputs are drawn. There are 5 styles:
-
-| Style | Looks like |
-|---|---|
-| `soft` | Pill buttons, rounded cards, soft shadows (the default) |
-| `crisp` | shadcn/ui: small radii, thin borders, compact |
-| `tailwind` | Tailwind UI: subtle rings, layered shadows, roomy spacing |
-| `material` | Material 3: tinted surfaces, filled inputs |
-| `ios` | iOS: grey grouped surfaces, larger type |
+Pick the colors with a theme, in light and dark: zinc, slate, dark-slate, midnight, violet, rose, orange, amber, emerald or cyan.
 
 ```bash
 npx nativra-cli theme add midnight --overwrite
-npx nativra-cli style add material
 ```
 
 Every installed component picks up the change; you don't edit any component code. In NativeWind projects the CLI also updates the theme block in `global.css`.
@@ -173,9 +163,9 @@ pnpm typecheck && pnpm lint && pnpm test
 
 | Folder | What's in it |
 |---|---|
-| `registry/default/` | Component, block, template, hook, theme and style sources |
+| `registry/default/` | Component, block, template, hook, and theme sources |
 | `packages/cli/` | The `nativra-cli` command |
-| `packages/theme-engine/` | Themes and styles |
+| `packages/theme-engine/` | Themes and the style |
 | `apps/docs/` | The docs site and playground |
 | `apps/native-preview/` | Expo app for checking components on a device, and the docs' live previews |
 | `examples/` | Example Expo apps for NativeWind and StyleSheet |

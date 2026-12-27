@@ -1,6 +1,6 @@
 /**
  * Nativra — Order Summary Block (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -14,6 +14,7 @@ import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Text } from "./Text";
 import { Separator } from "./Separator";
+import { Enter, Count } from "@/components/ui/Pressable";
 
 export interface OrderItem {
   id: string;
@@ -53,16 +54,16 @@ export function OrderSummary({
   className = "",
 }: OrderSummaryProps) {
   return (
-    <Card elevated padding="lg" className={`w-full max-w-sm rounded-card ${className}`.trim()}>
-      <View className="flex-row items-center justify-between">
+    <Card padding="lg" className={`w-full max-w-sm rounded-card ${className}`.trim()}>
+      <Enter order={1} className="flex-row items-center justify-between">
         <Text variant="h3">Order Summary</Text>
         <Badge variant="secondary" size="sm" label={orderNumber} />
-      </View>
+      </Enter>
 
       {/* Item List */}
-      <View className="mt-4 space-y-2.5">
-        {items.map((it) => (
-          <View key={it.id} className="flex-row items-center justify-between">
+      <View className="mt-4 gap-2.5">
+        {items.map((it, i) => (
+          <Enter order={2 + i} key={it.id} className="flex-row items-center justify-between">
             <View className="flex-row items-center sp-gap-1.5 flex-1 sp-pr-2">
               <Text className="type-xs weight-title text-foreground">
                 {it.qty}×
@@ -74,16 +75,16 @@ export function OrderSummary({
             <Text className="type-xs weight-label text-foreground font-mono">
               {it.price}
             </Text>
-          </View>
+          </Enter>
         ))}
       </View>
 
-      <View className="my-4">
+      <Enter order={5} className="my-4">
         <Separator />
-      </View>
+      </Enter>
 
       {/* Pricing Breakdown */}
-      <View className="space-y-2">
+      <Enter order={6} className="gap-2">
         <View className="flex-row justify-between items-center">
           <Text variant="muted" className="type-xs">Subtotal</Text>
           <Text className="type-xs font-medium text-foreground font-mono">{subtotal}</Text>
@@ -108,23 +109,23 @@ export function OrderSummary({
           <Text variant="muted" className="type-xs">Estimated Tax</Text>
           <Text className="type-xs font-medium text-foreground font-mono">{tax}</Text>
         </View>
-      </View>
+      </Enter>
 
-      <View className="my-4">
+      <Enter order={7} className="my-4">
         <Separator />
-      </View>
+      </Enter>
 
       {/* Total */}
-      <View className="flex-row justify-between items-baseline mb-5">
+      <Enter order={8} className="flex-row justify-between items-baseline mb-5">
         <Text variant="h3">Total Due</Text>
-        <Text variant="h1" className="type-2xl weight-heading text-foreground font-mono">
-          {total}
+        <Text accessibilityLabel={total} variant="h1" className="type-2xl weight-heading text-foreground font-mono">
+          <Count>{total}</Count>
         </Text>
-      </View>
+      </Enter>
 
-      <Button variant="primary" size="lg" onPress={onCheckout}>
+      <Enter order={9}><Button variant="primary" size="lg" onPress={onCheckout}>
         {buttonLabel}
-      </Button>
+      </Button></Enter>
     </Card>
   );
 }

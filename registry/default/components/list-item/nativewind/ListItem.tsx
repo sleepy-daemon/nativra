@@ -1,10 +1,14 @@
 /** Nativra — ListItem (NativeWind). Install: npx nativra-cli add list-item */
 import React from "react";
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { I18nManager, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { ChevronRight } from "lucide-react-native";
 import { ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { MotionView, Pressable } from "@/components/ui/Pressable";
+import { useEnter } from "@/hooks/use-elastic";
 
 export interface ListItemProps {
+  /** Place in a row or list: later ones rise in a little after the first. */
+  order?: number;
   title: string;
   subtitle?: string;
   /** Icon or avatar before the text. */
@@ -26,6 +30,7 @@ export interface ListItemProps {
 }
 
 export function ListItem({
+  order,
   title,
   subtitle,
   leading,
@@ -41,8 +46,9 @@ export function ListItem({
 }: ListItemProps) {
   const palette = useThemeColors();
   const showChevron = chevron ?? Boolean(onPress);
-  const rowClass = `flex-row items-center pl-4 min-h-control bg-background ${disabled ? "opacity-50" : ""} ${className}`;
+  const rowClass = `flex-row items-center pl-4 min-h-control ${disabled ? "opacity-50" : ""} ${className}`;
 
+  const enter = useEnter(order);
   const content = (
     <>
       {leading ? <View className="mr-3">{leading}</View> : null}
@@ -58,20 +64,20 @@ export function ListItem({
           ) : null}
         </View>
         {trailing}
-        {showChevron ? <ChevronRight size={ts(18)} color={palette["muted-foreground"]} /> : null}
+        {showChevron ? <ChevronRight size={ts(18)} color={palette["muted-foreground"]} style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined} /> : null}
       </View>
     </>
   );
 
   if (!onPress) {
     return (
-      <View className={rowClass} style={style}>
+      <MotionView className={rowClass} style={[enter, disabled && { opacity: 0.5 }, style]}>
         {content}
-      </View>
+      </MotionView>
     );
   }
   return (
-    <Pressable
+    <Pressable feedback="sink"
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
@@ -79,7 +85,7 @@ export function ListItem({
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled }}
       className={`${rowClass} active:bg-muted`}
-      style={style}
+      style={[enter, disabled && { opacity: 0.5 }, style]}
     >
       {content}
     </Pressable>

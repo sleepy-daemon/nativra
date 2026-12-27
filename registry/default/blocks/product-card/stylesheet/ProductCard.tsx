@@ -1,6 +1,6 @@
 /**
  * Nativra — Product Card Block (React Native StyleSheet)
- * @version 0.1.0
+ * @version 0.2.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -8,15 +8,18 @@
  * Install: npx nativra-cli add product-card
  */
 import React from "react";
-import { Pressable, StyleSheet, Text, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
+import { StyleSheet, Text, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
 import { Heart } from "lucide-react-native";
 import { ImageWithFallback } from "./ImageWithFallback";
 import { RatingStars } from "./RatingStars";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
-import { type ThemeColors, elevation, pressedStyle, sp, surface, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { type ThemeColors, sp, surface, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter, Pop, Pressable } from "@/components/ui/Pressable";
 
 export interface ProductCardProps {
+  /** Place in a row or list: later ones rise in a little after the first. */
+  order?: number;
   name: string;
   /** Formatted price, e.g. "$129" or "Rp 1.250.000". */
   price: string;
@@ -67,6 +70,7 @@ const DEFAULT_LABELS: ProductCardLabels = {
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
 
 export function ProductCard({
+  order,
   name,
   price,
   compareAtPrice,
@@ -97,13 +101,12 @@ export function ProductCard({
     .join(", ");
 
   return (
-    <View style={[styles.card, style]}>
-      <Pressable
+    <Enter order={order} style={[styles.card, style]}>
+      <Pressable feedback="sink"
         onPress={onPress}
         disabled={!onPress}
         accessibilityRole="button"
         accessibilityLabel={summary}
-        style={({ pressed }) => pressedStyle(pressed && Boolean(onPress))}
       >
         <View>
           <ImageWithFallback source={image} aspectRatio={1} radius="none" accessibilityLabel={name} />
@@ -137,9 +140,9 @@ export function ProductCard({
           accessibilityLabel={fill(wishlisted ? labels.removeFromWishlist : labels.addToWishlist, { name })}
           accessibilityState={{ selected: wishlisted }} aria-selected={wishlisted}
           hitSlop={8}
-          style={({ pressed }) => [styles.heart, pressedStyle(pressed)]}
+          style={[styles.heart]}
         >
-          <Heart size={ts(18)} color={wishlisted ? c.destructive : c.foreground} fill={wishlisted ? c.destructive : "transparent"} />
+          <Pop value={wishlisted}><Heart size={ts(18)} color={wishlisted ? c.destructive : c.foreground} fill={wishlisted ? c.destructive : "transparent"} /></Pop>
         </Pressable>
       ) : null}
       {onAddToCart ? (
@@ -149,7 +152,7 @@ export function ProductCard({
           </Button>
         </View>
       ) : null}
-    </View>
+    </Enter>
   );
 }
 
@@ -167,7 +170,6 @@ const createStyles = (c: ThemeColors) =>
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: c.background,
-      ...elevation("card"),
     },
     soldOut: { position: "absolute", left: 0, right: 0, bottom: 0, paddingVertical: sp(6), alignItems: "center", backgroundColor: c.foreground },
     soldOutText: { fontSize: ts(12), fontWeight: themeStyle.fontWeight.label, color: c.background },

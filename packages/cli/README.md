@@ -58,7 +58,7 @@ Browse everything you can add in the [component docs](https://nativra.vercel.app
 
 | Command | What it does |
 |---|---|
-| `init` | Creates `nativra.json`. `--yes` accepts the detected defaults, `--style <id>` picks a style, `--force` replaces an existing file (the old one is kept: `rollback nativra-config` restores it). |
+| `init` | Creates `nativra.json`. `--yes` accepts the detected defaults, `--force` replaces an existing file (the old one is kept: `rollback nativra-config` restores it). |
 | `add <items...>` | Installs items and their dependencies. `--dry-run` shows the plan without writing. |
 | `update [items...]` | Updates installed items. `--dry-run` shows what would change, `--check` also exits with code 1 when anything is out of date (for CI). Skips files you edited unless `--force`. |
 | `diff <item>` | Shows how your copy differs from the registry version. `--exit-code` exits with code 1 when they differ. |
@@ -66,34 +66,23 @@ Browse everything you can add in the [component docs](https://nativra.vercel.app
 | `remove <items...>` | Deletes installed items. Refuses while other installed items still use them. |
 | `list` · `search <query>` · `info <item>` | Browses the registry. `list --type block` filters, `list --installed` shows what you installed and what has updates, `info` shows the installed version, `--json` prints JSON. |
 | `theme list` · `theme add <id>` | Lists or installs a color theme. |
-| `style list` · `style add <id>` | Lists or installs a style. |
 | `registry list` · `registry add <name> <url>` | Lists or adds component registries. |
 | `doctor` | Checks your setup and says what to fix. `--fix` creates missing config. |
 | `audit` | Reports accessibility and hard-coded colors in your code. |
 
 Every command accepts `--cwd <folder>` to run against another project. `npx nativra-cli <command> --help` lists all options.
 
-## Change colors and style
+## Change the colors
 
-Two settings control how every installed component looks:
-
-- **Theme**: colors for light and dark mode. Choose from `zinc`, `slate`, `dark-slate`, `midnight`, `violet`, `rose`, `orange`, `amber`, `emerald` and `cyan`.
-- **Style**: shape, type size, spacing and how cards and inputs are drawn.
-
-| Style | Looks like |
-|---|---|
-| `soft` | Pill buttons, rounded cards, soft shadows (the default) |
-| `crisp` | shadcn/ui: small radii, thin borders, compact |
-| `tailwind` | Tailwind UI: subtle rings, layered shadows, roomy spacing |
-| `material` | Material 3: tinted surfaces, filled inputs |
-| `ios` | iOS: grey grouped surfaces, larger type |
+Every item shares one look and one way of moving. The colors come from a theme, for light and dark mode: `zinc`, `slate`, `dark-slate`, `midnight`, `violet`, `rose`, `orange`, `amber`, `emerald` or `cyan`.
 
 ```bash
 npx nativra-cli theme add midnight --overwrite
-npx nativra-cli style add material
 ```
 
-The theme lives in `lib/themes/theme.ts` and the style in `lib/themes/style.ts`. Without `--overwrite`, `theme add` asks before replacing your current theme; in a script it skips. `style add` always replaces the current style. In NativeWind projects both commands also rewrite the Nativra block in `global.css`.
+The theme lives in `lib/themes/theme.ts`; shape, type size, spacing and movement live in `lib/themes/style.ts`. Both files are yours to edit. Without `--overwrite`, `theme add` asks before replacing your current theme; in a script it skips. In NativeWind projects it also rewrites the Nativra block in `global.css`.
+
+A project that chose another style before 0.5 keeps it. To move it to Nativra's style, run `npx nativra-cli add soft --overwrite` (your old file is backed up).
 
 ## Updates never overwrite your edits
 

@@ -1,6 +1,6 @@
 /**
  * Nativra — Chat Bubble Block (React Native StyleSheet)
- * @version 0.1.0
+ * @version 0.2.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -8,10 +8,11 @@
  * Install: npx nativra-cli add chat-bubble
  */
 import React from "react";
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { AlertCircle, Check, CheckCheck, Clock } from "lucide-react-native";
 import { Avatar } from "./Avatar";
 import { type ThemeColors, sp, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter, Pressable } from "@/components/ui/Pressable";
 
 export type MessageStatus = "sending" | "sent" | "delivered" | "read" | "failed";
 
@@ -99,14 +100,14 @@ export function ChatBubble({
   const tickOpacity = status === "read" ? 1 : 0.7;
 
   return (
-    <View style={[styles.row, mine ? styles.rowMine : styles.rowTheirs, position === "first" || position === "middle" ? styles.grouped : null, style]}>
+    <Enter style={[styles.row, mine ? styles.rowMine : styles.rowTheirs, position === "first" || position === "middle" ? styles.grouped : null, style]}>
       {!mine ? (
         <View style={styles.avatarSlot}>
           {showAvatar ? <Avatar size="sm" fallback={(senderName ?? "?").slice(0, 2).toUpperCase()} {...(avatarUrl ? { src: avatarUrl } : {})} /> : null}
         </View>
       ) : null}
       <View style={[styles.column, mine && styles.columnMine]}>
-        <Pressable
+        <Pressable feedback="sink"
           onLongPress={onLongPress}
           disabled={!onLongPress}
           accessibilityRole="text"
@@ -127,13 +128,13 @@ export function ChatBubble({
           ) : null}
         </Pressable>
         {failed ? (
-          <Pressable onPress={onRetry} disabled={!onRetry} accessibilityRole="button" accessibilityLabel={onRetry ? `${labels.failed}. ${labels.retry}` : labels.failed} style={styles.failedRow}>
+          <Enter from={-6}><Pressable onPress={onRetry} disabled={!onRetry} accessibilityRole="button" accessibilityLabel={onRetry ? `${labels.failed}. ${labels.retry}` : labels.failed} style={styles.failedRow}>
             <AlertCircle size={ts(14)} color={c.destructive} />
             <Text style={styles.failedText}>{onRetry ? `${labels.failed} · ${labels.retry}` : labels.failed}</Text>
-          </Pressable>
+          </Pressable></Enter>
         ) : null}
       </View>
-    </View>
+    </Enter>
   );
 }
 

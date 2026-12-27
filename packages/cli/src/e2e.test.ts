@@ -39,6 +39,15 @@ describe("nativra CLI (local registry)", () => {
     expect(runReg("search", "badge")).toContain("badge");
   });
 
+  it("search --json --docs inlines each match's Markdown docs", () => {
+    const out = runReg("search", "button", "--json", "--docs");
+    const start = out.search(/\[/);
+    const hits = JSON.parse(out.slice(start)) as Array<{ id: string; docs: string | null }>;
+    const button = hits.find((h) => h.id === "button");
+    expect(button).toBeDefined();
+    expect(typeof button!.docs === "string" && button!.docs.length > 0).toBe(true);
+  });
+
   it("add installs the NativeWind file and records a lock entry", () => {
     runReg("add", "button", "--yes");
     const file = join(cwd, "components/ui/Button.tsx");
@@ -97,22 +106,9 @@ describe("nativra CLI (local registry)", () => {
     expect(existsSync(join(cwd, "components/ui/TransactionRow.tsx"))).toBe(true);
   });
 
-  it("add Metronic-grade analytics-dashboard template with dependencies", () => {
-    runReg("add", "analytics-dashboard", "--yes");
-    expect(existsSync(join(cwd, "components/ui/AnalyticsDashboard.tsx"))).toBe(true);
-    expect(existsSync(join(cwd, "components/ui/MetricCard.tsx"))).toBe(true);
-    expect(existsSync(join(cwd, "components/ui/Separator.tsx"))).toBe(true);
-  });
-
-  it("add Wave 2 enterprise primitives (segmented-control and data-table)", () => {
-    runReg("add", "segmented-control", "data-table", "--yes");
+  it("add segmented-control", () => {
+    runReg("add", "segmented-control", "--yes");
     expect(existsSync(join(cwd, "components/ui/SegmentedControl.tsx"))).toBe(true);
-    expect(existsSync(join(cwd, "components/ui/DataTable.tsx"))).toBe(true);
-  });
-
-  it("add Metronic-grade account-settings-flow template with dependencies", () => {
-    runReg("add", "account-settings-flow", "--yes");
-    expect(existsSync(join(cwd, "components/ui/AccountSettingsFlow.tsx"))).toBe(true);
   });
 
   it("add Metronic-grade chat-flow template and payment-method-card block", () => {

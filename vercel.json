@@ -4,6 +4,7 @@
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm --filter @nativra/docs run build",
   "outputDirectory": "apps/docs/dist",
+  "redirects": [{ "source": "/docs/styles/:path*", "destination": "/docs/theming", "permanent": false }],
   "headers": [
     {
       "source": "/(.*)",

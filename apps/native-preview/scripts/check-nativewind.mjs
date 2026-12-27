@@ -36,12 +36,7 @@ let count = 0;
 for (const kind of ["components", "blocks", "templates"]) {
   for (const id of await readdir(join(registry, kind))) {
     const dir = join(registry, kind, id, "nativewind");
-    let files;
-    try {
-      files = await readdir(dir);
-    } catch {
-      continue; // StyleSheet-only item
-    }
+    const files = await readdir(dir).catch(() => []); // none: one source for both targets, at the item's root
     for (const f of files) await stage(join(dir, f), f);
     // Files shared by both targets (country-picker's countries.ts) sit at the item's root.
     for (const f of await readdir(join(registry, kind, id))) {

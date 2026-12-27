@@ -5,19 +5,19 @@ import chalk from "chalk";
 import { sha256 } from "@nativra/utils";
 import { loadConfig } from "../config.js";
 import {
+  BACKUP_ID_REGEX,
   assertChildOfRoot,
   assertNotSymlink,
   contentHash,
   assertSafeWriteTarget,
   backupDirFor,
-  BACKUP_ID_REGEX,
   fileExists,
   findLatestBackup,
   lockOwnerOf,
   writeLock,
   type BackupManifest,
 } from "../install.js";
-import { readLockOrExit } from "./shared.js";
+import { installedItemId, readLockOrExit } from "./shared.js";
 
 export function registerRollbackCommand(program: Command) {
   program
@@ -25,7 +25,14 @@ export function registerRollbackCommand(program: Command) {
     .description("Restore the most recent backup of an installed item (repeat to go further back)")
     .option("--cwd <dir>", "Project root directory", process.cwd())
     .option("--force", "Restore even if files were edited after the operation being undone (those edits are lost)")
-    .action(async (id: string, options: { cwd: string; force?: boolean }) => {
+    .action(async (ref: string, options: { cwd: string; force?: boolean }) => {
+      let id: string;
+      try {
+        id = installedItemId(ref, () => undefined);
+      } catch (err) {
+        console.error(chalk.red(`\n✗ ${(err as Error).message}\n`));
+        process.exit(1);
+      }
       if (!BACKUP_ID_REGEX.test(id)) {
         console.error(chalk.red(`\n✗ Invalid component ID "${id}".\n`));
         process.exit(1);
@@ -51,6 +58,13 @@ export function registerRollbackCommand(program: Command) {
       }
 
       const lock = await readLockOrExit(options.cwd);
+      try {
+        const entry = lock.items[id] ?? manifest.lockEntry;
+        installedItemId(ref, () => entry && (entry.registry ?? "default"));
+      } catch (err) {
+        console.error(chalk.red(`\n✗ ${(err as Error).message}\n`));
+        process.exit(1);
+      }
       // After `remove` the item has no lock entry; the manifest carries the one it had.
       const restoringEntry = !lock.items[id] && manifest.lockEntry;
       const lockEntry = lock.items[id] ?? (manifest.lockEntry ? { ...manifest.lockEntry, files: { ...manifest.lockEntry.files } } : undefined);

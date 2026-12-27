@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 import { readFile, rm } from "node:fs/promises";
 import chalk from "chalk";
+import type { RegistryClient } from "@nativra/registry-client";
 import type { RegistryItem } from "@nativra/registry-schema";
 import { createClient, formatItemRef, parseItemRef } from "../client.js";
 import { loadConfig, type NativraConfig } from "../config.js";
@@ -22,6 +23,7 @@ import {
   registryClash,
   resolveLockFilePath,
   type LockEntry,
+  type LockFile,
   type PlannedInstallFile,
 } from "../install.js";
 import {
@@ -30,6 +32,7 @@ import {
   getMissingDependencies,
   type PackageDependency,
 } from "../installer.js";
+import { installWarnings } from "./add.js";
 import { markFailed, printable, readLockOrExit } from "./shared.js";
 import { ensureNativeWindTheme, installedStyleId, installedThemeId } from "../theme-css.js";
 
@@ -62,6 +65,16 @@ async function droppedFiles(cwd: string, item: RegistryItem, entry: LockEntry, c
     dropped.push({ key, path, exists: local !== null, edited: local !== null && contentHash(local) !== hash });
   }
   return dropped;
+}
+
+/** Whether an installed item failed to resolve because its registry dropped it, not because of an outage. */
+async function isRetired(client: RegistryClient, lock: LockFile, target: string, error: Error, override: boolean): Promise<boolean> {
+  const id = target.split("/").pop() ?? target;
+  const entry = lock.items[id];
+  if (!entry || !/: 404\b|ENOENT/.test(error.message)) return false;
+  // Still listed: one of its dependencies is what's missing.
+  const listed = await client.listItems(override ? "default" : (entry.registry ?? "default")).catch(() => null);
+  return listed !== null && !listed.some((i) => i.id === id);
 }
 
 export function registerUpdateCommand(program: Command) {
@@ -114,6 +127,10 @@ export function registerUpdateCommand(program: Command) {
           items = resolved.map((r) => r.item);
           for (const r of resolved) registryOf.set(r.item.id, r.registry);
         } catch (e) {
+          if (await isRetired(client, lock, target, e as Error, Boolean(options.registry))) {
+            console.log(chalk.gray(`  = ${printable(target)}: no longer in the registry; your copy is kept`));
+            continue;
+          }
           console.error(chalk.red(`  ✗ ${printable(target)}: ${printable((e as Error).message)}`));
           markFailed();
           continue;
@@ -122,14 +139,14 @@ export function registerUpdateCommand(program: Command) {
         for (let item of items) {
           if (handled.has(item.id)) continue;
           handled.add(item.id);
-          // The default style dependency becomes the project's configured style.
+          // Projects set up before 0.5 may have chosen another style: they keep getting it.
           if (item.type === "style" && !lock.items[item.id] && item.id !== id && config.style && config.style !== item.id) {
             try {
               const swapped = await client.getItem(config.style, registryOf.get(item.id) ?? "default");
               // A hand-edited nativra.json could point `style` at a non-style id; refuse it
               // instead of silently installing a component into style.ts.
               if (swapped.type !== "style") {
-                throw new Error(`Configured style "${config.style}" is a ${swapped.type}, not a style. Fix nativra.json or run \`nativra style add <id>\`.`);
+                throw new Error(`Configured style "${config.style}" is a ${swapped.type}, not a style. Remove "style" from nativra.json.`);
               }
               item = swapped;
               handled.add(item.id);
@@ -201,6 +218,10 @@ export function registerUpdateCommand(program: Command) {
             plan.push({ componentId: item.id, destPath: dest, content: next, action: local === null ? "create" : "overwrite" });
           }
 
+          if (plan.length > 0) {
+            for (const warning of await installWarnings(options.cwd, item)) console.log(chalk.yellow(`  ⚠ ${warning}`));
+          }
+
           // Files the installed version had that this version no longer ships.
           const dropped = entry ? await droppedFiles(options.cwd, item, entry, config) : [];
 
@@ -227,7 +248,7 @@ export function registerUpdateCommand(program: Command) {
           if (toBackup.length > 0) {
             try {
               // The lock entry lets rollback restore the recorded version along with the files.
-              backupId = await createBackup(options.cwd, item.id, toBackup, entry);
+              backupId = await createBackup(options.cwd, item.id, toBackup, entry, config.maxBackupsPerItem);
             } catch (backupErr) {
               console.error(chalk.red(`  ✗ Cannot create required backup for "${item.id}": ${(backupErr as Error).message}`));
               console.error(chalk.red(`    Update aborted to prevent loss of local source.`));

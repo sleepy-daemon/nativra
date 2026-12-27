@@ -4,7 +4,7 @@
   "description": "Infinite-scroll feed with post cards, optimistic likes, comments and native share, pull to refresh, and error and end states.",
   "type": "template",
   "status": "beta",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "stylingTargets": ["nativewind", "stylesheet"],
   "platforms": { "android": true, "ios": true, "expoGo": true },
   "files": [
@@ -18,7 +18,8 @@
     { "id": "image-with-fallback", "registry": "default" },
     { "id": "separator", "registry": "default" },
     { "id": "use-infinite-scroll", "registry": "default" },
-    { "id": "use-theme-colors", "registry": "default" }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [
     { "package": "lucide-react-native", "version": "^1.73.0" },

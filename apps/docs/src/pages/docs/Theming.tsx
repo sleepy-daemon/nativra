@@ -24,39 +24,37 @@ const STYLE_DOCS = [
   { term: "radius.button · control · card · surface · chip · small", desc: "Corner radii by role: buttons, inputs, cards, dialogs and sheets, badges, and small marks." },
   { term: "typeScale · fontWeight · headingLetterSpacing", desc: "Every font size is multiplied by typeScale (ts(16) in StyleSheet, type-base in NativeWind); heading, title and label weights; heading tracking." },
   { term: "density · control", desc: "Padding and gaps are multiplied by density (sp(12)); control.height and paddingX size buttons and inputs." },
-  { term: "surface", desc: "How cards stand off the page: shadow, ring, border, tonal (tinted) or fill (grey). Apply with surface(c) or the surface class." },
-  { term: "field", desc: "Inputs are outlined or filled. Apply with field(c, focused) or the field class." },
-  { term: "shadow · press · scrimOpacity", desc: "Shadow levels (elevation(level)), press feedback that shrinks or dims (pressedStyle(pressed)), and the dialog backdrop (scrim())." },
+  { term: "spring", desc: "The movement: stiffness and damping of every spring, how many dp a press flattens by (squash), and how far a sliding part stretches (stretch)." },
+  { term: "shadow · scrimOpacity", desc: "Shadows for things that float: dialogs, sheets, toasts and FABs (elevation(level)), and the backdrop behind dialogs (scrim())." },
 ];
 
-const STYLE_USAGE = `import { Pressable, Text } from "react-native";
-import { pressedStyle, sp, surface, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+const MOVEMENTS = [
+  { term: "Squash", desc: "Buttons, chips, switches and icons flatten while pressed and spring back on release." },
+  { term: "Sink", desc: "Rows, cards and tiles shrink slightly, so a large area doesn't wobble." },
+  { term: "Travel", desc: "The selected mark of tabs, segments, switches and sliders stretches as it moves and settles." },
+  { term: "Pop", desc: "A tick, star, digit or count that just changed bounces once." },
+  { term: "Arrive", desc: "Dialogs, sheets and toasts spring in, and leave quickly without a bounce." },
+];
+
+const STYLE_USAGE = `import { Text } from "react-native";
+import { Pressable } from "@/components/ui/Pressable";
+import { sp, surface, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
 
 export function PromoCard({ onPress }: { onPress: () => void }) {
   const c = useThemeColors();
   return (
     <Pressable
+      feedback="sink"
+      accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [
-        surface(c),
-        { borderRadius: themeStyle.radius.card, padding: sp(20) },
-        pressedStyle(pressed),
-      ]}
+      style={[surface(c), { borderRadius: themeStyle.radius.card, padding: sp(20) }]}
     >
       <Text style={{ color: c.foreground, fontSize: ts(16), fontWeight: themeStyle.fontWeight.title }}>
-        Matches the installed style
+        Looks and moves like the components
       </Text>
     </Pressable>
   );
 }`;
-
-const STYLE_PRESET_DOCS = [
-  { term: "soft (default)", desc: "Pill buttons, generous rounding, soft layered shadows, shrink on press." },
-  { term: "crisp", desc: "In the spirit of shadcn/ui: small radii, hairline borders instead of shadows, compact type and spacing." },
-  { term: "tailwind", desc: "In the spirit of Tailwind UI: medium radii, faint rings with layered shadows, roomy spacing, bold headings." },
-  { term: "material", desc: "In the spirit of Material 3: large radii, tonal (tinted) surfaces, filled fields, lighter headings." },
-  { term: "ios", desc: "In the spirit of iOS: grey grouped surfaces, hairline separators, larger type, dimming press feedback." },
-];
 
 const TS_USAGE = `import { View, Text } from "react-native";
 import { useThemeColors } from "@/hooks/use-theme-colors";
@@ -160,22 +158,25 @@ export default function Theming() {
         </P>
       </Section>
 
-      <Section id="style" title="Styles: shape, type and density">
+      <Section id="style" title="Nativra's style">
         <P>
           <p>
-            Colors are half the look. The other half is the <Link to="/docs/styles">style</Link> in{" "}
-            <code>lib/themes/style.ts</code>: corner radii by role, a type scale, density, how cards and inputs are drawn,
-            shadows and press feedback. It is independent of the theme, so any of the {themes.length} color themes works
-            with any style. Every component reads it, so one command changes the whole UI&apos;s character:
+            Every item has one look and one way of moving. Resting parts are soft and tinted, without outlines or shadows;
+            only things that float, such as dialogs and toasts, cast a shadow. Whatever you touch squashes and springs back.
+            Colors come from the theme, so all {themes.length} themes share it.
           </p>
         </P>
-        <CommandLine command="npx nativra-cli style add ios" switcher />
-        <Defs items={STYLE_PRESET_DOCS} />
+        <Defs items={MOVEMENTS} />
         <P>
           <p>
-            Choose one at <code>npx nativra-cli init</code> (or <code>--style crisp</code>); it is saved in{" "}
-            <code>nativra.json</code> and installed with your first component. Try them all in any component&apos;s live
-            preview with the style picker.
+            The action always runs as you let go and never waits for the movement. With the device&apos;s Reduce Motion
+            setting on, a press only dims and changes are instant. Use the same movements in your own screens with{" "}
+            <Link to="/docs/components/pressable">Pressable</Link> and{" "}
+            <Link to="/docs/hooks/use-elastic">use-elastic</Link>.
+          </p>
+          <p>
+            The values live in <code>lib/themes/style.ts</code>, installed with your first component. The file is yours, so
+            edit it to change every component at once:
           </p>
         </P>
         <Defs items={STYLE_DOCS} />
@@ -187,10 +188,14 @@ export default function Theming() {
             <code>weight-label</code>, <code>surface</code>, <code>field</code>, <code>h-control</code>,{" "}
             <code>px-control</code>, and density-aware spacing (<code>sp-p-4</code>, <code>sp-gap-2</code>, … mirror
             Tailwind&apos;s <code>p-4</code> and <code>gap-2</code>, scaled by the style&apos;s density, while Tailwind&apos;s own
-            classes stay unchanged for the rest of your app). The CLI generates them into <code>global.css</code> from the
-            installed style, together with the color variables, and rewrites them when you switch styles.
+            classes stay unchanged for the rest of your app). The CLI generates them into <code>global.css</code> together with
+            the color variables.
           </p>
         </P>
+        <Callout title="Coming from 0.4 or earlier">
+          Projects that chose the crisp, tailwind, material or ios style keep its shape and still get updates. To move to
+          Nativra&apos;s style, run <code>npx nativra-cli add soft --overwrite</code>. Your old file is backed up.
+        </Callout>
       </Section>
 
       <Section id="presets" title="Presets">

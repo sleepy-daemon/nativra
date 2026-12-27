@@ -4,7 +4,7 @@
   "description": "Step and carousel pagination dot indicator with active pill expansion and interactive dot press.",
   "type": "component",
   "status": "stable",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,10 +26,9 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "use-elastic", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": [

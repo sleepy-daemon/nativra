@@ -62,6 +62,11 @@ const FIXTURES = {
     { name: "On", props: { value: true } },
     { name: "Disabled", props: { value: true, disabled: true } },
   ],
+  pressable: [
+    { name: "Squash", props: { feedback: "squash" } },
+    { name: "Sink", props: { feedback: "sink" } },
+    { name: "None", props: { feedback: "none" } },
+  ],
   skeleton: [
     { name: "Text line", props: { width: 180, height: 16 } },
     { name: "Card skeleton", props: { width: 240, height: 80, radius: "md" } },
@@ -111,22 +116,6 @@ const FIXTURES = {
   ],
   "bottom-sheet": [
     { name: "Open Sheet", props: { title: "Sheet Menu", isOpen: true } },
-  ],
-  "data-table": [
-    {
-      name: "Enterprise Grid",
-      props: {
-        columns: [
-          { key: "id", title: "ID", width: 70 },
-          { key: "name", title: "User" },
-          { key: "status", title: "Status" },
-        ],
-        data: [
-          { id: "#101", name: "Alex Mercer", status: "Active" },
-          { id: "#102", name: "Sophia Vance", status: "Pending" },
-        ],
-      },
-    },
   ],
   dialog: [
     { name: "Confirm Modal", props: { title: "Delete Record", description: "Are you sure you want to permanently delete this?", isOpen: true } },
@@ -223,6 +212,10 @@ const FIXTURES = {
     { name: "Closed", props: { defaultIsOpen: false, triggerLabel: "Open Bottom Sheet" } },
     { name: "Open", props: { defaultIsOpen: true, triggerLabel: "Sheet Active" } },
   ],
+  "payment-method-card": [
+    { name: "Selected", props: { brand: "visa", last4: "4242", expiry: "08/29", cardholderName: "Ana Putri", isDefault: true, selected: true } },
+    { name: "Not selected", props: { brand: "mastercard", last4: "8210", expiry: "11/27", cardholderName: "Ana Putri" } },
+  ],
   "order-summary": [
     { name: "Standard Checkout", props: { orderNumber: "#NV-88219", subtotal: "$108.00", discount: "-$20.00", total: "$96.80" } },
     { name: "No Discount", props: { orderNumber: "#NV-99014", subtotal: "$149.00", discount: "", total: "$149.00" } },
@@ -246,26 +239,17 @@ const FIXTURES = {
   ],
   "header-bar": [
     { name: "With back", props: { title: "Settings", subtitle: "Account and privacy", onBack: noop, rightLabel: "Done", onRightPress: noop } },
-    { name: "Title only", props: { title: "Inbox", elevated: true } },
+    { name: "Large title", props: { title: "Inbox", subtitle: "3 unread messages", large: true } },
+    { name: "Lifted", props: { title: "Inbox", elevated: true } },
   ],
+  "action-tile": [
+    { name: "Tiles", props: { label: "Scan", subtitle: "Pay in store" } },
+    { name: "Compact", props: { label: "Scan", layout: "compact" } },
+  ],
+  // The tabs carry icons, so the preview app and the docs supply them.
   "bottom-tab-bar": [
-    {
-      name: "Default",
-      props: {
-        tabs: [
-          { id: "home", label: "Home", icon: "🏠" },
-          { id: "search", label: "Search", icon: "🔍" },
-          { id: "inbox", label: "Inbox", icon: "✉️", badge: 3 },
-          { id: "profile", label: "Profile", icon: "👤" },
-        ],
-        activeTab: "home",
-        onTabChange: noop,
-      },
-    },
-  ],
-  "app-header": [
-    { name: "Dashboard", props: { title: "Dashboard", subtitle: "Welcome back, Alex", unreadNotificationsCount: 3, avatarFallback: "AK" } },
-    { name: "With search", props: { title: "Projects", showBack: true, showSearch: true, searchPlaceholder: "Search projects" } },
+    { name: "Fixed", props: {} },
+    { name: "Floating", props: { floating: true } },
   ],
   "mini-sparkline-card": [
     { name: "Positive", props: { title: "Active users", value: "12,480", change: "+8.2%", isPositive: true, data: [4, 6, 5, 8, 7, 10, 12] } },
@@ -275,10 +259,6 @@ const FIXTURES = {
   "pagination-dots": [
     { name: "Second of five", props: { total: 5, currentIndex: 1 } },
     { name: "Last", props: { total: 4, currentIndex: 3 } },
-  ],
-  "team-member-row": [
-    { name: "Member", props: { name: "Alex Kim", email: "alex@acme.dev", role: "Admin" } },
-    { name: "Current user", props: { name: "Sam Rivera", email: "sam@acme.dev", role: "Owner", isCurrentUser: true } },
   ],
   "search-bar": [
     { name: "Empty", props: { placeholder: "Search components" } },
@@ -294,9 +274,20 @@ const FIXTURES = {
     { name: "Destructive", props: { title: "Sign out", destructive: true } },
   ],
   "swipeable-row": [{ name: "Inbox", props: {} }],
+  "date-picker": [
+    { name: "Field", props: { label: "Due date" } },
+    { name: "Sheet", props: { label: "Due date", layout: "sheet" } },
+    { name: "Inline", props: { label: "Pick a day", layout: "inline" } },
+    { name: "Week strip", props: { label: "Delivery day", layout: "strip" } },
+    { name: "Wheel", props: { label: "Birthday", layout: "wheel", value: "1998-04-12" } },
+  ],
   "time-picker": [
-    { name: "12-hour", props: { label: "Pickup time", defaultValue: "18:30", hourCycle: 12 } },
-    { name: "24-hour, 15 min", props: { label: "Start", defaultValue: "07:45", hourCycle: 24, minuteStep: 15 } },
+    { name: "Wheel", props: { label: "Pickup time", defaultValue: "18:30", hourCycle: 12 } },
+    { name: "Field", props: { label: "Pickup time", layout: "field", defaultValue: "18:30", hourCycle: 12 } },
+    { name: "Slots", props: { label: "Choose a time", layout: "slots", defaultValue: "10:30", hourCycle: 12 } },
+    { name: "Stepper", props: { label: "Alarm", layout: "stepper", defaultValue: "07:45", hourCycle: 12 } },
+    { name: "Clock", props: { label: "Reminder", layout: "clock", defaultValue: "10:10", hourCycle: 12 } },
+    { name: "24-hour clock", props: { label: "Reminder", layout: "clock", defaultValue: "18:30", hourCycle: 24 } },
   ],
   "country-picker": [
     { name: "Selected", props: { label: "Country", value: "ID" } },

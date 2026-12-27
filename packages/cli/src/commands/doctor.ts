@@ -15,6 +15,7 @@ import {
 } from "../config.js";
 import { assertSafeWriteTarget, contentHash, readLock, resolveLockFilePath } from "../install.js";
 import { detectProjectEnvironment } from "../detect.js";
+import { getOutdatedDependencies, type PackageDependency } from "../installer.js";
 import { printable } from "./shared.js";
 import {
   TAILWIND_COLORS_SNIPPET,
@@ -385,6 +386,7 @@ export function registerDoctorCommand(program: Command) {
         // npm packages the installed items need but package.json doesn't list.
         if (itemCount > 0 && Object.keys(allDeps).length > 0) {
           const needed = new Set<string>();
+          const declared = new Map<string, PackageDependency>();
           const client = config ? createClient(config, undefined, options.cwd) : null;
           // In parallel: one at a time, a network that drops requests cost the full timeout per item.
           // A failure (offline, or removed from the registry) just leaves nothing to compare against.
@@ -393,7 +395,19 @@ export function registerDoctorCommand(program: Command) {
           );
           for (const result of results) {
             if (result.status !== "fulfilled") continue;
-            for (const dep of result.value?.npmDependencies ?? []) if (!allDeps[dep.package]) needed.add(dep.package);
+            for (const dep of result.value?.npmDependencies ?? []) {
+              if (allDeps[dep.package]) declared.set(`${dep.package}@${dep.version}`, dep);
+              else needed.add(dep.package);
+            }
+          }
+          const outdated = await getOutdatedDependencies(options.cwd, [...declared.values()]);
+          if (outdated.length > 0) {
+            checks.push({
+              name: "npm dependency versions",
+              pass: true,
+              warn: true,
+              detail: `Older than installed items need: ${outdated.map((d) => printable(`${d.package} ${d.installed} (needs ${d.required})`)).join(", ")}`,
+            });
           }
           // A warning: in a monorepo they may be declared in the workspace root's package.json.
           checks.push({

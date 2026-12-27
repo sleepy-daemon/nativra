@@ -1,13 +1,12 @@
 import * as React from "react";
 import {
-  Pressable,
   ActivityIndicator,
   StyleSheet,
   type PressableProps,
   type StyleProp,
-  type ViewStyle,
-} from "react-native";
-import { type ThemeColors, useThemeColors, themeStyle, pressedStyle } from "@/hooks/use-theme-colors";
+  type ViewStyle } from "react-native";
+import { type ThemeColors, useThemeColors, themeStyle } from "@/hooks/use-theme-colors";
+import { Pop, Pressable } from "@/components/ui/Pressable";
 
 export type IconButtonVariant = "default" | "primary" | "secondary" | "destructive" | "outline" | "ghost";
 export type IconButtonSize = "sm" | "md" | "lg";
@@ -47,22 +46,21 @@ export function IconButton({
       disabled={disabled || loading}
       onPress={onPress}
       hitSlop={size === "sm" ? 4 : 0}
-      style={({ pressed }) => [
+      style={[
         styles.base,
         styles[size],
         styles[variant],
         roundedFull && styles.full,
-        pressed && styles.pressed,
         (disabled || loading) && styles.disabled,
         style,
       ]}
       {...props}
     >
       {loading ? (
-        <ActivityIndicator
+        <Pop value onMount><ActivityIndicator
           size="small"
           color={variant === "outline" || variant === "ghost" ? c["muted-foreground"] : variant === "default" ? c.background : variant === "destructive" ? c["destructive-foreground"] : c["primary-foreground"]}
-        />
+        /></Pop>
       ) : (
         children
       )}
@@ -101,8 +99,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   secondary: {
     backgroundColor: c.muted,
-    borderWidth: themeStyle.borderWidth,
-    borderColor: c.border,
   },
   destructive: {
     backgroundColor: c.destructive,
@@ -115,7 +111,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   ghost: {
     backgroundColor: "transparent",
   },
-  pressed: { ...pressedStyle(true) },
   disabled: {
     opacity: 0.5,
   },

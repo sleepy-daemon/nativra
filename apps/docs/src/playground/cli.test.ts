@@ -60,15 +60,6 @@ describe("playground CLI", () => {
     expect(s.files()["components/ui/Card.tsx"]).toContain("className");
   });
 
-  it("style add switches the style, remembers it, and refreshes the CSS", async () => {
-    const s = session("nativewind");
-    await s.shell.run("nativra add badge");
-    await s.shell.run("nativra style add ios");
-    expect(s.files()["lib/themes/style.ts"]).toContain('id: "ios"');
-    expect(JSON.parse(s.files()["nativra.json"]!).style).toBe("ios");
-    expect(s.files()["global.css"]).toContain("/* style: ios */");
-  });
-
   it("refuses to remove the active theme while components need it", async () => {
     const s = session();
     await s.shell.run("nativra add badge");
@@ -99,12 +90,10 @@ describe("playground CLI", () => {
     expect(out).toContain("isn't available in the playground");
   });
 
-  it("init switches the target and rejects unknown styles", async () => {
+  it("init switches the target", async () => {
     const s = session();
     await s.shell.run("nativra init --target nativewind --force");
     expect(s.target()).toBe("nativewind");
     expect(s.files()["global.css"]).toBeDefined();
-    await s.shell.run("nativra init --force --style neon");
-    expect(s.output.join("\n")).toContain('Unknown style "neon"');
   });
 });

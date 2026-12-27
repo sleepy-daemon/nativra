@@ -1,6 +1,6 @@
 /**
  * Nativra — Login Form Block (React Native StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -17,6 +17,7 @@ import { Button } from "./Button";
 import { Separator } from "./Separator";
 
 import { sp } from "@/hooks/use-theme-colors";
+import { Enter } from "@/components/ui/Pressable";
 export interface LoginFormProps {
   onSignIn?: (credentials: { email: string; password: string }) => void;
   onForgotPassword?: () => void;
@@ -42,18 +43,18 @@ export function LoginForm({
   };
 
   return (
-    <Card elevated padding="lg" style={[styles.card, style]}>
-      <View style={styles.header}>
+    <Card padding="lg" style={[styles.card, style]}>
+      <Enter order={1} style={styles.header}>
         <Text variant="h2" style={styles.title}>
           Welcome back
         </Text>
         <Text variant="muted" style={styles.subtitle}>
           Enter your email to sign in to your account
         </Text>
-      </View>
+      </Enter>
 
       <View style={styles.form}>
-        <View style={styles.field}>
+        <Enter order={2} style={styles.field}>
           <Label required>Email</Label>
           <Input
             value={email}
@@ -72,9 +73,9 @@ export function LoginForm({
             submitBehavior="submit"
             onSubmitEditing={() => passwordRef.current?.focus()}
           />
-        </View>
+        </Enter>
 
-        <View style={styles.field}>
+        <Enter order={3} style={styles.field}>
           <View style={styles.passwordRow}>
             <Label required>Password</Label>
             {onForgotPassword && (
@@ -99,9 +100,9 @@ export function LoginForm({
             returnKeyType="go"
             onSubmitEditing={handleSubmit}
           />
-        </View>
+        </Enter>
 
-        <Button
+        <Enter order={4}><Button
           variant="default"
           size="lg"
           loading={isLoading}
@@ -109,20 +110,20 @@ export function LoginForm({
           style={styles.submitBtn}
         >
           Sign in
-        </Button>
+        </Button></Enter>
       </View>
 
-      <View style={styles.separatorContainer}>
+      <Enter order={5} style={styles.separatorContainer}>
         <Separator />
-      </View>
+      </Enter>
 
       {onSignUp && (
-        <View style={styles.footer}>
+        <Enter order={6} style={styles.footer}>
           <Text variant="muted">Don't have an account?</Text>
           <Button variant="link" size="sm" onPress={onSignUp}>
             Sign up
           </Button>
-        </View>
+        </Enter>
       )}
     </Card>
   );

@@ -15,7 +15,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import { STYLE_PRESETS, THEME_PRESETS, type NativraThemeTokens } from "@nativra/theme-engine";
+import { THEME_PRESETS, type NativraThemeTokens } from "@nativra/theme-engine";
 import { CLI_VERSION, EXPO_MIN, RN_MIN, countOfType, itemsOfType, type ItemType, type StylingTarget } from "@/lib/data";
 import { ITEM_TYPE_ORDER, TYPE_META, catalogHref, itemHref } from "@/lib/item-types";
 import { installPlan } from "@/lib/install-plan";
@@ -24,6 +24,7 @@ import { Seo } from "@/lib/head";
 import { CommandLine } from "@/components/ui/CopyButton";
 import { Highlighted } from "@/components/ui/Code";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { Showcase } from "@/components/Showcase";
 
 const DEFAULT_CONFIG = `{
   "$schema": "https://nativra.vercel.app/schema.json",
@@ -88,8 +89,8 @@ function TerminalPane() {
       <p className="pb-2 text-code-muted">
         Resolved {items} items: login-form and {items - 1} dependencies
       </p>
-      {plan.map((f) => (
-        <p key={f.path} className="flex justify-between gap-4">
+      {plan.map((f, i) => (
+        <p key={f.path} style={{ "--i": i } as React.CSSProperties} className="print-line flex justify-between gap-4">
           <span className="min-w-0 truncate">
             <span className="text-emerald-400">+ </span>
             {f.path}
@@ -166,7 +167,7 @@ function Editor() {
             </div>
           )}
         </div>
-        <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-${tab}`} className="h-[26rem] overflow-auto">
+        <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-${tab}`} key={tab} className="h-[26rem] overflow-auto">
           {tab === "terminal" && <TerminalPane />}
           {tab === "source" && (
             <ErrorBoundary label="Button.tsx">
@@ -189,7 +190,7 @@ function Editor() {
   );
 }
 
-/** Theme and style get their own cards below; every other type with items gets a count card. */
+/** Themes get their own card below; every other type with items gets a count card. */
 const TYPE_CARDS: Partial<Record<ItemType, { icon: LucideIcon; line: string }>> = {
   component: { icon: Component, line: "Accessible primitives for every screen" },
   block: { icon: LayoutGrid, line: "Composed sections built from the primitives" },
@@ -201,23 +202,19 @@ const TYPE_CARDS: Partial<Record<ItemType, { icon: LucideIcon; line: string }>> 
 /** Counts come from the registry, so each card matches the catalog it links to. */
 function RegistryOverview({ themes }: { themes: readonly NativraThemeTokens[] }) {
   const total = ITEM_TYPE_ORDER.reduce((sum, t) => sum + countOfType(t), 0);
-  const cardTypes = ITEM_TYPE_ORDER.filter((t) => t !== "theme" && t !== "style" && countOfType(t) > 0);
-  const styles = itemsOfType("style").flatMap((s) => {
-    const preset = STYLE_PRESETS[s.id];
-    return preset ? [preset] : [];
-  });
+  const cardTypes = ITEM_TYPE_ORDER.filter((t) => t !== "theme" && countOfType(t) > 0);
   const card =
-    "group flex h-full flex-col rounded-xl border border-border bg-background p-4 transition-colors sm:p-5 duration-150 hover:border-brand focus-visible:border-brand";
+    "group flex h-full flex-col rounded-xl border border-border bg-background p-4 lift sm:p-5 hover:border-brand focus-visible:border-brand";
 
   return (
     <section aria-labelledby="catalog-heading" className="border-y border-border bg-surface">
       <div className="container-docs py-20">
-        <p className="eyebrow">The registry</p>
-        <h2 id="catalog-heading" className="mt-2 text-3xl font-bold sm:text-4xl">
+        <p className="reveal eyebrow">The registry</p>
+        <h2 id="catalog-heading" className="reveal mt-2 text-3xl font-bold sm:text-4xl">
           {total} items, all source you own.
         </h2>
 
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+        <div className="reveal-group mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
           {cardTypes.map((type) => {
             const count = countOfType(type);
             const { icon: Icon, line } = TYPE_CARDS[type] ?? { icon: Boxes, line: TYPE_META[type].blurb };
@@ -235,7 +232,7 @@ function RegistryOverview({ themes }: { themes: readonly NativraThemeTokens[] })
           })}
         </div>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <div className="reveal-group mt-4 grid gap-4 lg:grid-cols-2">
           <Link to={catalogHref("theme")} className={card}>
             <span className="flex items-baseline justify-between gap-4">
               <span>
@@ -258,26 +255,13 @@ function RegistryOverview({ themes }: { themes: readonly NativraThemeTokens[] })
             </span>
           </Link>
 
-          <Link to={catalogHref("style")} className={card}>
+          <Link to="/docs/theming#style" className={card}>
             <span className="flex items-baseline justify-between gap-4">
-              <span>
-                <span className="text-2xl font-bold tabular-nums">{styles.length}</span>{" "}
-                <span className="font-semibold">Styles</span>
-              </span>
+              <span className="text-2xl font-bold">One style</span>
               <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-brand" />
             </span>
-            <span className="mt-1 text-sm text-muted-foreground">Shape, type and spacing, switched with one command.</span>
-            <span className="sr-only">: {styles.map((s) => s.name).join(", ")}</span>
-            <span aria-hidden className="mt-5 flex flex-wrap gap-2">
-              {styles.map((s) => (
-                <span
-                  key={s.id}
-                  className="border border-border bg-surface px-4 py-2.5 text-sm font-medium"
-                  style={{ borderRadius: Math.min(s.radius.button, 999) }}
-                >
-                  {s.name}
-                </span>
-              ))}
+            <span className="mt-1 text-sm text-muted-foreground">
+              Controls squash when pressed and spring back. Soft tinted shapes instead of outlines, the same in every item.
             </span>
           </Link>
         </div>
@@ -325,7 +309,7 @@ export default function Home() {
           className="pointer-events-none absolute inset-0 [background-image:linear-gradient(to_right,hsl(var(--border))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border))_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]"
           aria-hidden="true"
         />
-        <div className="container-docs relative flex flex-col items-center pb-20 pt-20 text-center sm:pt-28">
+        <div className="rise-group container-docs relative flex flex-col items-center pb-16 pt-16 text-center sm:pt-24">
           <a
             href="https://github.com/Imdvlpr99/nativra/releases"
             target="_blank"
@@ -341,7 +325,7 @@ export default function Home() {
           <h1 className="mt-8 max-w-4xl text-[2.6rem] font-bold leading-[1.05] tracking-[-0.035em] sm:text-6xl lg:text-7xl">
             React Native UI,
             <br />
-            <span className="text-signature">delivered as source.</span>
+            <span className="sweep text-signature">delivered as source.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
             One command copies typed, accessible components into your Expo or React Native project. NativeWind or StyleSheet.
@@ -359,11 +343,15 @@ export default function Home() {
           <div className="mt-6 w-full max-w-sm text-left">
             <CommandLine command="npx nativra-cli init" />
           </div>
-
-          <div className="mt-16 w-full max-w-4xl">
-            <Editor />
-          </div>
         </div>
+      </section>
+
+      {/* Examples */}
+      <section aria-labelledby="showcase-heading" className="rise mx-auto max-w-[98rem] px-4 pb-20 sm:px-6" style={{ "--i": 5 } as React.CSSProperties}>
+        <h2 id="showcase-heading" className="sr-only">
+          Examples
+        </h2>
+        <Showcase />
       </section>
 
       {/* Registry contents */}
@@ -371,7 +359,7 @@ export default function Home() {
 
       {/* Workflow */}
       <section aria-labelledby="workflow-heading" className="container-docs py-24">
-        <div className="mx-auto max-w-2xl space-y-4 text-center">
+        <div className="reveal-group mx-auto max-w-2xl space-y-4 text-center">
           <p className="eyebrow">Workflow</p>
           <h2 id="workflow-heading" className="text-3xl font-bold sm:text-4xl">
             Three commands. The rest is your code.
@@ -384,7 +372,7 @@ export default function Home() {
             .
           </p>
         </div>
-        <ol className="mt-14 grid gap-4 lg:grid-cols-3">
+        <ol className="reveal-group mt-14 grid gap-4 lg:grid-cols-3">
           {STEPS.map((s, i) => (
             <li key={s.cmd} className="panel flex min-w-0 flex-col gap-3 p-6">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-sm font-semibold" aria-hidden="true">
@@ -398,18 +386,21 @@ export default function Home() {
             </li>
           ))}
         </ol>
+        <div className="reveal print-timeline mx-auto mt-16 max-w-4xl">
+          <Editor />
+        </div>
       </section>
 
       {/* Features */}
       <section aria-labelledby="features-heading" className="border-t border-border">
         <div className="container-docs py-24">
-          <div className="mx-auto max-w-2xl space-y-4 text-center">
+          <div className="reveal-group mx-auto max-w-2xl space-y-4 text-center">
             <p className="eyebrow">Why Nativra</p>
             <h2 id="features-heading" className="text-3xl font-bold sm:text-4xl">
               The convenience of a library, the control of your own code.
             </h2>
           </div>
-          <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="reveal-group mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, body }) => (
               <li key={title} className="panel space-y-3 p-6">
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface">
@@ -427,7 +418,7 @@ export default function Home() {
       <section aria-labelledby="themes-heading" className="border-t border-border">
         <div className="container-docs py-24">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <div className="max-w-2xl space-y-4">
+            <div className="reveal-group max-w-2xl space-y-4">
               <p className="eyebrow">Themes</p>
               <h2 id="themes-heading" className="text-3xl font-bold sm:text-4xl">
                 {themes.length} palettes, light and dark.
@@ -438,7 +429,7 @@ export default function Home() {
               How theming works <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
-          <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <ul className="reveal-group mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {themes.map((t) => {
               const p = THEME_PRESETS[t.id]!;
               return (
@@ -467,7 +458,7 @@ export default function Home() {
           <h2 id="faq-heading" className="text-center text-3xl font-bold sm:text-4xl">
             Questions
           </h2>
-          <div className="mt-10 space-y-3">
+          <div className="reveal-group mt-10 space-y-3">
             {FAQ.map((f) => (
               <details key={f.q} className="panel group px-5">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium [&::-webkit-details-marker]:hidden">
@@ -485,7 +476,7 @@ export default function Home() {
 
       {/* CTA */}
       <section className="border-t border-border">
-        <div className="container-docs flex flex-col items-center gap-6 py-20 text-center">
+        <div className="reveal-group container-docs flex flex-col items-center gap-6 py-20 text-center">
           <h2 className="text-3xl font-bold sm:text-4xl">Add your first component in a minute.</h2>
           <p className="text-muted-foreground">
             Works with Expo SDK {EXPO_MIN}+ and React Native {RN_MIN}+.

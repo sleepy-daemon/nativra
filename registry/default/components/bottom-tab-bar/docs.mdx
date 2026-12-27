@@ -15,11 +15,14 @@ npx nativra-cli add bottom-tab-bar
 
 ## Usage
 
+`icon` is an icon element, or a function that receives the tab's color and whether it is active.
+
 ```tsx
 import { useState } from "react";
+import { House, Inbox, User, Wallet } from "lucide-react-native";
 import { BottomTabBar } from "@/components/ui/BottomTabBar";
 
-export function MainTabDock() {
+export function MainTabs() {
   const [active, setActive] = useState("home");
 
   return (
@@ -27,13 +30,26 @@ export function MainTabDock() {
       activeTab={active}
       onTabChange={setActive}
       tabs={[
-        { id: "home", label: "Home", icon: "🏠" },
-        { id: "wallet", label: "Wallet", icon: "💳" },
-        { id: "inbox", label: "Inbox", icon: "💬", badge: 3 },
-        { id: "profile", label: "Profile", icon: "👤" },
+        { id: "home", label: "Home", icon: (color) => <House size={22} color={color} /> },
+        { id: "wallet", label: "Wallet", icon: (color) => <Wallet size={22} color={color} /> },
+        { id: "inbox", label: "Inbox", icon: (color) => <Inbox size={22} color={color} />, badge: 3 },
+        { id: "profile", label: "Profile", icon: (color) => <User size={22} color={color} />, badge: true },
       ]}
     />
   );
 }
 ```
 
+## Floating
+
+`floating` makes it a rounded bar with a shadow that hovers over the content. Place it over a scroll view, and give the scroll view about 100 points of bottom padding so its end isn't covered.
+
+```tsx
+<BottomTabBar floating style={{ position: "absolute", left: 0, right: 0, bottom: 0 }} tabs={tabs} activeTab={active} onTabChange={setActive} />
+```
+
+## Notes
+
+- Three to five tabs. Keep labels to one short word.
+- Put the bar inside `SafeArea`, so it stays above the home indicator.
+- `badge` is an unread count, or `true` for a dot. Screen readers read the count after the label.

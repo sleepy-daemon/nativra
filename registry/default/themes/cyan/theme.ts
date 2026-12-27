@@ -3,11 +3,11 @@
  * Generated from @nativra/theme-engine by scripts/generate-themes.mjs — do not edit in the registry.
  */
 export const cyan = {
-  success: "#15803d",
+  success: "#166534",
   "success-foreground": "#ffffff",
-  warning: "#b45309",
+  warning: "#92400e",
   "warning-foreground": "#ffffff",
-  info: "#0369a1",
+  info: "#075985",
   "info-foreground": "#ffffff",
   background: "#ffffff",
   foreground: "#083344",
@@ -15,15 +15,15 @@ export const cyan = {
   "card-foreground": "#083344",
   popover: "#ffffff",
   "popover-foreground": "#083344",
-  primary: "#0891b2",
+  primary: "#0e7490",
   "primary-foreground": "#ffffff",
   secondary: "#ecfeff",
   "secondary-foreground": "#155e75",
-  muted: "#ecfeff",
-  "muted-foreground": "#0e7490",
+  muted: "#cffafe",
+  "muted-foreground": "#155e75",
   accent: "#cffafe",
   "accent-foreground": "#155e75",
-  destructive: "#ef4444",
+  destructive: "#c81e1e",
   "destructive-foreground": "#ffffff",
   border: "#a5f3fc",
   input: "#a5f3fc",
@@ -63,6 +63,6 @@ export type CyanTheme = typeof cyan;
 /**
  * The active palette pair. Components read this through the use-theme-colors hook, so
  * installing a different theme over this file restyles every component. Shape, type and
- * density live separately in style.ts (npx nativra-cli style add <id>).
+ * movement live separately in style.ts.
  */
 export const themeColors = { light: cyan, dark: cyanDark } as const;

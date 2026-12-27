@@ -29,7 +29,7 @@ This document defines the verified platforms, SDKs, and tooling versions support
 
 ## Component & Block Platform Support
 
-### Tier 1: Primitives (31 Items)
+### Tier 1: Primitives (30 Items)
 
 | Primitive Component | Android | iOS | Expo Go | Web (Approximate) | Touch Target |
 | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -62,25 +62,20 @@ This document defines the verified platforms, SDKs, and tooling versions support
 | `Stack` | ✓ | ✓ | ✓ | ✓ | Flexbox container |
 | `SafeArea` | ✓ | ✓ | ✓ | ✓ | Window insets |
 | `SegmentedControl` | ✓ | ✓ | ✓ | ✓ | 40 pt height |
-| `DataTable` | ✓ | ✓ | ✓ | ✓ | Fluid grid |
 | `RatingStars` | ✓ | ✓ | ✓ | ✓ | 44 × 44 pt hitRect |
 
-### Tier 2: Business Blocks (18 Items)
+### Tier 2: Business Blocks (14 Items)
 
 | Business Block | Category | Android | iOS | Expo Go | Web (Approximate) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| `AppHeader` | Controls & Navigation | ✓ | ✓ | ✓ | ✓ |
-| `AppSidebar` | Controls & Navigation | ✓ | ✓ | ✓ | ✓ |
 | `MetricCard` | Analytics & KPI | ✓ | ✓ | ✓ | ✓ |
 | `StatProgressCard` | Analytics & KPI | ✓ | ✓ | ✓ | ✓ |
-| `KpiComparisonCard` | Analytics & KPI | ✓ | ✓ | ✓ | ✓ |
 | `MiniSparklineCard` | Analytics & KPI | ✓ | ✓ | ✓ | ✓ |
 | `TransactionRow` | Finance & Commerce | ✓ | ✓ | ✓ | ✓ |
 | `OrderSummary` | Finance & Commerce | ✓ | ✓ | ✓ | ✓ |
 | `PricingCard` | Finance & Commerce | ✓ | ✓ | ✓ | ✓ |
 | `PaymentMethodCard` | Finance & Commerce | ✓ | ✓ | ✓ | ✓ |
 | `UserProfile` | Social & Team | ✓ | ✓ | ✓ | ✓ |
-| `TeamMemberRow` | Social & Team | ✓ | ✓ | ✓ | ✓ |
 | `NotificationItem` | Social & Team | ✓ | ✓ | ✓ | ✓ |
 | `ActivityTimeline` | Social & Team | ✓ | ✓ | ✓ | ✓ |
 | `SettingsList` | Controls & Filter | ✓ | ✓ | ✓ | ✓ |
@@ -88,20 +83,18 @@ This document defines the verified platforms, SDKs, and tooling versions support
 | `LoginForm` | Auth & Forms | ✓ | ✓ | ✓ | ✓ |
 | `EmptyState` | Feedback & Status | ✓ | ✓ | ✓ | ✓ |
 
-### Tier 3: Multi-Screen Application Templates (8 Flows)
+### Tier 3: Multi-Screen Application Templates (6 Flows)
 
 | Template Flow | Flow Description | Android | iOS | Expo Go |
 | :--- | :--- | :---: | :---: | :---: |
-| `analytics-dashboard` | Executive KPIs, charts, segmented filters, and audit feed | ✓ | ✓ | ✓ |
 | `ecommerce-flow` | Product catalog grid, details with variants, cart drawer, tracking | ✓ | ✓ | ✓ |
 | `fintech-wallet` | Balance display, numeric keypad transfer, QR receive, transactions | ✓ | ✓ | ✓ |
-| `account-settings-flow` | User overview, profile editing, 2FA security, team, billing | ✓ | ✓ | ✓ |
 | `chat-flow` | Conversation list, chat thread, keyboard avoiding, participant drawer | ✓ | ✓ | ✓ |
 | `auth-flow` | Login, sign up, password reset, and OTP verification flow | ✓ | ✓ | ✓ |
 | `onboarding-flow` | Multi-step interactive walkthrough with progress dots | ✓ | ✓ | ✓ |
 | `settings-flow` | App settings, notifications toggles, account management | ✓ | ✓ | ✓ |
 
-### Hooks & Utilities (4 Hooks + cn Utility)
+### Hooks & Utilities (5 Hooks + cn Utility)
 
 | Helper / Hook | Type | Android | iOS | Expo Go | Notes |
 | :--- | :--- | :---: | :---: | :---: | :--- |

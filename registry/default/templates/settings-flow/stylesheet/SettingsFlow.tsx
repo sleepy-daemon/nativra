@@ -2,14 +2,14 @@ import * as React from "react";
 import {
   View,
   Text,
-  Switch,
-  Pressable,
   ScrollView,
   StyleSheet,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { themeStyle, useThemeColors, alpha, type ThemeColors, elevation, ts, sp, surface, pressedStyle } from "@/hooks/use-theme-colors";
+import { themeStyle, useThemeColors, alpha, type ThemeColors, ts, sp, surface } from "@/hooks/use-theme-colors";
+import { Enter, Pressable } from "@/components/ui/Pressable";
+import { Switch } from "@/components/ui/Switch";
 
 export interface SettingsFlowProps {
   userName?: string;
@@ -37,7 +37,7 @@ export function SettingsFlow({
       style={[styles.container, style]}
     >
       {/* User Profile Card Header */}
-      <View style={styles.profileCard}>
+      <Enter order={0} style={styles.profileCard}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>SM</Text>
         </View>
@@ -51,10 +51,10 @@ export function SettingsFlow({
           </View>
           <Text style={styles.emailText}>{userEmail}</Text>
         </View>
-      </View>
+      </Enter>
 
       {/* Preferences Section */}
-      <View style={styles.section}>
+      <Enter order={1} style={styles.section}>
         <Text style={styles.sectionTitle}>Preferences</Text>
 
         <View style={styles.card}>
@@ -86,10 +86,10 @@ export function SettingsFlow({
             <Switch value={haptics} onValueChange={setHaptics} />
           </View>
         </View>
-      </View>
+      </Enter>
 
       {/* Storage & Sync Section */}
-      <View style={styles.section}>
+      <Enter order={2} style={styles.section}>
         <Text style={styles.sectionTitle}>Storage & Sync</Text>
 
         <View style={styles.card}>
@@ -101,15 +101,15 @@ export function SettingsFlow({
             <Switch value={offlineSync} onValueChange={setOfflineSync} />
           </View>
         </View>
-      </View>
+      </Enter>
 
       {/* Danger Zone Sign Out */}
-      <Pressable accessibilityRole="button"
+      <Enter order={3}><Pressable accessibilityRole="button"
         onPress={onLogout}
-        style={({ pressed }) => [styles.logoutBtn, pressed && styles.btnPressed]}
+        style={[styles.logoutBtn]}
       >
         <Text style={styles.logoutBtnText}>Sign Out of Account</Text>
-      </Pressable>
+      </Pressable></Enter>
     </ScrollView>
   );
 }
@@ -219,14 +219,11 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
   logoutBtn: {
     width: "100%",
     borderRadius: themeStyle.radius.card,
-    borderWidth: themeStyle.borderWidth,
-    borderColor: alpha(palette.destructive, 0.3),
     backgroundColor: alpha(palette.destructive, 0.1),
     paddingVertical: sp(14),
     alignItems: "center",
     justifyContent: "center",
   },
-  btnPressed: { ...pressedStyle(true) },
   logoutBtnText: {
     fontSize: ts(13),
     fontWeight: themeStyle.fontWeight.title,

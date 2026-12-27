@@ -1,76 +1,88 @@
 /** Nativra — ActionTile (NativeWind). Install: npx nativra-cli add action-tile */
 import React from "react";
-import { Pressable, Text, View, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
+import { Text, View, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
+import { Zap } from "lucide-react-native";
+import { useThemeColors } from "@/hooks/use-theme-colors";
+import { Pop, Pressable } from "@/components/ui/Pressable";
+import { useEnter } from "@/hooks/use-elastic";
 
-export interface ActionTileProps extends Omit<PressableProps, "style"> {
+export interface ActionTileProps extends Omit<PressableProps, "style" | "children"> {
+  /** Place in a row or list: later ones rise in a little after the first. */
+  order?: number;
   label: string;
   subtitle?: string;
-  icon?: string;
+  /** An icon element, or a function that receives the color that suits the variant. */
+  icon?: React.ReactElement | ((color: string) => React.ReactElement);
   variant?: "default" | "primary" | "outline";
+  /** tile: a card, two or three in a row. compact: a round button with its label below, four or five in a row. */
+  layout?: "tile" | "compact";
+  /** Count shown on the icon. */
+  badge?: number;
   disabled?: boolean;
-  onPress?: () => void;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
 
+/** A quick action: an icon with a short label, for the top of a home or wallet screen. */
 export function ActionTile({
+  order,
   label,
   subtitle,
-  icon = "⚡",
+  icon,
   variant = "default",
+  layout = "tile",
+  badge,
   disabled = false,
-  onPress,
   className = "",
   style,
   ...rest
 }: ActionTileProps) {
-  const surfaceClasses =
-    variant === "primary"
-      ? "bg-primary border-primary"
-      : variant === "outline"
-      ? "bg-transparent border-border"
-      : "surface";
+  const c = useThemeColors();
+  const isCompact = layout === "compact";
+  const isPrimary = variant === "primary";
+  // In a primary tile the whole card is filled, and in a compact one only the circle is.
+  const onPrimaryCard = isPrimary && !isCompact;
+  const iconColor = isPrimary ? c["primary-foreground"] : c.primary;
+  const fill = isPrimary ? "bg-primary" : variant === "outline" ? "border border-input" : "surface";
+  const circle = isCompact ? `h-14 w-14 ${fill}` : `h-11 w-11 ${isPrimary ? "bg-primary-foreground/20" : "bg-primary/10"}`;
+  const align = isCompact ? "text-center" : "";
 
-  const iconWrapClasses =
-    variant === "primary"
-      ? "bg-primary-foreground/20"
-      : "bg-primary/10";
-
+  const enter = useEnter(order);
   return (
     <Pressable
-      onPress={disabled ? undefined : onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      accessibilityLabel={label}
-      style={style}
-      className={`flex-1 items-center justify-center rounded-card border sp-p-3.5 shadow-sm ${surfaceClasses} ${
-        disabled ? "opacity-50" : "active:opacity-80"
+      accessibilityLabel={[label, subtitle, badge].filter(Boolean).join(", ")}
+      style={[enter, disabled && { opacity: 0.5 }, style]}
+      className={`flex-1 ${isCompact ? "items-center gap-2" : `justify-between rounded-card sp-p-4 gap-4 min-h-[116px] ${fill}`} ${
+        disabled ? "opacity-50" : ""
       } ${className}`}
       {...rest}
     >
-      <View className={`mb-2 h-10 w-10 items-center justify-center rounded-control ${iconWrapClasses}`}>
-        <Text className="type-base">{icon}</Text>
-      </View>
-      <Text
-        numberOfLines={1}
-        className={`type-xs weight-title ${
-          variant === "primary" ? "text-primary-foreground" : "text-foreground"
-        }`}
-      >
-        {label}
-      </Text>
-      {subtitle ? (
+      <Pop value onMount className={`items-center justify-center rounded-full ${circle}`}>
+        {typeof icon === "function" ? icon(iconColor) : (icon ?? <Zap size={22} color={iconColor} />)}
+        {badge ? (
+          <Pop value={badge} className="absolute -right-1 -top-1 h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1">
+            <Text allowFontScaling={false} className="weight-title text-destructive-foreground" style={{ fontSize: 11 }}>
+              {badge > 99 ? "99+" : badge}
+            </Text>
+          </Pop>
+        ) : null}
+      </Pop>
+      <View className={isCompact ? "w-full" : ""}>
         <Text
           numberOfLines={1}
-          className={`mt-0.5 type-2xs ${
-            variant === "primary" ? "text-primary-foreground/80" : "text-muted-foreground"
-          }`}
+          className={`${isCompact ? "type-xs" : "type-base"} weight-label ${align} ${onPrimaryCard ? "text-primary-foreground" : "text-foreground"}`}
         >
-          {subtitle}
+          {label}
         </Text>
-      ) : null}
+        {subtitle && !isCompact ? (
+          <Text numberOfLines={1} className={`type-sm ${onPrimaryCard ? "text-primary-foreground" : "text-muted-foreground"}`}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
     </Pressable>
   );
 }
-

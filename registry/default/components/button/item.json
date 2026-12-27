@@ -4,7 +4,7 @@
   "description": "A pressable button with variant and size presets for React Native.",
   "type": "component",
   "status": "stable",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,10 +26,8 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": [

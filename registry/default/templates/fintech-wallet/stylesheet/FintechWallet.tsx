@@ -1,6 +1,6 @@
 /**
  * Nativra — Fintech Wallet Template (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -9,7 +9,6 @@
  */
 import React, { useState } from "react";
 import {
-  Pressable,
   StyleSheet,
   View,
   ScrollView,
@@ -22,7 +21,8 @@ import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Text } from "./Text";
 import { Separator } from "./Separator";
-import { themeStyle, useThemeColors, alpha, type ThemeColors, ts, sp, surface, pressedStyle } from "@/hooks/use-theme-colors";
+import { themeStyle, useThemeColors, alpha, type ThemeColors, ts, sp, surface } from "@/hooks/use-theme-colors";
+import { Count, Enter, Pressable } from "@/components/ui/Pressable";
 
 export function FintechWallet() {
   const palette = useThemeColors();
@@ -47,7 +47,7 @@ export function FintechWallet() {
       <StatusBar barStyle="light-content" />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <View style={styles.header}>
+        <Enter order={0} style={styles.header}>
           <View>
             <RNText style={styles.title}>Wallet</RNText>
             <RNText style={styles.subtitle}>Multi-Chain Vault</RNText>
@@ -55,22 +55,22 @@ export function FintechWallet() {
           <Pressable
             accessibilityRole="button"
             onPress={() => setHideBalance((h) => !h)}
-            style={({ pressed }) => [styles.hideBtn, pressedStyle(pressed)]}
+            style={[styles.hideBtn]}
           >
             <RNText style={styles.hideText}>
               {hideBalance ? "Reveal" : "Hide Balance"}
             </RNText>
           </Pressable>
-        </View>
+        </Enter>
 
         {/* Total Net Worth Card */}
-        <Card elevated padding="lg" style={styles.heroCard}>
+        <Card order={1} padding="lg" style={styles.heroCard}>
           <View style={styles.heroHeader}>
             <RNText style={styles.heroLabel}>Total Portfolio Valuation</RNText>
             <Badge size="sm" variant="primary" label="+8.4% (24h)" />
           </View>
-          <RNText style={styles.heroAmount}>
-            {hideBalance ? "••••••••" : "$160,523.00"}
+          <RNText accessibilityLabel={hideBalance ? "••••••••" : "$160,523.00"} style={styles.heroAmount}>
+            <Count>{hideBalance ? "••••••••" : "$160,523.00"}</Count>
           </RNText>
           <RNText style={styles.heroSub}>
             +$12,480.00 unrealized gains this month
@@ -91,11 +91,11 @@ export function FintechWallet() {
         </Card>
 
         {/* Assets List */}
-        <View style={styles.section}>
+        <Enter order={2} style={styles.section}>
           <RNText style={styles.sectionTitle}>Allocated Assets</RNText>
           <View style={styles.assetList}>
-            {assets.map((asset) => (
-              <Card key={asset.id} elevated padding="md" style={styles.assetCard}>
+            {assets.map((asset, i) => (
+              <Card key={asset.id} order={2 + i} padding="md" style={styles.assetCard}>
                 <View style={styles.assetLeft}>
                   <View style={styles.symbolAvatar}>
                     <RNText style={styles.symbolText}>{asset.symbol.slice(0, 3)}</RNText>
@@ -117,10 +117,10 @@ export function FintechWallet() {
               </Card>
             ))}
           </View>
-        </View>
+        </Enter>
 
         {/* Recent Activity */}
-        <Card elevated padding="lg" style={styles.txCard}>
+        <Card order={3} padding="lg" style={styles.txCard}>
           <RNText style={styles.sectionTitle}>Recent Ledger</RNText>
           <View style={styles.txList}>
             {recentTx.map((tx, idx) => (
@@ -166,8 +166,6 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
   heroCard: {
     borderRadius: themeStyle.radius.card,
     backgroundColor: alpha(palette.success, 0.12),
-    borderWidth: themeStyle.borderWidth,
-    borderColor: alpha(palette.success, 0.25),
     padding: sp(20),
     marginBottom: 24,
   },
@@ -198,8 +196,6 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     height: 40,
     borderRadius: themeStyle.radius.control,
     backgroundColor: palette.muted,
-    borderWidth: themeStyle.borderWidth,
-    borderColor: palette.border,
     alignItems: "center",
     justifyContent: "center",
   },

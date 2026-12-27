@@ -1,6 +1,6 @@
 /**
  * Nativra — Register Form Block (NativeWind)
- * @version 0.1.0
+ * @version 0.2.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -16,6 +16,7 @@ import { Button } from "./Button";
 import { Checkbox } from "./Checkbox";
 import { Separator } from "./Separator";
 import { useForm } from "@/hooks/use-form";
+import { Enter } from "@/components/ui/Pressable";
 
 export interface RegisterValues {
   name: string;
@@ -82,18 +83,18 @@ export function RegisterForm({
   const busy = isLoading || form.isSubmitting;
 
   return (
-    <Card elevated padding="lg" className={`w-full max-w-sm self-center ${className}`}>
-      <View className="mb-6 sp-gap-1">
+    <Card padding="lg" className={`w-full max-w-sm self-center ${className}`}>
+      <Enter order={1} className="mb-6 sp-gap-1">
         <Text variant="h2" className="text-center">
           Create an account
         </Text>
         <Text variant="muted" className="text-center">
           It takes less than a minute
         </Text>
-      </View>
+      </Enter>
 
       <View className="sp-gap-4">
-        <Input
+        <Enter order={2}><Input
           label="Name"
           {...form.field("name")}
           autoComplete="name"
@@ -101,8 +102,8 @@ export function RegisterForm({
           returnKeyType="next"
           submitBehavior="submit"
           onSubmitEditing={() => emailRef.current?.focus()}
-        />
-        <Input
+        /></Enter>
+        <Enter order={3}><Input
           ref={emailRef}
           label="Email"
           {...form.field("email")}
@@ -115,8 +116,8 @@ export function RegisterForm({
           returnKeyType="next"
           submitBehavior="submit"
           onSubmitEditing={() => passwordRef.current?.focus()}
-        />
-        <Input
+        /></Enter>
+        <Enter order={4}><Input
           ref={passwordRef}
           label="Password"
           {...form.field("password")}
@@ -127,8 +128,8 @@ export function RegisterForm({
           returnKeyType="next"
           submitBehavior="submit"
           onSubmitEditing={() => confirmRef.current?.focus()}
-        />
-        <Input
+        /></Enter>
+        <Enter order={5}><Input
           ref={confirmRef}
           label="Confirm password"
           {...form.field("confirm")}
@@ -137,10 +138,10 @@ export function RegisterForm({
           textContentType="newPassword"
           returnKeyType="go"
           onSubmitEditing={submit}
-        />
+        /></Enter>
 
         {termsLabel ? (
-          <View className="sp-gap-1.5">
+          <Enter order={6} className="sp-gap-1.5">
             <Checkbox
               checked={accepted}
               onCheckedChange={(next) => {
@@ -154,29 +155,29 @@ export function RegisterForm({
                 Accept the terms to continue
               </Text>
             ) : null}
-          </View>
+          </Enter>
         ) : null}
 
         {form.submitError ? (
-          <Text accessibilityLiveRegion="polite" className="type-xs text-destructive">
+          <Enter order={7}><Text accessibilityLiveRegion="polite" className="type-xs text-destructive">
             {form.submitError.message || "Couldn't create the account. Try again."}
-          </Text>
+          </Text></Enter>
         ) : null}
 
-        <Button variant="default" size="lg" loading={busy} onPress={submit} className="mt-1">
+        <Enter order={8}><Button variant="default" size="lg" loading={busy} onPress={submit} className="mt-1">
           Create account
-        </Button>
+        </Button></Enter>
       </View>
 
       {onSignIn ? (
         <>
-          <Separator className="my-6" />
-          <View className="flex-row items-center justify-center sp-gap-1">
+          <Enter order={9}><Separator className="my-6" /></Enter>
+          <Enter order={10} className="flex-row items-center justify-center sp-gap-1">
             <Text variant="muted">Already have an account?</Text>
             <Button variant="link" size="sm" onPress={onSignIn}>
               Sign in
             </Button>
-          </View>
+          </Enter>
         </>
       ) : null}
     </Card>

@@ -48,13 +48,12 @@ interface Layout {
 const DEFAULT_LAYOUT: Layout = { sidebar: 256, preview: 400, bottom: 240, sidebarOpen: true, previewOpen: true, bottomOpen: true, frame: "device" };
 const LAYOUT_KEY = "nativra-playground-layout";
 const THEMES = itemsOfType("theme");
-const STYLES = itemsOfType("style");
 
 const WELCOME: Line[] = [
   { text: "Welcome to the Nativra playground: a real Expo project running in your browser.", tone: "accent" },
   { text: 'Install something from the registry, then use it in App.tsx. Type "help" for every command.', tone: "muted" },
 ];
-const FIRST_STEPS = ["npx nativra-cli add button card", "npx nativra-cli list --type block", "npx nativra-cli style add ios", "help"];
+const FIRST_STEPS = ["npx nativra-cli add button card", "npx nativra-cli list --type block", "npx nativra-cli theme add rose --overwrite", "help"];
 
 /**
  * True at md+ widths. Only one layout is mounted, so there is one preview iframe and one editor.
@@ -81,7 +80,7 @@ function loadLayout(): Layout {
   }
 }
 
-/** Ids from nativra.lock.json, and the theme/style that currently fill theme.ts and style.ts. */
+/** Ids from nativra.lock.json, and the theme that currently fills theme.ts. */
 function projectInfo(files: ProjectFiles) {
   let items: Record<string, { type?: string; files?: Record<string, string> }> = {};
   try {
@@ -91,13 +90,7 @@ function projectInfo(files: ProjectFiles) {
   }
   const slot = (type: string, file: string) =>
     Object.entries(items).find(([, e]) => e.type === type && Object.keys(e.files ?? {}).some((k) => k.endsWith(file)))?.[0];
-  let style: string | undefined;
-  try {
-    style = (JSON.parse(files["nativra.json"] ?? "{}") as { style?: string }).style;
-  } catch {
-    style = undefined;
-  }
-  return { installed: new Set(Object.keys(items)), theme: slot("theme", "theme.ts"), style: slot("style", "style.ts") ?? style };
+  return { installed: new Set(Object.keys(items)), theme: slot("theme", "theme.ts") };
 }
 
 const iconBtn =
@@ -623,23 +616,6 @@ export default function Playground() {
               {THEMES.map((t) => (
                 <option key={t.id} value={t.id}>
                   Theme: {t.name}
-                </option>
-              ))}
-            </select>
-            <label className="sr-only" htmlFor="pg-style">
-              Style
-            </label>
-            <select
-              id="pg-style"
-              className={selectCls}
-              value={info.style ?? "soft"}
-              disabled={busy}
-              onChange={(e) => void runCommand(`npx nativra-cli style add ${e.target.value}`)}
-              title="UI style (runs nativra style add)"
-            >
-              {STYLES.map((s) => (
-                <option key={s.id} value={s.id}>
-                  Style: {s.name.replace(/ style$/, "")}
                 </option>
               ))}
             </select>

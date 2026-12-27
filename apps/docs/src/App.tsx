@@ -1,5 +1,5 @@
 import React, { lazy } from "react";
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 import { DocsLayout, RootLayout } from "@/components/layout/Layouts";
 import { ITEM_TYPE_ORDER, TYPE_META } from "@/lib/item-types";
 import Home from "@/pages/Home";
@@ -62,6 +62,8 @@ export function App() {
               <Route path={`${TYPE_META[type].segment}/:id`} element={<ItemPage type={type} />} />
             </React.Fragment>
           ))}
+          {/* The style pages of 0.4 and earlier. */}
+          <Route path="styles/*" element={<Navigate to="/docs/theming" replace />} />
           <Route path="*" element={<NotFound />} />
         </Route>
         <Route path="*" element={<NotFound />} />
