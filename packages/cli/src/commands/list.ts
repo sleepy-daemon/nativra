@@ -1,10 +1,11 @@
 import type { Command } from "commander";
 import chalk from "chalk";
 import ora from "ora";
+import type { RegistryClient } from "@nativra/registry-client";
 import { RegistryItemTypeSchema, compareVersions, parseVersion } from "@nativra/registry-schema";
 import { createClient, formatItemRef } from "../client.js";
 import { loadConfigOrDefault } from "../config.js";
-import { listAllItemsWithFailures, printable, readLockOrExit, type ListedItem } from "./shared.js";
+import { isMissing, listAllItemsWithFailures, printable, readLockOrExit, type ListedItem } from "./shared.js";
 
 type InstalledStatus = "up-to-date" | "update-available" | "not-in-registry" | "registry-unavailable";
 
@@ -17,21 +18,31 @@ interface InstalledRow {
 }
 
 /** Each lockfile entry next to its registry's current version. */
-function installedRows(
+async function installedRows(
+  client: RegistryClient,
   lock: Awaited<ReturnType<typeof readLockOrExit>>,
   items: ListedItem[],
   unavailable: ReadonlySet<string>,
   override: boolean
-): InstalledRow[] {
-  return Object.entries(lock.items)
-    .map(([id, entry]) => {
+): Promise<InstalledRow[]> {
+  const rows = await Promise.all(
+    Object.entries(lock.items).map(async ([id, entry]): Promise<InstalledRow> => {
       // --registry replaces every source with one "default" source.
       const registry = override ? "default" : (entry.registry ?? "default");
-      const latest = items.find((i) => i.id === id && i.registry === registry)?.version ?? null;
+      let unread = unavailable.has(registry);
+      let latest = items.find((i) => i.id === id && i.registry === registry)?.version ?? null;
+      // The manifest leaves out unlisted items (the styles), but the registry still serves them.
+      if (!latest && !unread && client.registryNames().includes(registry)) {
+        try {
+          latest = (await client.getItem(id, registry)).version;
+        } catch (err) {
+          unread = !isMissing(err as Error);
+        }
+      }
       const a = parseVersion(entry.version);
       const b = latest ? parseVersion(latest) : null;
       // A registry that couldn't be read says nothing about whether the item is still in it.
-      const status: InstalledStatus = unavailable.has(registry)
+      const status: InstalledStatus = unread
         ? "registry-unavailable"
         : !latest
           ? "not-in-registry"
@@ -40,7 +51,8 @@ function installedRows(
             : "up-to-date";
       return { ref: formatItemRef(id, entry.registry), type: entry.type ?? "item", installed: entry.version, latest, status };
     })
-    .sort((x, y) => x.ref.localeCompare(y.ref));
+  );
+  return rows.sort((x, y) => x.ref.localeCompare(y.ref));
 }
 
 export function registerListCommand(program: Command) {
@@ -86,7 +98,7 @@ export function registerListCommand(program: Command) {
         const lock = await readLockOrExit(options.cwd);
         // --outdated also keeps items whose registry couldn't be read: "up to date" can't be confirmed
         // for them, and a CI gate must not pass because the registry was down.
-        const rows = installedRows(lock, items, unavailable, Boolean(options.registry)).filter(
+        const rows = (await installedRows(client, lock, items, unavailable, Boolean(options.registry))).filter(
           (r) =>
             (!targetType || r.type === targetType) &&
             (!options.outdated || r.status === "update-available" || r.status === "registry-unavailable")

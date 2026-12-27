@@ -5,6 +5,14 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ---
 
+## [Unreleased]
+
+### 🐛 Fixes
+- `list --installed` no longer says the installed style (`soft`) is "not in the registry", and `list --outdated` reports its updates.
+
+### 📦 Dependencies
+- `nativra diff` uses jsdiff 10, which is faster on large files. The docs site uses Shiki 4.
+
 ## [v0.5.0] - 2026-12-28
 
 ### 💥 One style
