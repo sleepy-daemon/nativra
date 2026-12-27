@@ -12,7 +12,7 @@ export function Separator({ orientation = "horizontal", className = "", style, .
     <View
       accessibilityRole="none"
       style={style}
-      className={`bg-muted ${
+      className={`bg-border ${
         orientation === "horizontal" ? "h-px w-full" : "h-full w-px"
       } ${className}`}
       {...rest}

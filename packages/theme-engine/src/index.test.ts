@@ -6,9 +6,11 @@ import {
   toStyleSheetTokens,
   toTailwindPreset,
   hexToRgbChannels,
+  type SemanticColors,
   getThemePreset,
   getStylePreset,
   STYLE_PRESETS,
+  softStyle,
   THEME_PRESETS,
   emeraldTheme,
   getTypographyScale,
@@ -96,6 +98,38 @@ describe("theme-engine", () => {
     expect(resolved.space["4"]).toBe(Math.round(defaultTheme.space["4"] * 0.85));
     expect(resolved.typography.body.fontSize).toBeGreaterThan(15);
   });
+
+  it("keeps text at 4.5:1 or better in every preset, light and dark", () => {
+    const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const over = (fg: number[], bg: number[], a: number) => fg.map((v, i) => v * a + bg[i]! * (1 - a));
+    const luminance = (color: number[]) => {
+      const [r, g, b] = color.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const ratio = (a: number[], b: number[]) => {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (hi! + 0.05) / (lo! + 0.05);
+    };
+    const low: string[] = [];
+    for (const theme of Object.values(THEME_PRESETS)) {
+      for (const scheme of ["light", "dark"] as const) {
+        const c = (name: keyof SemanticColors) => rgb(String(theme[scheme][name]));
+        const bg = c("background");
+        const card = over(c("primary"), bg, 0.07);
+        const check = (name: string, fg: number[], on: number[]) => {
+          if (ratio(fg, on) < 4.5) low.push(`${theme.id} ${scheme}: ${name} ${ratio(fg, on).toFixed(2)}`);
+        };
+        check("muted text on muted", c("muted-foreground"), c("muted"));
+        check("muted text on a card", c("muted-foreground"), card);
+        check("muted text in a field", c("muted-foreground"), over(c("foreground"), bg, 0.06));
+        for (const name of ["primary", "destructive", "success", "warning", "info"] as const) {
+          check(`${name} button text`, c(`${name}-foreground`), c(name));
+          check(`${name} on its tint`, c(name), over(c(name), bg, 0.1));
+        }
+      }
+    }
+    expect(low).toEqual([]);
+  });
 });
 
 describe("style tokens and status colors", () => {
@@ -116,14 +150,14 @@ describe("style tokens and status colors", () => {
     expect(css).toContain(".rounded-t-surface { border-top-left-radius:");
   });
 
-  it("ships five distinct style presets", () => {
-    expect(Object.keys(STYLE_PRESETS)).toEqual(["soft", "crisp", "tailwind", "material", "ios"]);
-    const fingerprints = Object.values(STYLE_PRESETS).map((s) =>
-      JSON.stringify([s.radius.button, s.surface, s.field, s.press, s.typeScale, s.control.height])
-    );
-    expect(new Set(fingerprints).size).toBe(5);
-    for (const s of Object.values(STYLE_PRESETS)) expect(getStylePreset(s.id)).toBe(s);
-    expect(getStylePreset("unknown").id).toBe("soft");
+  it("has one style, and still knows the retired ones by id", () => {
+    expect(getStylePreset(undefined)).toBe(softStyle);
+    expect(getStylePreset("unknown")).toBe(softStyle);
+    expect(softStyle.spring).toEqual({ stiffness: 400, damping: 21, squash: 5, stretch: 0.28 });
+    for (const id of ["crisp", "tailwind", "material", "ios"]) {
+      expect(getStylePreset(id).id).toBe(id);
+      expect(getStylePreset(id).spring).toBe(softStyle.spring);
+    }
   });
 
   it("generates the installed style's type, control, surface and field classes", () => {
@@ -131,7 +165,6 @@ describe("style tokens and status colors", () => {
     expect(crisp).toContain("/* style: crisp */");
     expect(crisp).toContain(`.type-base { font-size: ${Math.round(16 * STYLE_PRESETS.crisp!.typeScale)}px;`);
     expect(crisp).toContain(`.h-control { height: ${STYLE_PRESETS.crisp!.control.height}px; }`);
-    expect(crisp).toContain(".surface { background-color: rgb(var(--color-card)); border-width: 1px; border-color: rgb(var(--color-border)); }");
 
     // Density twins of Tailwind's spacing: crisp (0.9) is tighter than Tailwind's p-4 (1rem).
     expect(crisp).toContain(".sp-p-4 { padding: 0.9rem; }");
@@ -139,8 +172,10 @@ describe("style tokens and status colors", () => {
     expect(toStyleCss(defaultTheme, STYLE_PRESETS.soft)).toContain(".sp-px-4 { padding-left: 1rem; padding-right: 1rem; }");
 
     const material = toStyleCss(defaultTheme, STYLE_PRESETS.material);
-    expect(material).toContain(".surface { background-color: rgb(var(--color-primary) / 0.07); border-width: 0px; }");
-    expect(material).toContain(".field { background-color: rgb(var(--color-foreground) / 0.06); border-width: 0px; }");
+    for (const css of [crisp, material, toStyleCss(defaultTheme)]) {
+      expect(css).toContain(".surface { background-color: rgb(var(--color-primary) / 0.07); border-width: 0px; }");
+      expect(css).toContain(".field { background-color: rgb(var(--color-foreground) / 0.06); border-width: 1.5px; border-color: transparent; }");
+    }
     expect(material).toContain(".weight-heading { font-weight: 400;");
   });
 

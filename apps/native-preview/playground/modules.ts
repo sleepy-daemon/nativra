@@ -8,6 +8,8 @@ import * as ReactNative from "react-native";
 import * as Svg from "react-native-svg";
 import * as Lucide from "lucide-react-native";
 import * as SafeArea from "react-native-safe-area-context";
+import * as GestureHandler from "react-native-gesture-handler";
+import * as Reanimated from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import * as Clsx from "clsx";
 import * as TailwindMerge from "tailwind-merge";
@@ -58,6 +60,8 @@ export const MODULES: Record<string, unknown> = {
   "react-native-svg": esm(Svg as unknown as Record<string, unknown>),
   "lucide-react-native": esm(Lucide as unknown as Record<string, unknown>),
   "react-native-safe-area-context": esm(SafeArea as unknown as Record<string, unknown>),
+  "react-native-gesture-handler": esm(GestureHandler as unknown as Record<string, unknown>),
+  "react-native-reanimated": esm(Reanimated as unknown as Record<string, unknown>),
   "expo-haptics": esm(Haptics as unknown as Record<string, unknown>),
   clsx: esm(Clsx as unknown as Record<string, unknown>, (Clsx as unknown as { clsx: unknown }).clsx),
   "tailwind-merge": esm(TailwindMerge as unknown as Record<string, unknown>),

@@ -1,11 +1,11 @@
 ---
 title: HeaderBar
-description: Mobile screen navigation bar with back action, title, subtitle, and right action button.
+description: Top bar for a screen: round back button, centered or large title, and icon or text actions.
 ---
 
 # HeaderBar
 
-Top screen header bar tuned for iOS and Android navigation stacks with optional back button, centered title/subtitle, and trailing action button.
+The top bar of a screen. The title stays in the middle of the screen whatever is beside it, and long titles shorten before they touch a button.
 
 ## Installation
 
@@ -18,16 +18,47 @@ npx nativra-cli add header-bar
 ```tsx
 import { HeaderBar } from "@/components/ui/HeaderBar";
 
-export function ProfileScreenHeader() {
+export function EditProfileHeader({ onBack, onSave }: { onBack: () => void; onSave: () => void }) {
+  return <HeaderBar title="Edit profile" onBack={onBack} rightLabel="Save" onRightPress={onSave} />;
+}
+```
+
+## Icon buttons and a large title
+
+Use `large` for the first screen of a tab. An icon can be a function, which receives the theme's color.
+
+```tsx
+import { Bell, Search } from "lucide-react-native";
+import { HeaderBar } from "@/components/ui/HeaderBar";
+
+export function InboxHeader() {
   return (
     <HeaderBar
-      title="Account Settings"
-      subtitle="Personal workspace"
-      onBack={() => {}}
-      rightLabel="Save"
-      onRightPress={() => {}}
+      title="Inbox"
+      subtitle="3 unread messages"
+      large
+      actions={[
+        { label: "Search", icon: (color) => <Search size={20} color={color} />, onPress: () => {} },
+        { label: "Notifications", icon: (color) => <Bell size={20} color={color} />, onPress: () => {}, badge: 3 },
+      ]}
     />
   );
 }
 ```
 
+## While scrolling
+
+The bar is flat at rest. Lift it, and shrink a large title, once content is under it:
+
+```tsx
+const [scrolled, setScrolled] = useState(false);
+
+<HeaderBar title="Inbox" large={!scrolled} elevated={scrolled} />
+<ScrollView scrollEventThrottle={16} onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y > 8)}>
+```
+
+## Notes
+
+- Put it inside `SafeArea`, so it starts below the status bar.
+- `actions` need a `label`: it is what screen readers say, together with the badge count.
+- Every button has a touch target of at least 44 points.

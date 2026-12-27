@@ -1,13 +1,13 @@
 import * as React from "react";
 import {
-  Pressable,
   Text,
   StyleSheet,
   type PressableProps,
   type StyleProp,
-  type ViewStyle,
-} from "react-native";
-import { type ThemeColors, useThemeColors, elevation, ts, sp, pressedStyle, themeStyle } from "@/hooks/use-theme-colors";
+  type ViewStyle } from "react-native";
+import { type ThemeColors, useThemeColors, elevation, ts, sp, themeStyle } from "@/hooks/use-theme-colors";
+import { Pressable } from "@/components/ui/Pressable";
+import { usePop } from "@/hooks/use-elastic";
 
 export type FabVariant = "primary" | "secondary" | "accent";
 export type FabSize = "sm" | "md" | "lg";
@@ -39,6 +39,7 @@ export function Fab({
   const styles = React.useMemo(() => createStyles(c), [c]);
   const isExtended = Boolean(label);
 
+  const pop = usePop(true, true);
   return (
     <Pressable
       accessibilityRole="button"
@@ -46,20 +47,21 @@ export function Fab({
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      hitSlop={size === "sm" ? 2 : undefined}
+      style={[
         styles.base,
         styles[size],
         styles[variant],
         styles[position],
         isExtended && styles.extended,
-        pressed && styles.pressed,
         disabled && styles.disabled,
         style,
+        pop,
       ]}
       {...props}
     >
       {children}
-      {label && <Text style={styles.labelText}>{label}</Text>}
+      {label && <Text style={[styles.labelText, { color: variant === "secondary" ? c.background : variant === "accent" ? c["success-foreground"] : c["primary-foreground"] }]}>{label}</Text>}
     </Pressable>
   );
 }
@@ -85,11 +87,9 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   "bottom-left": { bottom: 24, left: 24 },
   "bottom-center": { bottom: 24, alignSelf: "center" },
   labelText: {
-    color: c["primary-foreground"],
-    fontWeight: themeStyle.fontWeight.title,
-    fontSize: ts(14),
+    fontWeight: themeStyle.fontWeight.label,
+    fontSize: ts(16),
   },
-  pressed: { ...pressedStyle(true) },
   disabled: {
     opacity: 0.5,
   },

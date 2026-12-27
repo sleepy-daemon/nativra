@@ -1,6 +1,6 @@
 /**
  * Nativra — Filter Sheet Block (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -8,12 +8,13 @@
  * Install: npx nativra-cli add filter-sheet
  */
 import React, { useState } from "react";
-import { Pressable, StyleSheet, View, ScrollView, Text as RNText } from "react-native";
+import { StyleSheet, View, ScrollView, Text as RNText } from "react-native";
 import { BottomSheet } from "./BottomSheet";
 import { Button } from "./Button";
 import { Slider } from "./Slider";
 import { Text } from "./Text";
-import { useThemeColors, alpha, type ThemeColors, ts, sp, themeStyle, pressedStyle } from "@/hooks/use-theme-colors";
+import { useThemeColors, alpha, type ThemeColors, ts, sp, themeStyle } from "@/hooks/use-theme-colors";
+import { Enter, Pressable } from "@/components/ui/Pressable";
 
 export interface FilterOption {
   id: string;
@@ -80,7 +81,6 @@ export function FilterSheet({
               setCurrentPrice(maxPrice / 2);
               onReset?.();
             }}
-            style={({ pressed }) => pressedStyle(pressed)}
           >
             <RNText style={styles.resetBtn}>Reset</RNText>
           </Pressable>
@@ -90,19 +90,19 @@ export function FilterSheet({
         <View style={styles.section}>
           <RNText style={styles.sectionLabel}>Category</RNText>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
-            {categories.map((c) => {
+            {categories.map((c, i) => {
               const active = c.id === currentCategory;
               return (
-                <Pressable
+                <Enter key={c.id} order={1 + i}><Pressable
                   accessibilityRole="button"
-                  key={c.id}
+                  
                   onPress={() => handleCategoryPress(c.id)}
-                  style={({ pressed }) => [styles.chip, active ? styles.chipActive : styles.chipInactive, pressedStyle(pressed)]}
+                  style={[styles.chip, active ? styles.chipActive : styles.chipInactive]}
                 >
                   <RNText style={[styles.chipText, active ? styles.chipTextActive : styles.chipTextInactive]}>
                     {c.label}
                   </RNText>
-                </Pressable>
+                </Pressable></Enter>
               );
             })}
           </ScrollView>
@@ -193,11 +193,9 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     paddingHorizontal: sp(14),
     paddingVertical: sp(6),
     borderRadius: 9999,
-    borderWidth: themeStyle.borderWidth,
   },
   chipActive: {
     backgroundColor: palette.primary,
-    borderColor: palette.primary,
   },
   chipInactive: {
     backgroundColor: alpha(palette.muted, 0.8),

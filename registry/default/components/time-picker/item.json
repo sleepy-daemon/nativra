@@ -1,18 +1,26 @@
 {
   "id": "time-picker",
   "name": "TimePicker",
-  "description": "An inline hour and minute picker with snap-scrolling columns, 12/24-hour cycles and minute steps.",
+  "description": "Time picker with five layouts: wheel, field, slots, stepper and clock dial, in 12 or 24 hours.",
   "type": "component",
   "status": "beta",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "stylingTargets": ["nativewind", "stylesheet"],
   "platforms": { "android": true, "ios": true, "expoGo": true },
   "files": [
     { "path": "nativewind/TimePicker.tsx", "target": "nativewind" },
     { "path": "stylesheet/TimePicker.tsx", "target": "stylesheet" }
   ],
-  "registryDependencies": [{ "id": "use-theme-colors", "registry": "default" }],
-  "npmDependencies": [],
+  "registryDependencies": [
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" },
+    { "id": "use-elastic", "registry": "default" },
+    { "id": "use-reduced-motion", "registry": "default" }
+  ],
+  "npmDependencies": [
+    { "package": "lucide-react-native", "version": "^1.73.0" },
+    { "package": "react-native-svg", "version": "^15.8.0" }
+  ],
   "tags": ["input", "time", "picker", "form"],
   "docsPath": "docs.mdx",
   "addedAt": "2026-11-20T00:00:00.000Z"

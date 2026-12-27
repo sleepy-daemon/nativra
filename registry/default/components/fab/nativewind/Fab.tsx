@@ -1,16 +1,19 @@
 import * as React from "react";
-import { Pressable, Text, type PressableProps } from "react-native";
+import { Text, type PressableProps } from "react-native";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+import { elevation } from "@/hooks/use-theme-colors";
+import { Pressable } from "@/components/ui/Pressable";
+import { usePop } from "@/hooks/use-elastic";
 
 const fabVariants = cva(
-  "absolute z-50 flex-row items-center justify-center rounded-full shadow-lg shadow-foreground/25 active:scale-95 transition-all disabled:opacity-50 disabled:pointer-events-none",
+  "absolute z-50 flex-row items-center justify-center rounded-full disabled:opacity-50 disabled:pointer-events-none",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground shadow-primary/30",
+        primary: "bg-primary text-primary-foreground",
         secondary: "bg-foreground text-background",
-        accent: "bg-success text-success-foreground shadow-success/30",
+        accent: "bg-success text-success-foreground",
       },
       size: {
         sm: "h-10 w-10",
@@ -20,7 +23,7 @@ const fabVariants = cva(
       position: {
         "bottom-right": "bottom-6 right-6",
         "bottom-left": "bottom-6 left-6",
-        "bottom-center": "bottom-6 left-1/2 -translate-x-1/2",
+        "bottom-center": "bottom-6 self-center",
       },
       extended: {
         true: "w-auto sp-px-5 rounded-full sp-gap-2",
@@ -55,10 +58,12 @@ export function Fab({
   accessibilityLabel,
   disabled,
   onPress,
+  style,
   ...props
 }: FabProps) {
   const isExtended = Boolean(label);
 
+  const pop = usePop(true, true);
   return (
     <Pressable
       accessibilityRole="button"
@@ -66,12 +71,14 @@ export function Fab({
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
+      hitSlop={size === "sm" ? 2 : undefined}
       className={cn(fabVariants({ variant, size, position, extended: isExtended }), className)}
+      style={typeof style === "function" ? (state) => [elevation("raised"), style(state), pop] : [elevation("raised"), style, pop]}
       {...props}
     >
       {children}
       {label && (
-        <Text className={cn("weight-label type-sm", variant === "secondary" ? "text-background" : variant === "accent" ? "text-success-foreground" : "text-primary-foreground")}>
+        <Text className={cn("weight-label type-base", variant === "secondary" ? "text-background" : variant === "accent" ? "text-success-foreground" : "text-primary-foreground")}>
           {label}
         </Text>
       )}

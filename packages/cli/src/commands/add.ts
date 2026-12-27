@@ -5,7 +5,7 @@ import prompts from "prompts";
 import ora from "ora";
 import { compareVersions, parseVersion, type RegistryItem } from "@nativra/registry-schema";
 import { createClient, parseItemRef } from "../client.js";
-import { loadConfig } from "../config.js";
+import { loadConfig, saveConfig } from "../config.js";
 import { detectProjectEnvironment } from "../detect.js";
 import {
   createBackup,
@@ -27,6 +27,7 @@ import {
 } from "../install.js";
 import {
   getMissingDependencies,
+  getOutdatedDependencies,
   getInstallCommand,
   formatInstallCommand,
   executeDependencyInstall,
@@ -36,13 +37,16 @@ import { applyThemeCss, ensureNativeWindTheme, installedStyleId, installedThemeI
 import { listAllItems, markFailed, printable, readLockOrExit, type ListedItem } from "./shared.js";
 
 /**
- * Warnings to show before installing `item`: deprecation, and platform minimums the project
- * doesn't meet (Expo SDK, React Native). Installation still proceeds.
+ * Warnings to show before installing `item`: deprecation, npm packages older than it needs, and
+ * platform minimums the project doesn't meet (Expo SDK, React Native). Installation still proceeds.
  */
 export async function installWarnings(cwd: string, item: RegistryItem): Promise<string[]> {
   const warnings: string[] = [];
   if (item.status === "deprecated") {
     warnings.push(`${item.id} is deprecated${item.deprecationMessage ? `: ${printable(item.deprecationMessage)}` : "."}`);
+  }
+  for (const dep of await getOutdatedDependencies(cwd, item.npmDependencies ?? [])) {
+    warnings.push(`${item.id} needs ${dep.package} ${dep.required}; this project has ${printable(dep.installed)}. Update it, or ${item.id} may not work.`);
   }
   const { minExpoSdk, minReactNative } = item.platforms;
   if (!minExpoSdk && !minReactNative) return warnings;
@@ -157,11 +161,16 @@ export function registerAddCommand(program: Command) {
             const ref = parseItemRef(componentId);
             requestedId = ref.id;
             const resolved = await client.resolveWithSources(ref.id, ref.registry);
-            // Components depend on the default style; a project that chose another one at init
-            // gets that style instead.
+            // Projects set up before 0.5 may have chosen another style: they keep getting it.
             for (const r of resolved) {
               if (r.item.type === "style" && r.item.id !== ref.id && config.style && config.style !== r.item.id) {
-                r.item = await client.getItem(config.style, r.registry);
+                const swapped = await client.getItem(config.style, r.registry);
+                // A hand-edited nativra.json could point `style` at a non-style id; refuse it
+                // instead of silently installing a component into style.ts.
+                if (swapped.type !== "style") {
+                  throw new Error(`Configured style "${config.style}" is a ${swapped.type}, not a style. Remove "style" from nativra.json.`);
+                }
+                r.item = swapped;
               }
             }
             items = resolved.map((r) => r.item);
@@ -292,7 +301,7 @@ export function registerAddCommand(program: Command) {
           };
           try {
             for (const [itemId, files] of overwritesByItem) {
-              backupIds.push(await createBackup(options.cwd, itemId, files, lock.items[itemId]));
+              backupIds.push(await createBackup(options.cwd, itemId, files, lock.items[itemId], config.maxBackupsPerItem));
             }
           } catch (err) {
             console.error(chalk.red(`  ✗ Could not back up files before overwriting: ${(err as Error).message}. Nothing was written.`));
@@ -331,7 +340,14 @@ export function registerAddCommand(program: Command) {
             });
             if (item.type === "theme") (Object.keys(itemWrites).length > 0 ? themeIds : keptThemeIds).add(item.id);
             if (item.type === "theme" && item.id === requestedId && Object.keys(itemWrites).length > 0) requestedTheme = item.id;
-            if (item.type === "style" && Object.keys(itemWrites).length > 0) styleWritten = true;
+            if (item.type === "style" && Object.keys(itemWrites).length > 0) {
+              styleWritten = true;
+              // `add soft --overwrite` moves an older project to Nativra's style: stop pinning the old one.
+              if (config.style && config.style !== item.id) {
+                delete config.style;
+                await saveConfig(options.cwd, config);
+              }
+            }
 
             if (item.npmDependencies && item.npmDependencies.length > 0) {
               accumulatedDeps.push(...item.npmDependencies);

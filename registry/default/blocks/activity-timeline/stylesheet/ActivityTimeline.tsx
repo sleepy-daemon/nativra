@@ -1,6 +1,6 @@
 /**
  * Nativra — Activity Timeline Block (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -12,6 +12,7 @@ import { StyleSheet, View, Text as RNText } from "react-native";
 import { Badge } from "./Badge";
 import { Text } from "./Text";
 import { useThemeColors, type ThemeColors, ts, sp, themeStyle } from "@/hooks/use-theme-colors";
+import { Enter, Pop } from "@/components/ui/Pressable";
 
 export interface TimelineEvent {
   id: string;
@@ -74,10 +75,10 @@ export function ActivityTimeline({
             : styles.dotDefault;
 
         return (
-          <View key={event.id} style={styles.row}>
+          <Enter order={idx} key={event.id} style={styles.row}>
             {/* Timeline Spine */}
             <View style={styles.spineCol}>
-              <View style={[styles.dot, statusStyle]} />
+              <Pop value onMount style={[styles.dot, statusStyle]} />
               {!isLast && <View style={styles.line} />}
             </View>
 
@@ -98,7 +99,7 @@ export function ActivityTimeline({
                 </View>
               )}
             </View>
-          </View>
+          </Enter>
         );
       })}
     </View>

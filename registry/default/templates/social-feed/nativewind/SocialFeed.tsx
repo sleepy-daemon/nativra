@@ -1,6 +1,6 @@
 /**
  * Nativra — Social Feed Template (NativeWind)
- * @version 0.1.0
+ * @version 0.2.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,7 +8,7 @@
  * Install: npx nativra-cli add social-feed
  */
 import React from "react";
-import { ActivityIndicator, FlatList, Pressable, Share, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Share, Text, View } from "react-native";
 import { Heart, MessageCircle, PenSquare, Share2 } from "lucide-react-native";
 import { SafeArea } from "./SafeArea";
 import { Avatar } from "./Avatar";
@@ -17,6 +17,7 @@ import { ImageWithFallback } from "./ImageWithFallback";
 import { Separator } from "./Separator";
 import { ts, useThemeColors } from "@/hooks/use-theme-colors";
 import { useInfiniteScroll, type Page } from "@/hooks/use-infinite-scroll";
+import { Enter, Pop, Pressable } from "@/components/ui/Pressable";
 
 export interface Post {
   id: string;
@@ -91,11 +92,11 @@ export function SocialFeed({ fetchPage = demoPage, onToggleLike, onOpenComments,
     }
   };
 
-  const renderPost = ({ item }: { item: Post }) => {
+  const renderPost = ({ item, index }: { item: Post; index: number }) => {
     const liked = likes[item.id] ?? item.liked;
     const likeCount = item.likes + (liked === item.liked ? 0 : liked ? 1 : -1);
     return (
-      <View className="px-4 py-3.5 sp-gap-2.5">
+      <Enter order={index} className="px-4 py-3.5 sp-gap-2.5">
         <View className="flex-row items-center sp-gap-2.5">
           <Avatar size="sm" fallback={item.author.slice(0, 2).toUpperCase()} {...(item.avatarUrl ? { src: item.avatarUrl } : {})} />
           <View className="flex-1">
@@ -116,9 +117,9 @@ export function SocialFeed({ fetchPage = demoPage, onToggleLike, onOpenComments,
             accessibilityLabel={`${liked ? "Unlike" : "Like"}, ${likeCount} likes`}
             accessibilityState={{ selected: liked }} aria-selected={liked}
             hitSlop={8}
-            className="flex-row items-center sp-gap-1.5 py-1 active:opacity-70"
+            className="flex-row items-center sp-gap-1.5 py-1"
           >
-            <Heart size={ts(18)} color={liked ? palette.destructive : palette["muted-foreground"]} fill={liked ? palette.destructive : "transparent"} />
+            <Pop value={liked}><Heart size={ts(18)} color={liked ? palette.destructive : palette["muted-foreground"]} fill={liked ? palette.destructive : "transparent"} /></Pop>
             <Text className={`type-sm ${liked ? "text-destructive" : "text-muted-foreground"}`} style={{ fontVariant: ["tabular-nums"] }}>
               {likeCount}
             </Text>
@@ -128,7 +129,7 @@ export function SocialFeed({ fetchPage = demoPage, onToggleLike, onOpenComments,
             accessibilityRole="button"
             accessibilityLabel={`Comments, ${item.comments}`}
             hitSlop={8}
-            className="flex-row items-center sp-gap-1.5 py-1 active:opacity-70"
+            className="flex-row items-center sp-gap-1.5 py-1"
           >
             <MessageCircle size={ts(18)} color={palette["muted-foreground"]} />
             <Text className="type-sm text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
@@ -140,12 +141,12 @@ export function SocialFeed({ fetchPage = demoPage, onToggleLike, onOpenComments,
             accessibilityRole="button"
             accessibilityLabel="Share"
             hitSlop={8}
-            className="flex-row items-center py-1 active:opacity-70"
+            className="flex-row items-center py-1"
           >
             <Share2 size={ts(18)} color={palette["muted-foreground"]} />
           </Pressable>
         </View>
-      </View>
+      </Enter>
     );
   };
 
@@ -155,7 +156,7 @@ export function SocialFeed({ fetchPage = demoPage, onToggleLike, onOpenComments,
         <Text accessibilityRole="header" className="type-2xl weight-title text-foreground">
           Feed
         </Text>
-        <Pressable onPress={onCompose} accessibilityRole="button" accessibilityLabel="New post" hitSlop={8} className="active:opacity-70">
+        <Pressable onPress={onCompose} accessibilityRole="button" accessibilityLabel="New post" hitSlop={8}>
           <PenSquare size={ts(22)} color={palette.foreground} />
         </Pressable>
       </View>

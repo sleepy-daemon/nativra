@@ -381,7 +381,7 @@ export interface BackupManifest {
 }
 
 export const BACKUP_ID_REGEX = /^[a-z][a-z0-9-]*$/;
-const BACKUP_SNAPSHOT_REGEX = /^\d{13}-[a-z0-9]{6}$/;
+export const BACKUP_SNAPSHOT_REGEX = /^\d{13}-[a-z0-9]{6}$/;
 
 /** Root directory holding every backup snapshot for one component. */
 export function backupDirFor(cwd: string, componentId: string): string {
@@ -400,8 +400,14 @@ export function backupDirFor(cwd: string, componentId: string): string {
 export async function createBackup(
   cwd: string,
   componentId: string,
-  filesToModify: Array<{ destPath: string; exists: boolean; contentAfter?: string }>,
-  lockEntry?: LockEntry
+  filesToModify: Array<{ destPath: string; exists: boolean; contentAfter?: string; contentBefore?: string }>,
+  lockEntry?: LockEntry,
+  /**
+   * Keep at most this many snapshots under `.nativra/backups/<componentId>/` after writing;
+   * older ones (by timestamp-prefixed name) are removed. Undefined or 0 disables pruning.
+   * Callers read it from `NativraConfig.maxBackupsPerItem`.
+   */
+  maxSnapshots?: number
 ): Promise<string> {
   const componentDir = backupDirFor(cwd, componentId);
   const snapshot = `${Date.now()}-${Math.random().toString(36).slice(2, 8).padEnd(6, "0")}`;
@@ -409,38 +415,86 @@ export async function createBackup(
   const backupDir = await assertSafeWriteTarget(cwd, join(componentDir, snapshot));
   await mkdir(backupDir, { recursive: true });
 
-  const entries: BackupFileEntry[] = [];
-  for (const [index, { destPath, exists, contentAfter }] of filesToModify.entries()) {
-    const relPath = toLockKey(cwd, destPath);
-    const after = contentAfter !== undefined ? { hashAfter: contentHash(contentAfter) } : {};
-    if (!exists) {
-      entries.push({ projectRelativePath: relPath, stateBefore: "absent", ...after });
-      continue;
+  // Snapshots are all-or-nothing: if any backup write or the manifest write fails partway
+  // through, delete the half-written snapshot dir so the next `rollback` doesn't try to consume
+  // it as the most-recent one and crash on a missing manifest.
+  try {
+    const entries: BackupFileEntry[] = [];
+    for (const [index, { destPath, exists, contentAfter, contentBefore }] of filesToModify.entries()) {
+      const relPath = toLockKey(cwd, destPath);
+      const after = contentAfter !== undefined ? { hashAfter: contentHash(contentAfter) } : {};
+      if (!exists) {
+        entries.push({ projectRelativePath: relPath, stateBefore: "absent", ...after });
+        continue;
+      }
+
+      // Prefer pre-read content: callers that already read the file (audit --fix) can hand it in,
+      // so the backup bytes and the hash the caller recorded come from the exact same read.
+      const localContent = contentBefore ?? (await readFile(destPath, "utf8"));
+      const baseName = destPath.split(/[/\\]/).pop() ?? "file";
+      const backupFileName = `${index}-${baseName}.bak`;
+      await writeFile(join(backupDir, backupFileName), localContent, "utf8");
+      entries.push({
+        projectRelativePath: relPath,
+        backupFileName,
+        stateBefore: "present",
+        sha256: sha256(localContent),
+        ...after,
+      });
     }
 
-    const localContent = await readFile(destPath, "utf8");
-    const baseName = destPath.split(/[/\\]/).pop() ?? "file";
-    const backupFileName = `${index}-${baseName}.bak`;
-    await writeFile(join(backupDir, backupFileName), localContent, "utf8");
-    entries.push({
-      projectRelativePath: relPath,
-      backupFileName,
-      stateBefore: "present",
-      sha256: sha256(localContent),
-      ...after,
-    });
+    const manifest: BackupManifest = {
+      schemaVersion: 1,
+      backupId: `${componentId}/${snapshot}`,
+      componentId,
+      createdAt: new Date().toISOString(),
+      files: entries,
+      ...(lockEntry ? { lockEntry } : {}),
+    };
+    await writeFile(join(backupDir, "manifest.json"), JSON.stringify(manifest, null, 2), "utf8");
+    // Prune oldest snapshots AFTER the manifest lands so a crash mid-prune never removes the
+    // snapshot we just created. Failures here must not fail the backup itself — a stale extra
+    // snapshot on disk is strictly less bad than a caller that thinks the backup didn't work.
+    if (maxSnapshots && maxSnapshots > 0) {
+      const removed = await pruneBackupsForItem(cwd, componentId, maxSnapshots).catch(() => 0);
+      // stderr, so it never mixes with --json output.
+      if (removed > 0) {
+        console.error(`  • Removed ${removed} old backup(s) of "${componentId}"; the newest ${maxSnapshots} are kept (maxBackupsPerItem in nativra.json).`);
+      }
+    }
+    return manifest.backupId;
+  } catch (err) {
+    await rm(backupDir, { recursive: true, force: true }).catch(() => undefined);
+    throw err;
   }
+}
 
-  const manifest: BackupManifest = {
-    schemaVersion: 1,
-    backupId: `${componentId}/${snapshot}`,
-    componentId,
-    createdAt: new Date().toISOString(),
-    files: entries,
-    ...(lockEntry ? { lockEntry } : {}),
-  };
-  await writeFile(join(backupDir, "manifest.json"), JSON.stringify(manifest, null, 2), "utf8");
-  return manifest.backupId;
+/**
+ * Removes snapshot directories under `.nativra/backups/<componentId>/` beyond the newest `keep`
+ * (names are timestamp-prefixed, so lexical sort = chronological). Only directories that match
+ * `BACKUP_SNAPSHOT_REGEX` are touched; the pre-0.3 flat layout (manifest.json directly in the
+ * component dir) is ignored. No-ops when the component has no backup dir or fewer than `keep`.
+ * Returns how many it removed.
+ */
+export async function pruneBackupsForItem(cwd: string, componentId: string, keep: number): Promise<number> {
+  if (keep <= 0) return 0;
+  const componentDir = backupDirFor(cwd, componentId);
+  await assertSafeWriteTarget(cwd, componentDir);
+  let entries: string[];
+  try {
+    entries = await readdir(componentDir);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return 0;
+    throw err;
+  }
+  const snapshots = entries.filter((e) => BACKUP_SNAPSHOT_REGEX.test(e)).sort();
+  if (snapshots.length <= keep) return 0;
+  const toRemove = snapshots.slice(0, snapshots.length - keep);
+  for (const snapshot of toRemove) {
+    const snapshotDir = assertChildOfRoot(componentDir, join(componentDir, snapshot), "backup snapshot");
+    await rm(snapshotDir, { recursive: true, force: true });
+  }
+  return toRemove.length;
 }
 
 /**

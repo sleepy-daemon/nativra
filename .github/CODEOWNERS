@@ -1,10 +1,10 @@
 # Default owner for everything in the repository
-* @Imdvlpr99
+* @sleepy-daemon
 
 # High-sensitivity paths requiring explicit owner review
-/.github/ @Imdvlpr99
-/packages/cli/ @Imdvlpr99
-/packages/registry-builder/ @Imdvlpr99
-/packages/registry-schema/ @Imdvlpr99
-/registry/ @Imdvlpr99
-/scripts/ @Imdvlpr99
+/.github/ @sleepy-daemon
+/packages/cli/ @sleepy-daemon
+/packages/registry-builder/ @sleepy-daemon
+/packages/registry-schema/ @sleepy-daemon
+/registry/ @sleepy-daemon
+/scripts/ @sleepy-daemon

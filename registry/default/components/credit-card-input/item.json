@@ -4,7 +4,7 @@
   "description": "Card number, expiry and CVC fields with formatting, brand detection, Luhn validation and auto-advance.",
   "type": "component",
   "status": "beta",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "stylingTargets": ["nativewind", "stylesheet"],
   "platforms": { "android": true, "ios": true, "expoGo": true },
   "files": [
@@ -14,7 +14,8 @@
   ],
   "registryDependencies": [
     { "id": "input", "registry": "default" },
-    { "id": "use-theme-colors", "registry": "default" }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": ["input", "payment", "card", "form", "ecommerce"],

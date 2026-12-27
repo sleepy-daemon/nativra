@@ -1,0 +1,41 @@
+{
+  "id": "pressable",
+  "name": "Pressable",
+  "description": "React Native's Pressable with Nativra's press feel: controls squash and spring back, large areas sink slightly.",
+  "type": "component",
+  "status": "stable",
+  "version": "0.1.0",
+  "stylingTargets": [
+    "nativewind",
+    "stylesheet"
+  ],
+  "platforms": {
+    "android": true,
+    "ios": true,
+    "expoGo": true
+  },
+  "files": [
+    {
+      "path": "Pressable.tsx"
+    }
+  ],
+  "registryDependencies": [
+    {
+      "id": "use-elastic",
+      "registry": "default"
+    },
+    {
+      "id": "use-reduced-motion",
+      "registry": "default"
+    }
+  ],
+  "npmDependencies": [],
+  "tags": [
+    "press",
+    "touch",
+    "animation",
+    "primitive"
+  ],
+  "docsPath": "docs.mdx",
+  "addedAt": "2026-12-28T00:00:00.000Z"
+}

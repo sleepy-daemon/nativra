@@ -10,7 +10,7 @@ export interface ItemTypeMeta {
   dir: string;
 }
 
-export const ITEM_TYPE_ORDER: ItemType[] = ["component", "block", "template", "hook", "utility", "theme", "style"];
+export const ITEM_TYPE_ORDER: ItemType[] = ["component", "block", "template", "hook", "utility", "theme"];
 
 export const TYPE_META: Record<ItemType, ItemTypeMeta> = {
   component: {
@@ -60,7 +60,7 @@ export const TYPE_META: Record<ItemType, ItemTypeMeta> = {
     plural: "Styles",
     segment: "styles",
     dir: "lib/themes",
-    blurb: "The UI's character, independent of its colors: shape, type, density, surfaces and press feedback, from shadcn-crisp to iOS.",
+    blurb: "Shape, type size, spacing and movement, installed with the first component.",
   },
 };
 
@@ -76,9 +76,8 @@ export function typeFromSegment(segment: string): ItemType | undefined {
   return ITEM_TYPE_ORDER.find((t) => TYPE_META[t].segment === segment);
 }
 
-/** The command that installs an item. Themes and styles have their own subcommands. */
+/** The command that installs an item. Themes have their own subcommand. */
 export function installCommand(type: ItemType, id: string): string {
   if (type === "theme") return `npx nativra-cli theme add ${id}`;
-  if (type === "style") return `npx nativra-cli style add ${id}`;
   return `npx nativra-cli add ${id}`;
 }

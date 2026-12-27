@@ -1,6 +1,6 @@
 /**
  * Nativra — Notification Item Block (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -8,10 +8,14 @@
  * Install: npx nativra-cli add notification-item --target stylesheet
  */
 import React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { themeStyle, useThemeColors, alpha, type ThemeColors, ts, sp, surface } from "@/hooks/use-theme-colors";
+import { MotionView, Pressable } from "@/components/ui/Pressable";
+import { useEnter, usePulse } from "@/hooks/use-elastic";
 
 export interface NotificationItemProps {
+  /** Place in a row or list: later ones rise in a little after the first. */
+  order?: number;
   avatarFallback?: string;
   senderName?: string;
   actionText?: string;
@@ -23,6 +27,7 @@ export interface NotificationItemProps {
 }
 
 export function NotificationItem({
+  order,
   avatarFallback = "NV",
   senderName = "Marcus Vance",
   actionText = "requested feedback on",
@@ -34,21 +39,23 @@ export function NotificationItem({
 }: NotificationItemProps) {
   const palette = useThemeColors();
   const styles = React.useMemo(() => createStyles(palette), [palette]);
+  const enter = useEnter(order);
+  const beat = usePulse(unread);
   return (
-    <Pressable
+    <Pressable feedback="sink"
       accessibilityRole="button"
       onPress={onPress}
-      style={[
+      style={[[
         styles.card,
         unread ? styles.cardUnread : styles.cardRead,
-      ]}
+      ], enter]}
     >
       <View style={styles.contentRow}>
         <View style={styles.avatarWrapper}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{avatarFallback}</Text>
           </View>
-          {unread && <View style={styles.unreadDot} />}
+          {unread && <MotionView style={[styles.unreadDot, beat]} />}
         </View>
 
         <View style={styles.details}>
@@ -77,12 +84,10 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     width: "100%",
     maxWidth: 360,
     borderRadius: themeStyle.radius.card,
-    borderWidth: themeStyle.borderWidth,
     padding: sp(14),
   },
   cardUnread: {
-    backgroundColor: alpha(palette.primary, 0.1),
-    borderColor: alpha(palette.primary, 0.3),
+    backgroundColor: alpha(palette.primary, 0.15),
   },
   cardRead: {
     ...surface(palette),

@@ -1,6 +1,6 @@
 /**
  * Nativra — Search Results Row Block (NativeWind)
- * @version 0.1.0
+ * @version 0.2.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,11 +8,14 @@
  * Install: npx nativra-cli add search-results-row
  */
 import React from "react";
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { ArrowUpLeft } from "lucide-react-native";
 import { ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter, Pressable } from "@/components/ui/Pressable";
 
 export interface SearchResultsRowProps {
+  /** Place in a row or list: later ones rise in a little after the first. */
+  order?: number;
   title: string;
   subtitle?: string;
   /** The search text: its matches in the title and subtitle are highlighted. */
@@ -52,12 +55,12 @@ function Highlighted({ text, query, className, matchClassName }: { text: string;
 }
 
 /** One search result: highlighted title and subtitle, leading media, trailing meta. */
-export function SearchResultsRow({ title, subtitle, query, leading, meta, onPress, onFill, style, className = "" }: SearchResultsRowProps) {
+export function SearchResultsRow({ order, title, subtitle, query, leading, meta, onPress, onFill, style, className = "" }: SearchResultsRowProps) {
   const palette = useThemeColors();
 
   return (
-    <View className={`flex-row items-center bg-background ${className}`} style={style}>
-      <Pressable
+    <Enter order={order} className={`flex-row items-center bg-background ${className}`} style={style}>
+      <Pressable feedback="sink"
         onPress={onPress}
         disabled={!onPress}
         accessibilityRole="button"
@@ -83,6 +86,6 @@ export function SearchResultsRow({ title, subtitle, query, leading, meta, onPres
           <ArrowUpLeft size={ts(18)} color={palette["muted-foreground"]} />
         </Pressable>
       ) : null}
-    </View>
+    </Enter>
   );
 }

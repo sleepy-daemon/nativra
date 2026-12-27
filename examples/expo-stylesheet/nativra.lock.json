@@ -1,106 +1,116 @@
 {
   "items": {
     "avatar": {
-      "version": "0.2.0",
+      "version": "0.3.0",
       "files": {
-        "components/ui/Avatar.tsx": "068b4df621b7ff20d997d086f4456611f4c7fda32a5ec35c68a6134dca120aca"
+        "components/ui/Avatar.tsx": "707a90318b2ce2f10e9f6bce979d451c889a56e93b30bb3cb7a8b2b42dc12862"
       },
       "dependencies": [
-        "use-theme-colors"
+        "use-theme-colors",
+        "pressable",
+        "use-elastic"
       ],
       "upstream": {
-        "components/ui/Avatar.tsx": "068b4df621b7ff20d997d086f4456611f4c7fda32a5ec35c68a6134dca120aca"
+        "components/ui/Avatar.tsx": "707a90318b2ce2f10e9f6bce979d451c889a56e93b30bb3cb7a8b2b42dc12862"
       },
       "type": "component"
     },
     "badge": {
-      "version": "0.3.0",
+      "version": "0.4.0",
       "files": {
-        "components/ui/Badge.tsx": "960c9666a360bed9e5654dce178e07d580fecda08bef7a36c080273581b22ed7"
+        "components/ui/Badge.tsx": "afc62638d5a377201cf25918fae65fd451ba7c28624dc72c8f77f6686c18b624"
       },
       "dependencies": [
-        "use-theme-colors"
+        "use-theme-colors",
+        "use-elastic",
+        "pressable"
       ],
       "upstream": {
-        "components/ui/Badge.tsx": "960c9666a360bed9e5654dce178e07d580fecda08bef7a36c080273581b22ed7"
+        "components/ui/Badge.tsx": "afc62638d5a377201cf25918fae65fd451ba7c28624dc72c8f77f6686c18b624"
       },
       "type": "component"
     },
     "button": {
-      "version": "0.3.2",
+      "version": "0.4.0",
       "files": {
-        "components/ui/Button.tsx": "10bbb8070bc63cd11d89ce0a82f92cdbfd5972f9536e84b43a4771aea62e392d"
+        "components/ui/Button.tsx": "5bb811a9a3983a98c83fccd1fe9e8315700bb3e4152d41f72d0f895e8246dfa3"
       },
       "dependencies": [
-        "use-theme-colors"
+        "use-theme-colors",
+        "pressable"
       ],
       "upstream": {
-        "components/ui/Button.tsx": "10bbb8070bc63cd11d89ce0a82f92cdbfd5972f9536e84b43a4771aea62e392d"
+        "components/ui/Button.tsx": "5bb811a9a3983a98c83fccd1fe9e8315700bb3e4152d41f72d0f895e8246dfa3"
       },
       "type": "component"
     },
     "card": {
-      "version": "0.2.0",
+      "version": "0.3.0",
       "files": {
-        "components/ui/Card.tsx": "9c2f69b1edfeb89caf2e48e4123bed1e2d6695716ab2d45b779eb28377fec13c"
+        "components/ui/Card.tsx": "436f5b79e5b0c4234fc39b7a7988b4244bc45372ef4b58ab7c33dab79ac601b3"
       },
       "dependencies": [
-        "use-theme-colors"
+        "use-theme-colors",
+        "pressable"
       ],
       "upstream": {
-        "components/ui/Card.tsx": "9c2f69b1edfeb89caf2e48e4123bed1e2d6695716ab2d45b779eb28377fec13c"
+        "components/ui/Card.tsx": "436f5b79e5b0c4234fc39b7a7988b4244bc45372ef4b58ab7c33dab79ac601b3"
       },
       "type": "component"
     },
     "checkbox": {
-      "version": "0.2.1",
+      "version": "0.3.0",
       "files": {
-        "components/ui/Checkbox.tsx": "7ccf4e60f3889577b7bc30a23931d92e2a20fd9c438438ec9c60614f67116e67"
+        "components/ui/Checkbox.tsx": "29afdc555dc40cf093ac4a3c747ec7af9053cf91c54d937e7038dd6cbc4d43a2"
       },
       "dependencies": [
-        "use-theme-colors"
+        "use-theme-colors",
+        "use-elastic",
+        "pressable"
       ],
       "upstream": {
-        "components/ui/Checkbox.tsx": "7ccf4e60f3889577b7bc30a23931d92e2a20fd9c438438ec9c60614f67116e67"
+        "components/ui/Checkbox.tsx": "29afdc555dc40cf093ac4a3c747ec7af9053cf91c54d937e7038dd6cbc4d43a2"
       },
       "type": "component"
     },
     "input": {
-      "version": "0.3.1",
+      "version": "0.4.0",
       "files": {
-        "components/ui/Input.tsx": "423135f0f753cb005031121ace26a24d0e6efaa1cfa75f12c5c0d4f28ee28c3b"
+        "components/ui/Input.tsx": "29af6a1787b232c841aa1f83a1234b6fd833fa9c63e54e8389e3f543b72acda0"
       },
       "dependencies": [
-        "use-theme-colors"
+        "use-theme-colors",
+        "pressable",
+        "use-elastic"
       ],
       "upstream": {
-        "components/ui/Input.tsx": "423135f0f753cb005031121ace26a24d0e6efaa1cfa75f12c5c0d4f28ee28c3b"
+        "components/ui/Input.tsx": "29af6a1787b232c841aa1f83a1234b6fd833fa9c63e54e8389e3f543b72acda0"
       },
       "type": "component"
     },
     "label": {
-      "version": "0.2.1",
+      "version": "0.3.0",
       "files": {
-        "components/ui/Label.tsx": "bc6930c52e517ba03e357ab83f3e2a5bd29421d77f6e86f2ca4505571f050777"
+        "components/ui/Label.tsx": "68ca29a1cfabc5d9e617d44ac42b7065f349a5bd8d01a95ecef0aff8b0dbd3cc"
       },
       "dependencies": [
         "use-theme-colors"
       ],
       "upstream": {
-        "components/ui/Label.tsx": "bc6930c52e517ba03e357ab83f3e2a5bd29421d77f6e86f2ca4505571f050777"
+        "components/ui/Label.tsx": "68ca29a1cfabc5d9e617d44ac42b7065f349a5bd8d01a95ecef0aff8b0dbd3cc"
       },
       "type": "component"
     },
     "separator": {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "files": {
-        "components/ui/Separator.tsx": "765f1ed890e29ebd67ee39b47a86470c64cd14e3c9e744a3327d912f34c0973b"
+        "components/ui/Separator.tsx": "9ca7589afa1df6145adf660206c1feb8a90ff86c8be607da7d8b1793953bbf5d"
       },
       "dependencies": [
         "use-theme-colors"
       ],
       "upstream": {
-        "components/ui/Separator.tsx": "765f1ed890e29ebd67ee39b47a86470c64cd14e3c9e744a3327d912f34c0973b"
+        "components/ui/Separator.tsx": "9ca7589afa1df6145adf660206c1feb8a90ff86c8be607da7d8b1793953bbf5d"
       },
       "type": "component"
     },
@@ -119,87 +129,117 @@
       "type": "component"
     },
     "spinner": {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "files": {
-        "components/ui/Spinner.tsx": "52e3b9dd08e90ebf3f41d45149209fedd447744918da393e9acb8e4daf21a154"
+        "components/ui/Spinner.tsx": "3da7355ebf3fa5723e3ed55e52fcf3a6c8a5166e0c0b234109a4d36698ae76c1"
       },
       "dependencies": [
         "use-theme-colors"
       ],
       "upstream": {
-        "components/ui/Spinner.tsx": "52e3b9dd08e90ebf3f41d45149209fedd447744918da393e9acb8e4daf21a154"
+        "components/ui/Spinner.tsx": "3da7355ebf3fa5723e3ed55e52fcf3a6c8a5166e0c0b234109a4d36698ae76c1"
       },
       "type": "component"
     },
     "switch": {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "files": {
-        "components/ui/Switch.tsx": "5eb6902c9b1a7f3c3e53121cc253dc721a35f5f2b30927c51d3a95d467265f79"
+        "components/ui/Switch.tsx": "cf99ce60fb46af9a2869a618fd2eea42201c8dba2fcb9dba9a1640987943902d"
       },
       "dependencies": [
-        "use-theme-colors"
+        "use-theme-colors",
+        "use-elastic",
+        "pressable"
       ],
       "upstream": {
-        "components/ui/Switch.tsx": "5eb6902c9b1a7f3c3e53121cc253dc721a35f5f2b30927c51d3a95d467265f79"
+        "components/ui/Switch.tsx": "cf99ce60fb46af9a2869a618fd2eea42201c8dba2fcb9dba9a1640987943902d"
       },
       "type": "component"
     },
     "text": {
-      "version": "0.2.0",
+      "version": "0.3.0",
       "files": {
-        "components/ui/Text.tsx": "03445addf7aa6473dfa153ee97439c9886cbf5eed597e87fa65f8b756ac14e7f"
+        "components/ui/Text.tsx": "5d18bc02e10f248a4997ddd9f126b873033e0e21a78a5a201ec736e046f3f061"
       },
       "dependencies": [
         "use-theme-colors"
       ],
       "upstream": {
-        "components/ui/Text.tsx": "03445addf7aa6473dfa153ee97439c9886cbf5eed597e87fa65f8b756ac14e7f"
+        "components/ui/Text.tsx": "5d18bc02e10f248a4997ddd9f126b873033e0e21a78a5a201ec736e046f3f061"
       },
       "type": "component"
     },
     "zinc": {
       "version": "0.2.0",
       "files": {
-        "lib/themes/theme.ts": "5d3e727c6a7514d424bd33918b6ec63fb384ca8ec007e133dab7d313ce89e8e9"
+        "lib/themes/theme.ts": "7b90568709204b1f3abe39fa3b76345cce1bea579b412a4e3f868b59653871b0"
       },
       "upstream": {
-        "lib/themes/theme.ts": "5d3e727c6a7514d424bd33918b6ec63fb384ca8ec007e133dab7d313ce89e8e9"
+        "lib/themes/theme.ts": "7b90568709204b1f3abe39fa3b76345cce1bea579b412a4e3f868b59653871b0"
       },
       "type": "theme"
     },
     "use-theme-colors": {
-      "version": "0.2.0",
+      "version": "0.3.0",
       "files": {
-        "hooks/use-theme-colors.ts": "2a6c933958256bacaea494cf981298624006162b7e5abf95b5efe0284f7e286f"
+        "hooks/use-theme-colors.ts": "a8cf762e4022fa9d6e0518a7f84aeebf71c945ff97c1cdebeac75396cfc69890"
       },
       "dependencies": [
         "zinc",
         "soft"
       ],
       "upstream": {
-        "hooks/use-theme-colors.ts": "2a6c933958256bacaea494cf981298624006162b7e5abf95b5efe0284f7e286f"
+        "hooks/use-theme-colors.ts": "a8cf762e4022fa9d6e0518a7f84aeebf71c945ff97c1cdebeac75396cfc69890"
       },
       "type": "hook"
     },
     "soft": {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "files": {
-        "lib/themes/style.ts": "770f1ca4ad40c3992e0e878469a7691f3183003338527d6cbc3ba095b79181d3"
+        "lib/themes/style.ts": "769a5818bbf76b02a3033974ac1171b8d8f3f0314797d8c66f7100ecca9ed590"
       },
       "upstream": {
-        "lib/themes/style.ts": "770f1ca4ad40c3992e0e878469a7691f3183003338527d6cbc3ba095b79181d3"
+        "lib/themes/style.ts": "769a5818bbf76b02a3033974ac1171b8d8f3f0314797d8c66f7100ecca9ed590"
       },
       "type": "style"
     },
     "use-reduced-motion": {
-      "version": "0.2.0",
+      "version": "0.3.0",
       "files": {
-        "hooks/use-reduced-motion.ts": "280d52384183525b39301d61ccb25c938847c50435bb31410f1b49d75b5b7ad3"
+        "hooks/use-reduced-motion.ts": "04a05e129d0fa07d34925aa716676688b1ab015a6f43e28eb70d6364d06ca4b7"
       },
       "upstream": {
-        "hooks/use-reduced-motion.ts": "280d52384183525b39301d61ccb25c938847c50435bb31410f1b49d75b5b7ad3"
+        "hooks/use-reduced-motion.ts": "04a05e129d0fa07d34925aa716676688b1ab015a6f43e28eb70d6364d06ca4b7"
       },
       "type": "hook"
+    },
+    "use-elastic": {
+      "version": "0.1.0",
+      "files": {
+        "hooks/use-elastic.ts": "ec9e8f730cf2341648b68f495b9936574f9d67586fc311d657fb91ff449fe84c"
+      },
+      "upstream": {
+        "hooks/use-elastic.ts": "ec9e8f730cf2341648b68f495b9936574f9d67586fc311d657fb91ff449fe84c"
+      },
+      "type": "hook",
+      "dependencies": [
+        "use-reduced-motion",
+        "use-theme-colors"
+      ]
+    },
+    "pressable": {
+      "version": "0.1.0",
+      "files": {
+        "components/ui/Pressable.tsx": "795daf0bfc78ff536bcd0c66173c47eb4dad19e0bb235fcbfe91ad5a797523d0"
+      },
+      "upstream": {
+        "components/ui/Pressable.tsx": "795daf0bfc78ff536bcd0c66173c47eb4dad19e0bb235fcbfe91ad5a797523d0"
+      },
+      "type": "component",
+      "dependencies": [
+        "use-elastic",
+        "use-reduced-motion"
+      ]
     }
   }
 }

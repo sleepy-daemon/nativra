@@ -1,10 +1,12 @@
 /** Nativra — CodeScanner (NativeWind). Install: npx nativra-cli add code-scanner */
 import React from "react";
-import { Linking, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Linking, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { CameraView, useCameraPermissions, type BarcodeScanningResult, type BarcodeType } from "expo-camera";
 import { Camera, Flashlight, FlashlightOff } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { type ThemeColors, alpha, scrim, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { MotionView, Pressable } from "@/components/ui/Pressable";
+import { useLoop } from "@/hooks/use-elastic";
 
 export interface ScanResult {
   /** "qr", "ean13", "code128", … */
@@ -96,6 +98,7 @@ export function CodeScanner({
     onScan({ type: result.type, data: result.data });
   };
 
+  const sweep = useLoop(!paused, 1400);
   if (!permission) {
     // Permission status is still loading.
     return <View className={box} style={[ratio, style]} />;
@@ -146,6 +149,15 @@ export function CodeScanner({
             {corner({ top: 0, right: 0, borderTopWidth: EDGE, borderRightWidth: EDGE, borderTopRightRadius: r })}
             {corner({ bottom: 0, left: 0, borderBottomWidth: EDGE, borderLeftWidth: EDGE, borderBottomLeftRadius: r })}
             {corner({ bottom: 0, right: 0, borderBottomWidth: EDGE, borderRightWidth: EDGE, borderBottomRightRadius: r })}
+            {/* Sweeps up and down while it looks for a code. */}
+            {paused ? null : (
+              <MotionView
+                style={[
+                  { position: "absolute", top: 12, left: 16, right: 16, height: 2, borderRadius: 1, backgroundColor: palette.primary },
+                  { transform: [{ translateY: sweep.interpolate({ inputRange: [0, 1], outputRange: [0, FRAME - 26] }) }] },
+                ]}
+              />
+            )}
           </View>
           <View className="flex-1" style={{ backgroundColor: scrim() }} />
         </View>
@@ -161,7 +173,7 @@ export function CodeScanner({
         accessibilityLabel={labels.flashlight}
         accessibilityState={{ checked: torch }} aria-checked={torch}
         hitSlop={8}
-        className={`absolute top-3 right-3 h-10 w-10 rounded-full items-center justify-center active:opacity-70 ${torch ? "bg-primary" : ""}`}
+        className={`absolute top-3 right-3 h-10 w-10 rounded-full items-center justify-center ${torch ? "bg-primary" : ""}`}
         style={torch ? undefined : { backgroundColor: alpha(palette.background, 0.85) }}
       >
         {torch ? <Flashlight size={ts(20)} color={palette["primary-foreground"]} /> : <FlashlightOff size={ts(20)} color={palette.foreground} />}

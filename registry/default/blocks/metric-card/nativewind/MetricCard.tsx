@@ -1,6 +1,6 @@
 /**
  * Nativra — Metric Card Block (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,10 +8,11 @@
  * Install: npx nativra-cli add metric-card
  */
 import React from "react";
-import { View } from "react-native";
+import { } from "react-native";
 import { Card } from "./Card";
 import { Badge } from "./Badge";
 import { Text } from "./Text";
+import { Enter, Count } from "@/components/ui/Pressable";
 
 export interface MetricCardProps {
   title?: string;
@@ -33,8 +34,8 @@ export function MetricCard({
   className = "",
 }: MetricCardProps) {
   return (
-    <Card elevated padding="lg" className={`w-full max-w-sm rounded-card ${className}`.trim()}>
-      <View className="flex-row items-center justify-between">
+    <Card padding="lg" className={`w-full max-w-sm rounded-card ${className}`.trim()}>
+      <Enter order={1} className="flex-row items-center justify-between">
         <Text variant="muted" className="type-xs font-medium uppercase tracking-wider">
           {title}
         </Text>
@@ -43,18 +44,18 @@ export function MetricCard({
           size="sm"
           label={change}
         />
-      </View>
+      </Enter>
 
-      <View className="mt-3">
-        <Text variant="h1" className="type-3xl weight-heading text-foreground">
-          {value}
+      <Enter order={2} className="mt-3">
+        <Text accessibilityLabel={value} variant="h1" className="type-3xl weight-heading text-foreground">
+          <Count>{value}</Count>
         </Text>
-      </View>
+      </Enter>
 
-      <View className="mt-4 flex-row items-center justify-between sp-pt-2 border-t border-border">
+      <Enter order={3} className="mt-4 flex-row items-center justify-between sp-pt-2 border-t border-border">
         <Text variant="muted" className="type-xs">{timeframe}</Text>
         <Text variant="muted" className="type-xs font-medium">{subtitle}</Text>
-      </View>
+      </Enter>
     </Card>
   );
 }

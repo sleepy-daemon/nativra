@@ -4,7 +4,7 @@
   "description": "A comprehensive mobile settings screen template with account profile header, preference toggles, security options, and logout dialog.",
   "type": "template",
   "status": "stable",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,34 +26,10 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "cn",
-      "registry": "default"
-    },
-    {
-      "id": "avatar",
-      "registry": "default"
-    },
-    {
-      "id": "card",
-      "registry": "default"
-    },
-    {
-      "id": "switch",
-      "registry": "default"
-    },
-    {
-      "id": "separator",
-      "registry": "default"
-    },
-    {
-      "id": "button",
-      "registry": "default"
-    },
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "cn", "registry": "default" },
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" },
+    { "id": "switch", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": [

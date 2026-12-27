@@ -91,18 +91,19 @@
 }
 }
 /* style: soft */
+/* classes: 2 */
 .rounded-button { border-radius: 9999px; }
 .rounded-t-button { border-top-left-radius: 9999px; border-top-right-radius: 9999px; }
 .rounded-b-button { border-bottom-left-radius: 9999px; border-bottom-right-radius: 9999px; }
-.rounded-control { border-radius: 14px; }
-.rounded-t-control { border-top-left-radius: 14px; border-top-right-radius: 14px; }
-.rounded-b-control { border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
-.rounded-card { border-radius: 20px; }
-.rounded-t-card { border-top-left-radius: 20px; border-top-right-radius: 20px; }
-.rounded-b-card { border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
-.rounded-surface { border-radius: 28px; }
-.rounded-t-surface { border-top-left-radius: 28px; border-top-right-radius: 28px; }
-.rounded-b-surface { border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; }
+.rounded-control { border-radius: 24px; }
+.rounded-t-control { border-top-left-radius: 24px; border-top-right-radius: 24px; }
+.rounded-b-control { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
+.rounded-card { border-radius: 24px; }
+.rounded-t-card { border-top-left-radius: 24px; border-top-right-radius: 24px; }
+.rounded-b-card { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
+.rounded-surface { border-radius: 32px; }
+.rounded-t-surface { border-top-left-radius: 32px; border-top-right-radius: 32px; }
+.rounded-b-surface { border-bottom-left-radius: 32px; border-bottom-right-radius: 32px; }
 .rounded-chip { border-radius: 9999px; }
 .rounded-t-chip { border-top-left-radius: 9999px; border-top-right-radius: 9999px; }
 .rounded-b-chip { border-bottom-left-radius: 9999px; border-bottom-right-radius: 9999px; }
@@ -275,6 +276,6 @@
 .h-control { height: 46px; }
 .min-h-control { min-height: 46px; }
 .px-control { padding-left: 20px; padding-right: 20px; }
-.surface { background-color: rgb(var(--color-card)); border-width: 1px; border-color: rgb(var(--color-border)); }
-.field { background-color: rgb(var(--color-background)); border-width: 1px; border-color: rgb(var(--color-input)); }
+.surface { background-color: rgb(var(--color-primary) / 0.07); border-width: 0px; }
+.field { background-color: rgb(var(--color-foreground) / 0.06); border-width: 1.5px; border-color: transparent; }
 /* NATIVRA THEME END: zinc */

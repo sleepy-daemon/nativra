@@ -1,7 +1,9 @@
 /** Nativra — Input (StyleSheet). Install: npx nativra-cli add input */
 import React from "react";
-import { StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { StyleSheet, Text, TextInput, type TextInputProps } from "react-native";
 import { type ThemeColors, field, sp, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter, MotionView } from "@/components/ui/Pressable";
+import { useShake } from "@/hooks/use-elastic";
 
 export interface InputProps extends TextInputProps {
   label?: string;
@@ -18,8 +20,9 @@ export const Input = React.forwardRef<React.ComponentRef<typeof TextInput>, Inpu
   const c = useThemeColors();
   const styles = React.useMemo(() => createStyles(c), [c]);
   const [focused, setFocused] = React.useState(false);
+  const shake = useShake(error && (errorMessage || true));
   return (
-    <View style={styles.wrap}>
+    <MotionView style={[styles.wrap, shake]}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
       <TextInput
         ref={ref}
@@ -38,23 +41,16 @@ export const Input = React.forwardRef<React.ComponentRef<typeof TextInput>, Inpu
         style={[
           styles.input,
           field(c, focused),
-          error && errorEdge(c),
+          error && { borderColor: c.destructive },
           disabled && styles.disabled,
           style,
         ]}
         {...rest}
       />
-      {error && errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
-    </View>
+      {error && errorMessage ? <Enter from={-6}><Text accessibilityLiveRegion="polite" style={styles.error}>{errorMessage}</Text></Enter> : null}
+    </MotionView>
   );
 });
-
-/** Error state on the field's edge: the whole outline, or a filled field's bottom edge. */
-function errorEdge(c: ThemeColors) {
-  return themeStyle.field === "filled"
-    ? { borderBottomWidth: 2, borderBottomColor: c.destructive }
-    : { borderColor: c.destructive, borderWidth: Math.max(themeStyle.borderWidth, 1) };
-}
 
 const createStyles = (c: ThemeColors) => StyleSheet.create({
   wrap: { width: "100%", gap: sp(6) },
@@ -62,11 +58,11 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   input: {
     minHeight: themeStyle.control.height,
     borderRadius: themeStyle.radius.control,
-    paddingHorizontal: sp(14),
+    paddingHorizontal: sp(16),
     paddingVertical: sp(10),
     fontSize: ts(16),
     color: c.foreground,
   },
   disabled: { opacity: 0.5 },
-  error: { fontSize: ts(12), color: c.destructive },
+  error: { fontSize: ts(14), color: c.destructive },
 });

@@ -3,11 +3,11 @@
  * Generated from @nativra/theme-engine by scripts/generate-themes.mjs — do not edit in the registry.
  */
 export const orange = {
-  success: "#15803d",
+  success: "#166534",
   "success-foreground": "#ffffff",
-  warning: "#b45309",
+  warning: "#92400e",
   "warning-foreground": "#ffffff",
-  info: "#0369a1",
+  info: "#075985",
   "info-foreground": "#ffffff",
   background: "#ffffff",
   foreground: "#431407",
@@ -15,15 +15,15 @@ export const orange = {
   "card-foreground": "#431407",
   popover: "#ffffff",
   "popover-foreground": "#431407",
-  primary: "#ea580c",
+  primary: "#bb3f0c",
   "primary-foreground": "#ffffff",
   secondary: "#fff7ed",
   "secondary-foreground": "#9a3412",
-  muted: "#fff7ed",
-  "muted-foreground": "#c2410c",
+  muted: "#ffedd5",
+  "muted-foreground": "#9a3412",
   accent: "#ffedd5",
   "accent-foreground": "#9a3412",
-  destructive: "#ef4444",
+  destructive: "#c81e1e",
   "destructive-foreground": "#ffffff",
   border: "#fed7aa",
   input: "#fed7aa",
@@ -63,6 +63,6 @@ export type OrangeTheme = typeof orange;
 /**
  * The active palette pair. Components read this through the use-theme-colors hook, so
  * installing a different theme over this file restyles every component. Shape, type and
- * density live separately in style.ts (npx nativra-cli style add <id>).
+ * movement live separately in style.ts.
  */
 export const themeColors = { light: orange, dark: orangeDark } as const;

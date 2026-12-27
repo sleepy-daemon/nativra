@@ -9,7 +9,7 @@
  * Usage: node scripts/build-registry.mjs [--out ./dist/registry] [--pretty]
  */
 import { buildRegistry } from "@nativra/registry-builder";
-import { cp, mkdir } from "node:fs/promises";
+import { cp, mkdir, rm } from "node:fs/promises";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -48,6 +48,8 @@ if (result.errors.length > 0) {
 // Mirror static registry files into apps/docs/public when using default output
 if (outFlag === -1) {
   const docsPublicDir = resolve(root, "apps/docs/public");
+  // Start empty, so an item removed from the registry isn't still served.
+  await rm(join(docsPublicDir, "items"), { recursive: true, force: true });
   await mkdir(join(docsPublicDir, "items"), { recursive: true });
   await cp(join(outDir, "registry.json"), join(docsPublicDir, "registry.json"));
   await cp(join(outDir, "items"), join(docsPublicDir, "items"), { recursive: true });

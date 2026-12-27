@@ -1,6 +1,6 @@
 /**
  * Nativra — Stat Progress Card Block (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -9,7 +9,11 @@
  */
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { themeStyle, useThemeColors, alpha, type ThemeColors, elevation, ts, sp, surface } from "@/hooks/use-theme-colors";
+import { Flame } from "lucide-react-native";
+import { themeStyle, useThemeColors, alpha, type ThemeColors, ts, sp, surface } from "@/hooks/use-theme-colors";
+import { Progress } from "@/components/ui/Progress";
+import { Enter, Count, MotionView } from "@/components/ui/Pressable";
+import { usePulse } from "@/hooks/use-elastic";
 
 export interface StatProgressCardProps {
   goalTitle?: string;
@@ -32,33 +36,33 @@ export function StatProgressCard({
   const styles = React.useMemo(() => createStyles(palette), [palette]);
   const clamped = Math.min(100, Math.max(0, progressPercent));
 
+  const beat = usePulse();
   return (
-    <View style={styles.card}>
-      <View style={styles.header}>
+    <Enter style={styles.card}>
+      <Enter order={1} style={styles.header}>
         <Text style={styles.title}>{goalTitle}</Text>
         <View style={styles.streakBadge}>
-          <Text style={styles.streakText}>🔥 {streakDays}d Streak</Text>
+          <MotionView style={beat}><Flame size={12} color={palette.primary} /></MotionView>
+          <Text style={styles.streakText}>{streakDays}d Streak</Text>
         </View>
-      </View>
+      </Enter>
 
-      <View style={styles.numbersRow}>
+      <Enter order={2} style={styles.numbersRow}>
         <View style={styles.leftNumbers}>
-          <Text style={styles.current}>{currentValue}</Text>
+          <Text accessibilityLabel={currentValue} style={styles.current}><Count>{currentValue}</Count></Text>
           <Text style={styles.target}>/ {targetValue}</Text>
         </View>
         <Text style={styles.percent}>{clamped}%</Text>
-      </View>
+      </Enter>
 
       {/* Progress Track */}
-      <View style={styles.track}>
-        <View style={[styles.fill, { width: `${clamped}%` }]} />
-      </View>
+      <Enter order={3}><Progress value={clamped} style={styles.track} /></Enter>
 
-      <View style={styles.footer}>
+      <Enter order={4} style={styles.footer}>
         <Text style={styles.footerText}>{unit}</Text>
         <Text style={styles.statusText}>On track for target</Text>
-      </View>
-    </View>
+      </Enter>
+    </Enter>
   );
 }
 
@@ -83,6 +87,9 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     color: palette["muted-foreground"],
   },
   streakBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
     paddingHorizontal: sp(8),
     paddingVertical: sp(3),
     borderRadius: 9999,
@@ -118,19 +125,7 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     fontWeight: themeStyle.fontWeight.title,
     color: palette.primary,
   },
-  track: {
-    marginTop: 12,
-    height: 10,
-    width: "100%",
-    borderRadius: 9999,
-    backgroundColor: palette.muted,
-    overflow: "hidden",
-  },
-  fill: {
-    height: "100%",
-    borderRadius: 9999,
-    backgroundColor: palette.primary,
-  },
+  track: { marginTop: 12 },
   footer: {
     marginTop: 14,
     paddingTop: sp(10),

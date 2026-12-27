@@ -1,6 +1,8 @@
 import * as React from "react";
-import { View, Text, TextInput, Pressable, ScrollView } from "react-native";
+import { View, Text, TextInput, ScrollView } from "react-native";
 import { cn } from "@/lib/utils";
+import { Enter, Pressable } from "@/components/ui/Pressable";
+import { useShake } from "@/hooks/use-elastic";
 
 export type AuthStep = "login" | "signup" | "forgot" | "otp";
 
@@ -78,15 +80,16 @@ export function AuthFlow({
     }
   };
 
+  const shake = useShake(error);
   return (
     <ScrollView
       contentContainerClassName="flex-grow justify-center sp-p-6 bg-background"
       className={cn("w-full", className)}
     >
-      <View className="w-full max-w-sm mx-auto space-y-6">
+      <View className="w-full max-w-sm mx-auto gap-6">
         {/* Header Branding */}
-        <View className="items-center space-y-2">
-          <View className="h-12 w-12 rounded-card bg-primary items-center justify-center shadow-lg shadow-primary/20">
+        <Enter key={`header-${step}`} className="items-center gap-2">
+          <View className="h-12 w-12 rounded-card bg-primary items-center justify-center">
             <Text className="type-xl weight-heading text-primary-foreground">NV</Text>
           </View>
           <Text className="type-2xl weight-heading text-foreground text-center">
@@ -101,12 +104,12 @@ export function AuthFlow({
             {step === "forgot" && "We will send a 6-digit one-time code to your email."}
             {step === "otp" && `Enter the 6-digit code sent to ${email || "your email"}.`}
           </Text>
-        </View>
+        </Enter>
 
         {/* Form Body */}
-        <View className="surface rounded-card sp-p-6 shadow-xl space-y-4">
+        <Enter key={`form-${step}`} order={1} className="surface rounded-card sp-p-6 gap-4">
           {step === "signup" && (
-            <View className="space-y-1.5">
+            <View className="gap-1.5">
               <Text className="type-xs weight-label text-foreground">Full Name</Text>
               <TextInput
                 value={name}
@@ -121,7 +124,7 @@ export function AuthFlow({
           )}
 
           {(step === "login" || step === "signup" || step === "forgot") && (
-            <View className="space-y-1.5">
+            <View className="gap-1.5">
               <Text className="type-xs weight-label text-foreground">Email Address</Text>
               <TextInput
                 value={email}
@@ -139,7 +142,7 @@ export function AuthFlow({
           )}
 
           {(step === "login" || step === "signup") && (
-            <View className="space-y-1.5">
+            <View className="gap-1.5">
               <View className="flex-row items-center justify-between">
                 <Text className="type-xs weight-label text-foreground">Password</Text>
                 {step === "login" && (
@@ -162,12 +165,12 @@ export function AuthFlow({
           )}
 
           {step === "otp" && (
-            <View className="space-y-2 sp-py-2">
+            <View className="gap-2 sp-py-2">
               <View className="flex-row justify-center sp-gap-2">
                 {[0, 1, 2, 3, 4, 5].map((idx) => (
                   <View
                     key={idx}
-                    className="min-h-control w-10 items-center justify-center rounded-control border-2 border-border bg-background"
+                    className="min-h-control w-10 items-center justify-center rounded-control bg-foreground/5"
                   >
                     <Text className="type-lg weight-title font-mono text-foreground">
                       {otp[idx] ?? ""}
@@ -190,19 +193,19 @@ export function AuthFlow({
           )}
 
           {error ? (
-            <Text accessibilityRole="alert" className="type-sm leading-[18px] text-destructive">
+            <Enter from={-6}><Text accessibilityRole="alert" className="type-sm leading-[18px] text-destructive">
               {error}
-            </Text>
+            </Text></Enter>
           ) : null}
 
           {/* Submit Action */}
-          <Pressable
+          <Pressable style={shake}
             accessibilityRole="button"
             accessibilityState={{ disabled: loading || !canSubmit, busy: loading }}
             disabled={loading || !canSubmit}
             onPress={handleSubmit}
             className={cn(
-              "w-full items-center justify-center rounded-control bg-primary sp-py-3 shadow-md shadow-primary/20 active:scale-95 transition-all",
+              "w-full items-center justify-center rounded-control bg-primary sp-py-3",
               !canSubmit && "opacity-50"
             )}
           >
@@ -218,10 +221,10 @@ export function AuthFlow({
                 : "Verify & Enter"}
             </Text>
           </Pressable>
-        </View>
+        </Enter>
 
         {/* Footer Toggle Navigation */}
-        <View className="flex-row items-center justify-center sp-gap-1.5 type-xs">
+        <Enter order={2} className="flex-row items-center justify-center sp-gap-1.5 type-xs">
           <Text className="text-muted-foreground type-xs">
             {step === "login" ? "Don't have an account?" : "Already have an account?"}
           </Text>
@@ -233,7 +236,7 @@ export function AuthFlow({
               {step === "login" ? "Sign Up" : "Sign In"}
             </Text>
           </Pressable>
-        </View>
+        </Enter>
       </View>
     </ScrollView>
   );

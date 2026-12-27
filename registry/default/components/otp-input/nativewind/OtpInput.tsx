@@ -1,6 +1,8 @@
 import * as React from "react";
-import { View, TextInput, Text, Pressable, Platform } from "react-native";
+import { View, TextInput, Text, Platform } from "react-native";
 import { cn } from "@/lib/utils";
+import { usePop, useShake } from "@/hooks/use-elastic";
+import { MotionView, Pressable } from "@/components/ui/Pressable";
 
 export interface OtpInputProps {
   length?: number;
@@ -10,6 +12,12 @@ export interface OtpInputProps {
   error?: boolean;
   secureTextEntry?: boolean;
   className?: string;
+}
+
+/** A digit bounces in as it is typed. */
+function Digit({ value, children }: { value: string; children: React.ReactNode }) {
+  const pop = usePop(value);
+  return <MotionView style={pop}>{children}</MotionView>;
 }
 
 export function OtpInput({
@@ -32,6 +40,7 @@ export function OtpInput({
 
   const digits = Array.from({ length }, (_, i) => value[i] ?? "");
 
+  const shake = useShake(error);
   return (
     <View className={cn("w-full items-center justify-center", className)}>
       {/* Invisible Native Input */}
@@ -58,9 +67,11 @@ export function OtpInput({
       />
 
       {/* Visible Cell Matrix */}
-      <Pressable accessible={false} importantForAccessibility="no"
+      <Pressable feedback="none" accessible={false} importantForAccessibility="no"
         onPress={handleCellPress}
-        className="flex-row items-center justify-center sp-gap-2.5"
+        // Codes read left to right in every language.
+        style={[{ direction: "ltr" }, shake]}
+        className="w-full flex-row items-center justify-center sp-gap-2"
       >
         {digits.map((digit, idx) => {
           const isActive = isFocused && idx === Math.min(value.length, length - 1);
@@ -70,20 +81,20 @@ export function OtpInput({
             <View
               key={idx}
               className={cn(
-                "h-14 w-12 items-center justify-center rounded-control border-2 bg-card transition-all shadow-sm",
+                "h-14 max-w-[48px] flex-1 items-center justify-center rounded-control border-2 bg-foreground/5",
                 error
                   ? "border-destructive bg-destructive/10"
                   : isActive
                   ? "border-primary ring-2 ring-ring/20"
-                  : isFilled
-                  ? "border-input"
-                  : "border-border",
+                  : "border-transparent",
                 disabled && "opacity-50"
               )}
             >
-              <Text className="type-xl weight-title font-mono text-foreground">
-                {isFilled ? (secureTextEntry ? "•" : digit) : ""}
-              </Text>
+              <Digit value={digit}>
+                <Text className="type-xl weight-title font-mono text-foreground">
+                  {isFilled ? (secureTextEntry ? "•" : digit) : ""}
+                </Text>
+              </Digit>
             </View>
           );
         })}

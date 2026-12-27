@@ -4,7 +4,7 @@
   "description": "Sign-up form with name, email, password and confirm, inline validation, terms consent and autofill hints.",
   "type": "block",
   "status": "beta",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "stylingTargets": ["nativewind", "stylesheet"],
   "platforms": { "android": true, "ios": true, "expoGo": true },
   "files": [
@@ -19,7 +19,8 @@
     { "id": "separator", "registry": "default" },
     { "id": "text", "registry": "default" },
     { "id": "use-form", "registry": "default" },
-    { "id": "use-theme-colors", "registry": "default" }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": ["block", "auth", "register", "signup", "form"],

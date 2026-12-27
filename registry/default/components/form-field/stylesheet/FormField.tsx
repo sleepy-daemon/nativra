@@ -3,6 +3,7 @@ import React from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { Label } from "@/components/ui/Label";
 import { type ThemeColors, sp, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter } from "@/components/ui/Pressable";
 
 /** What a render-function child receives, to wire its control to the label and error. */
 export interface FormFieldControlProps {
@@ -51,9 +52,9 @@ export function FormField({ label, description, error, required = false, disable
       <View style={disabled && styles.disabled}>{typeof children === "function" ? children(control) : children}</View>
       {invalid ? (
         // Android announces it when it appears; iOS hears it through the control's label.
-        <Text accessibilityLiveRegion="polite" style={styles.error}>
+        <Enter from={-6}><Text accessibilityLiveRegion="polite" style={styles.error}>
           {error}
-        </Text>
+        </Text></Enter>
       ) : null}
     </View>
   );

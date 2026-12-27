@@ -1,6 +1,6 @@
 /**
  * Nativra — Order Summary Block (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -8,8 +8,9 @@
  * Install: npx nativra-cli add order-summary --target stylesheet
  */
 import React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
-import { themeStyle, useThemeColors, alpha, type ThemeColors, elevation, ts, sp, surface } from "@/hooks/use-theme-colors";
+import { View, Text, StyleSheet } from "react-native";
+import { themeStyle, useThemeColors, alpha, type ThemeColors, ts, sp, surface } from "@/hooks/use-theme-colors";
+import { Count, Enter, Pressable } from "@/components/ui/Pressable";
 
 export interface OrderItem {
   id: string;
@@ -49,31 +50,31 @@ export function OrderSummary({
   const palette = useThemeColors();
   const styles = React.useMemo(() => createStyles(palette), [palette]);
   return (
-    <View style={styles.card}>
-      <View style={styles.header}>
+    <Enter style={styles.card}>
+      <Enter order={1} style={styles.header}>
         <Text style={styles.title}>Order Summary</Text>
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{orderNumber}</Text>
         </View>
-      </View>
+      </Enter>
 
       {/* Item List */}
       <View style={styles.itemList}>
-        {items.map((it) => (
-          <View key={it.id} style={styles.row}>
+        {items.map((it, i) => (
+          <Enter order={2 + i} key={it.id} style={styles.row}>
             <Text style={styles.itemText}>
               <Text style={styles.qtyText}>{it.qty}× </Text>
               {it.name}
             </Text>
             <Text style={styles.itemPrice}>{it.price}</Text>
-          </View>
+          </Enter>
         ))}
       </View>
 
-      <View style={styles.separator} />
+      <Enter order={5} style={styles.separator} />
 
       {/* Cost Breakdown */}
-      <View style={styles.breakdown}>
+      <Enter order={6} style={styles.breakdown}>
         <View style={styles.row}>
           <Text style={styles.label}>Subtotal</Text>
           <Text style={styles.value}>{subtotal}</Text>
@@ -100,20 +101,20 @@ export function OrderSummary({
           <Text style={styles.label}>Estimated Tax</Text>
           <Text style={styles.value}>{tax}</Text>
         </View>
-      </View>
+      </Enter>
 
-      <View style={styles.separator} />
+      <Enter order={7} style={styles.separator} />
 
       {/* Total Due */}
-      <View style={styles.totalRow}>
+      <Enter order={8} style={styles.totalRow}>
         <Text style={styles.totalLabel}>Total Due</Text>
-        <Text style={styles.totalValue}>{total}</Text>
-      </View>
+        <Text accessibilityLabel={total} style={styles.totalValue}><Count>{total}</Count></Text>
+      </Enter>
 
-      <Pressable accessibilityRole="button" style={styles.checkoutBtn} onPress={onCheckout}>
+      <Enter order={9}><Pressable accessibilityRole="button" style={styles.checkoutBtn} onPress={onCheckout}>
         <Text style={styles.btnText}>{buttonLabel}</Text>
-      </Pressable>
-    </View>
+      </Pressable></Enter>
+    </Enter>
   );
 }
 

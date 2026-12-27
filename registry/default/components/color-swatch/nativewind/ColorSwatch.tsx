@@ -1,8 +1,9 @@
 /** Nativra — ColorSwatch (NativeWind). Install: npx nativra-cli add color-swatch */
 import React from "react";
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Check } from "lucide-react-native";
 import { type ThemeColors, alpha, useThemeColors } from "@/hooks/use-theme-colors";
+import { Pop, Pressable } from "@/components/ui/Pressable";
 
 export interface SwatchOption {
   /** Any React Native color: "#1e3a8a", "rgb(…)", or a theme token you resolved. */
@@ -79,7 +80,7 @@ export function ColorSwatch({ options, value, onChange, size = "md", accessibili
                 borderColor: alpha(palette.foreground, 0.15),
               }}
             >
-              {selected ? <Check size={d * 0.5} color={contrastingToken(o.color, palette)} strokeWidth={3} /> : null}
+              {selected ? <Pop value onMount><Check size={d * 0.5} color={contrastingToken(o.color, palette)} strokeWidth={3} /></Pop> : null}
             </View>
           </Pressable>
         );

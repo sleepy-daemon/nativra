@@ -38,9 +38,15 @@ function isLoopbackHttp(url: URL): boolean {
 }
 
 function isLoopbackHost(url: URL): boolean {
-  // `URL` strips the surrounding brackets from an IPv6 host, so the ::1 check is done on the bare
-  // address. Still a local loopback, so a dev registry on IPv6-only localhost is allowed too.
-  return url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]" || url.hostname === "::1";
+  // WHATWG URL serializes an IPv6 host WITH surrounding brackets, so `url.hostname` for
+  // `http://[::1]/` is `"[::1]"`. The bare `"::1"` form is kept as a belt-and-braces guard in
+  // case a caller hands us a URL built from a pre-parsed host string.
+  return (
+    url.hostname === "localhost" ||
+    url.hostname === "127.0.0.1" ||
+    url.hostname === "[::1]" ||
+    url.hostname === "::1"
+  );
 }
 
 /**
@@ -315,8 +321,20 @@ export class RegistryClient {
     try {
       const response = await fetchWithSafeRedirects(url, controller.signal);
       // Backstop for fetch implementations that follow redirects despite `redirect: "manual"`.
-      if (url.startsWith("https:") && response.url && !response.url.startsWith("https:")) {
-        throw new Error(`Registry redirect to insecure URL rejected: "${response.url}"`);
+      // Compare on the parsed protocol so a caller-side `HTTPS://...` doesn't trip the case guard.
+      const requestedHttps = new URL(url).protocol === "https:";
+      if (requestedHttps && response.url) {
+        let responseProtocol: string;
+        try {
+          responseProtocol = new URL(response.url).protocol;
+        } catch {
+          // An unparseable `response.url` from a misbehaving proxy is suspicious — treat it the
+          // same as an insecure downgrade so the user sees the clear rejection, not a TypeError.
+          throw new Error(`Registry redirect to insecure URL rejected: "${response.url}"`);
+        }
+        if (responseProtocol !== "https:") {
+          throw new Error(`Registry redirect to insecure URL rejected: "${response.url}"`);
+        }
       }
       if (!response.ok) {
         throw new Error(

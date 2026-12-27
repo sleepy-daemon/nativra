@@ -14,10 +14,9 @@ updates:
       include: "scope"
     labels:
       - "dependencies"
-    # Expo 52 (the preview app and examples) builds only with Babel 7 and React Native 0.76, and
-    # Metro 0.81 needs image-size 1.x. React Native and react-native-web are 0.x, so a "minor"
-    # bump (0.76 -> 0.88) is a breaking one. Move these with the Expo SDK (`npx expo install
-    # --fix`), not one by one; lift the rules when upgrading the SDK.
+    # The Expo SDK (the preview app and examples) decides which React Native, Babel and native
+    # module versions work together, and React Native and react-native-web are 0.x, so a "minor"
+    # bump is a breaking one. Move these with the SDK (`npx expo install --fix`), not one by one.
     ignore:
       - dependency-name: "@babel/core"
         update-types: ["version-update:semver-major"]
@@ -40,6 +39,11 @@ updates:
       - dependency-name: "react-native-svg"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "react-native-reanimated"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "react-native-gesture-handler"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Each reanimated release accepts only one worklets minor.
+      - dependency-name: "react-native-worklets"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "react-native-safe-area-context"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
@@ -72,4 +76,8 @@ updates:
     labels:
       - "dependencies"
       - "github-actions"
-
+    groups:
+      # init and analyze must run the same version.
+      codeql:
+        patterns:
+          - "github/codeql-action*"

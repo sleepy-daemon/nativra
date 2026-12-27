@@ -345,7 +345,7 @@ export async function buildRegistry(config: BuildConfig): Promise<BuildResult> {
     name: registryName,
     schemaVersion: "1.0.0",
     ...(config.baseUrl ? { baseUrl: config.baseUrl } : {}),
-    items: items.map((item) => ({
+    items: items.filter((item) => !item.unlisted).map((item) => ({
       id: item.id,
       name: item.name,
       ...(item.title ? { title: item.title } : {}),

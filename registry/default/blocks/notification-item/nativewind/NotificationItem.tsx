@@ -1,6 +1,6 @@
 /**
  * Nativra — Notification Item Block (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,12 +8,16 @@
  * Install: npx nativra-cli add notification-item
  */
 import React from "react";
-import { View, Pressable } from "react-native";
+import { View } from "react-native";
 import { Avatar } from "./Avatar";
 import { Badge } from "./Badge";
 import { Text } from "./Text";
+import { MotionView, Pressable } from "@/components/ui/Pressable";
+import { useEnter, usePulse } from "@/hooks/use-elastic";
 
 export interface NotificationItemProps {
+  /** Place in a row or list: later ones rise in a little after the first. */
+  order?: number;
   avatarFallback?: string;
   senderName?: string;
   actionText?: string;
@@ -26,6 +30,7 @@ export interface NotificationItemProps {
 }
 
 export function NotificationItem({
+  order,
   avatarFallback = "NV",
   senderName = "Marcus Vance",
   actionText = "requested feedback on",
@@ -36,13 +41,15 @@ export function NotificationItem({
   onPress,
   className = "",
 }: NotificationItemProps) {
+  const enter = useEnter(order);
+  const beat = usePulse(unread);
   return (
-    <Pressable
+    <Pressable style={enter} feedback="sink"
       accessibilityRole="button"
       onPress={onPress}
-      className={`w-full max-w-sm sp-p-4 rounded-card border transition-all active:scale-[0.98] ${
+      className={`w-full max-w-sm sp-p-4 rounded-card ${
         unread
-          ? "bg-primary/50 border-primary/30"
+          ? "bg-primary/15"
           : "surface"
       } ${className}`.trim()}
     >
@@ -50,11 +57,11 @@ export function NotificationItem({
         <View className="relative">
           <Avatar fallback={avatarFallback} size="md" />
           {unread && (
-            <View className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-primary border-2 border-primary-foreground/20" />
+            <MotionView style={beat} className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-primary border-2 border-primary-foreground/20" />
           )}
         </View>
 
-        <View className="flex-1 space-y-1">
+        <View className="flex-1 gap-1">
           <View className="flex-row items-center justify-between">
             <Badge variant={unread ? "primary" : "secondary"} size="sm" label={category} />
             <Text variant="muted" className="type-2xs font-mono">{timeAgo}</Text>

@@ -1,8 +1,9 @@
 /** Nativra — SearchBar (StyleSheet). Install: npx nativra-cli add search-bar */
 import React from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import { Search, X } from "lucide-react-native";
-import { type ThemeColors, field, pressedStyle, sp, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { type ThemeColors, field, sp, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter, Pressable } from "@/components/ui/Pressable";
 
 export interface SearchBarProps extends Omit<TextInputProps, "value" | "defaultValue" | "onChangeText" | "style"> {
   /** Controlled text. Leave out (with defaultValue) to let the bar keep its own. */
@@ -94,21 +95,21 @@ export const SearchBar = React.forwardRef<React.ComponentRef<typeof TextInput>, 
         {loading ? (
           <ActivityIndicator size="small" color={c["muted-foreground"]} />
         ) : text.length > 0 ? (
-          <Pressable
+          <Enter from={0}><Pressable
             onPress={clear}
             accessibilityRole="button"
             accessibilityLabel="Clear search"
             hitSlop={8}
-            style={({ pressed }) => [styles.clear, pressedStyle(pressed)]}
+            style={[styles.clear]}
           >
             <X size={ts(14)} color={c.background} strokeWidth={3} />
-          </Pressable>
+          </Pressable></Enter>
         ) : null}
       </View>
       {onCancel && (focused || text.length > 0) ? (
-        <Pressable onPress={cancel} accessibilityRole="button" hitSlop={8} style={({ pressed }) => pressedStyle(pressed)}>
+        <Enter from={0}><Pressable onPress={cancel} accessibilityRole="button" hitSlop={8}>
           <Text style={styles.cancel}>{cancelLabel}</Text>
-        </Pressable>
+        </Pressable></Enter>
       ) : null}
     </View>
   );

@@ -36,6 +36,14 @@ describe("buildRegistry", () => {
     expect(built.files[0].hash).toHaveLength(64);
   });
 
+  it("serves an unlisted item but leaves it out of the manifest", async () => {
+    const { src, out } = await setup(item({ unlisted: true }));
+    const r = await buildRegistry({ sourceDir: src, outDir: out });
+    expect(r.errors).toEqual([]);
+    expect(JSON.parse(await readFile(join(out, "registry.json"), "utf8")).items).toEqual([]);
+    expect(JSON.parse(await readFile(join(out, "items", "thing.json"), "utf8")).id).toBe("thing");
+  });
+
   it("reports schema errors", async () => {
     const { src, out } = await setup(item({ id: "Bad Id" }));
     const r = await buildRegistry({ sourceDir: src, outDir: out });

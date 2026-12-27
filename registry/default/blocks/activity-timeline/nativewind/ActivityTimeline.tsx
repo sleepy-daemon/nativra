@@ -1,6 +1,6 @@
 /**
  * Nativra — Activity Timeline Block (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -11,6 +11,7 @@ import React from "react";
 import { View } from "react-native";
 import { Badge } from "./Badge";
 import { Text } from "./Text";
+import { Enter, Pop } from "@/components/ui/Pressable";
 
 export interface TimelineEvent {
   id: string;
@@ -71,10 +72,10 @@ export function ActivityTimeline({
             : "bg-primary border-primary";
 
         return (
-          <View key={event.id} className="flex-row">
+          <Enter order={idx} key={event.id} className="flex-row">
             {/* Timeline Line & Node */}
             <View className="items-center mr-4 w-5">
-              <View className={`w-3.5 h-3.5 rounded-full border-2 ${dotBg} z-10`} />
+              <Pop value onMount className={`w-3.5 h-3.5 rounded-full border-2 ${dotBg} z-10`} />
               {!isLast && <View className="w-0.5 flex-1 bg-muted my-1" />}
             </View>
 
@@ -99,7 +100,7 @@ export function ActivityTimeline({
                 </View>
               )}
             </View>
-          </View>
+          </Enter>
         );
       })}
     </View>

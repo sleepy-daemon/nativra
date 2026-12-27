@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router";
 import { Seo } from "@/lib/head";
 import { C, Callout, Defs, P, PageHeader, Section, Step, Steps } from "@/components/ui/Prose";
 import { CodeBlock } from "@/components/ui/Code";
@@ -111,6 +112,10 @@ export default function Updating() {
             Before an operation changes files, the CLI copies the current versions into <code>.nativra/backups/&lt;id&gt;/&lt;timestamp&gt;/</code>{" "}
             with a <code>manifest.json</code>. <code>rollback</code> restores the newest snapshot for an item and consumes it, so
             running it again goes one step further back. Files the operation created are removed.
+          </p>
+          <p>
+            <code>nativra backups list</code> shows what each <code>rollback</code> would restore. The newest 10 backups per item are
+            kept; change that with <code>maxBackupsPerItem</code> in <Link to="/docs/configuration">nativra.json</Link>.
           </p>
         </P>
         <CommandLine command="npx nativra-cli rollback button" switcher />

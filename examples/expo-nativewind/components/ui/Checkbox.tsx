@@ -1,6 +1,6 @@
 /**
  * Nativra — Checkbox (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,7 +8,11 @@
  * Install: npx nativra-cli add checkbox
  */
 import React from "react";
-import { Pressable, View, Text } from "react-native";
+import { Text } from "react-native";
+import { Check } from "lucide-react-native";
+import { usePop } from "@/hooks/use-elastic";
+import { MotionView, Pressable } from "@/components/ui/Pressable";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 
 export interface CheckboxProps {
   checked: boolean;
@@ -27,6 +31,8 @@ export function Checkbox({
   className = "",
   accessibilityLabel,
 }: CheckboxProps) {
+  const palette = useThemeColors();
+  const pop = usePop(checked);
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -34,23 +40,21 @@ export function Checkbox({
       accessibilityLabel={accessibilityLabel ?? label}
       disabled={disabled}
       onPress={() => onCheckedChange(!checked)}
-      className={`flex-row items-center ${disabled ? "opacity-50" : ""} ${className}`.trim()}
+      hitSlop={{ left: 12, right: 12 }}
+      className={`min-h-[44px] flex-row items-center ${disabled ? "opacity-50" : ""} ${className}`.trim()}
     >
-      <View
-        className={`h-5 w-5 rounded-small border items-center justify-center ${
+      <MotionView
+        style={pop}
+        className={`h-[22px] w-[22px] rounded-small border-[1.5px] items-center justify-center ${
           checked
-            ? "bg-foreground border-foreground"
-            : "border-input bg-transparent"
+            ? "bg-primary border-primary"
+            : "border-muted-foreground bg-transparent"
         }`}
       >
-        {checked && (
-          <Text className="text-background type-xs weight-title leading-none">
-            ✓
-          </Text>
-        )}
-      </View>
+        {checked ? <Check size={16} strokeWidth={3} color={palette["primary-foreground"]} /> : null}
+      </MotionView>
       {label ? (
-        <Text className="ml-2 type-sm text-foreground font-medium">
+        <Text className="ml-2.5 shrink type-base text-foreground">
           {label}
         </Text>
       ) : null}

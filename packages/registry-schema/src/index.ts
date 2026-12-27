@@ -215,6 +215,8 @@ export const RegistryItemSchema = z.object({
   docsPath: z.string().optional(),
   /** Markdown documentation, hydrated from `docsPath` at build time */
   docs: z.string().max(262144).optional(),
+  /** Served as items/<id>.json for projects that use it, but left out of registry.json */
+  unlisted: z.boolean().optional(),
   /** Deprecation message, set when status is "deprecated" */
   deprecationMessage: z.string().optional(),
   /** ISO date when this item was added */

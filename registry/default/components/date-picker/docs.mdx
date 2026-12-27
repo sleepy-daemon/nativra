@@ -1,11 +1,11 @@
 ---
 title: DatePicker
-description: Native-feeling calendar date and quick-preset selector input for mobile forms and scheduling.
+description: Date picker with five layouts: field, bottom sheet, inline calendar, week strip and wheel.
 ---
 
 # DatePicker
 
-A date field that opens a month calendar with quick picks (Today, Tomorrow, Next week, End of month). No native module or date library: dates are plain `"YYYY-MM-DD"` strings, read as local calendar days so time zones never shift them.
+A date picker with five layouts: a field, a bottom sheet, an always visible calendar, a week strip and a wheel. No native module or date library: dates are plain `"YYYY-MM-DD"` strings, read as local calendar days so time zones never shift them.
 
 ## Installation
 
@@ -25,6 +25,23 @@ export function DueDateField() {
 }
 ```
 
+## Layouts
+
+| layout | Use it for |
+|--------|------------|
+| field | A form. The calendar opens below the field, with quick picks (Today, Tomorrow, Next week, End of month) |
+| sheet | A form on a busy screen. The same calendar slides up from the bottom |
+| inline | A screen that is about the date, such as an agenda |
+| strip | A day close to today, such as a delivery or a class. One week at a time |
+| wheel | A distant date, such as a birthday. Columns follow the locale's order |
+
+```tsx
+<DatePicker layout="strip" label="Delivery day" value={day} onChange={setDay} />
+<DatePicker layout="wheel" label="Birthday" defaultValue="1998-04-12" maxDate="2020-12-31" onChange={setBirthday} />
+```
+
+Without a value the wheel starts at today, and `onChange` runs once a column moves. Without `minDate` and `maxDate` its years run from 100 years ago to 10 years ahead.
+
 ## Booking window
 
 ```tsx
@@ -35,6 +52,7 @@ export function DueDateField() {
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| layout | "field" \| "sheet" \| "inline" \| "strip" \| "wheel" | "field" | See above |
 | value | string | — | Controlled value, `"YYYY-MM-DD"` (`""` for none) |
 | defaultValue | string | — | Starting value when `value` is not set |
 | onChange | (dateIso: string) => void | — | Called with the chosen day |
@@ -43,4 +61,4 @@ export function DueDateField() {
 | weekStartsOn | 0 \| 1 | 0 | 0 starts weeks on Sunday, 1 on Monday |
 | placeholder | string | "Select date..." | Shown when no day is selected |
 | label | string | — | Field label, also read by screen readers |
-| disabled | boolean | false | Disables the field |
+| disabled | boolean | false | Dims and locks the picker |

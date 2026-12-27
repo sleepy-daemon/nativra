@@ -1,91 +1,113 @@
 /** Nativra — ActionTile (StyleSheet). Install: npx nativra-cli add action-tile */
 import React from "react";
-import { Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
-import { type ThemeColors, alpha, useThemeColors, themeStyle, ts, sp, pressedStyle } from "@/hooks/use-theme-colors";
+import { StyleSheet, Text, View, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
+import { Zap } from "lucide-react-native";
+import { type ThemeColors, alpha, surface, themeStyle, sp, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { Pop, Pressable } from "@/components/ui/Pressable";
+import { useEnter } from "@/hooks/use-elastic";
 
-export interface ActionTileProps extends Omit<PressableProps, "style"> {
+export interface ActionTileProps extends Omit<PressableProps, "style" | "children"> {
+  /** Place in a row or list: later ones rise in a little after the first. */
+  order?: number;
   label: string;
   subtitle?: string;
-  icon?: string;
+  /** An icon element, or a function that receives the color that suits the variant. */
+  icon?: React.ReactElement | ((color: string) => React.ReactElement);
   variant?: "default" | "primary" | "outline";
+  /** tile: a card, two or three in a row. compact: a round button with its label below, four or five in a row. */
+  layout?: "tile" | "compact";
+  /** Count shown on the icon. */
+  badge?: number;
   disabled?: boolean;
-  onPress?: () => void;
   style?: StyleProp<ViewStyle>;
 }
 
+/** A quick action: an icon with a short label, for the top of a home or wallet screen. */
 export function ActionTile({
+  order,
   label,
   subtitle,
-  icon = "⚡",
+  icon,
   variant = "default",
+  layout = "tile",
+  badge,
   disabled = false,
-  onPress,
   style,
   ...rest
 }: ActionTileProps) {
   const c = useThemeColors();
   const styles = React.useMemo(() => createStyles(c), [c]);
+  const isCompact = layout === "compact";
   const isPrimary = variant === "primary";
+  // In a primary tile the whole card is filled, and in a compact one only the circle is.
+  const onPrimaryCard = isPrimary && !isCompact;
+  const iconColor = isPrimary ? c["primary-foreground"] : c.primary;
+  const fill = isPrimary ? styles.primary : variant === "outline" ? styles.outline : styles.default;
 
+  const enter = useEnter(order);
   return (
     <Pressable
-      onPress={disabled ? undefined : onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      accessibilityLabel={label}
-      style={({ pressed }) => [
-        styles.base,
-        variant === "outline" ? styles.outline : isPrimary ? styles.primary : styles.default,
-        disabled && styles.disabled,
-        pressed && !disabled && styles.pressed,
-        style,
-      ]}
+      accessibilityLabel={[label, subtitle, badge].filter(Boolean).join(", ")}
+      style={[enter, styles.base, isCompact ? styles.compact : [styles.tile, fill], disabled && styles.disabled, style]}
       {...rest}
     >
-      <View style={[styles.iconWrap, isPrimary && styles.iconWrapPrimary]}>
-        <Text style={styles.iconText}>{icon}</Text>
-      </View>
-      <Text numberOfLines={1} style={[styles.label, isPrimary && styles.labelPrimary]}>
-        {label}
-      </Text>
-      {subtitle ? (
-        <Text numberOfLines={1} style={[styles.subtitle, isPrimary && styles.subtitlePrimary]}>
-          {subtitle}
+      <Pop value onMount style={[styles.circle, isCompact ? [styles.circleCompact, fill] : isPrimary && styles.circlePrimary]}>
+        {typeof icon === "function" ? icon(iconColor) : (icon ?? <Zap size={22} color={iconColor} />)}
+        {badge ? (
+          <Pop value={badge} style={styles.badge}>
+            <Text allowFontScaling={false} style={styles.badgeText}>
+              {badge > 99 ? "99+" : badge}
+            </Text>
+          </Pop>
+        ) : null}
+      </Pop>
+      <View style={isCompact && styles.textCompact}>
+        <Text
+          numberOfLines={1}
+          style={[styles.label, isCompact && styles.labelCompact, onPrimaryCard && styles.onPrimary]}
+        >
+          {label}
         </Text>
-      ) : null}
+        {subtitle && !isCompact ? (
+          <Text numberOfLines={1} style={[styles.subtitle, onPrimaryCard && styles.onPrimary]}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
     </Pressable>
   );
 }
 
 const createStyles = (c: ThemeColors) => StyleSheet.create({
-  base: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: themeStyle.radius.card,
-    borderWidth: themeStyle.borderWidth,
-    padding: sp(14),
-  },
-  default: { backgroundColor: c.background, borderColor: c.border },
-  primary: { backgroundColor: c.primary, borderColor: c.primary },
-  outline: { backgroundColor: "transparent", borderColor: c.border },
+  base: { flex: 1 },
+  tile: { minHeight: 116, justifyContent: "space-between", gap: 16, padding: sp(16), borderRadius: themeStyle.radius.card },
+  compact: { alignItems: "center", gap: 8 },
+  default: { ...surface(c) },
+  primary: { backgroundColor: c.primary },
+  outline: { borderWidth: 1, borderColor: c.input },
   disabled: { opacity: 0.5 },
-  pressed: { ...pressedStyle(true) },
-  iconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: themeStyle.radius.control,
-    backgroundColor: alpha(c.primary, 0.08),
+  circle: { width: 44, height: 44, borderRadius: 28, alignItems: "center", justifyContent: "center", backgroundColor: alpha(c.primary, 0.1) },
+  circleCompact: { width: 56, height: 56, backgroundColor: "transparent" },
+  circlePrimary: { backgroundColor: alpha(c["primary-foreground"], 0.2) },
+  badge: {
+    position: "absolute",
+    top: -4,
+    right: -4,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 8,
+    backgroundColor: c.destructive,
   },
-  iconWrapPrimary: { backgroundColor: alpha(c["primary-foreground"], 0.2) },
-  iconText: { fontSize: ts(16) },
-  label: { fontSize: ts(12), fontWeight: themeStyle.fontWeight.title, color: c.foreground },
-  labelPrimary: { color: c["primary-foreground"] },
-  subtitle: { fontSize: ts(10), color: c["muted-foreground"], marginTop: 2 },
-  subtitlePrimary: { color: alpha(c["primary-foreground"], 0.8) },
+  badgeText: { fontSize: 11, fontWeight: themeStyle.fontWeight.title, color: c["destructive-foreground"] },
+  textCompact: { width: "100%" },
+  label: { fontSize: ts(16), lineHeight: ts(24), fontWeight: themeStyle.fontWeight.label, color: c.foreground },
+  labelCompact: { fontSize: ts(12), lineHeight: ts(16), textAlign: "center" },
+  subtitle: { fontSize: ts(14), lineHeight: ts(20), color: c["muted-foreground"] },
+  onPrimary: { color: c["primary-foreground"] },
 });
-

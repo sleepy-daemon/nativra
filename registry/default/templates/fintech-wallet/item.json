@@ -4,7 +4,7 @@
   "description": "High-impact mobile finance and crypto wallet screen with total balance card, quick action pills, asset allocation list, and recent transactions.",
   "type": "template",
   "status": "stable",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,30 +26,13 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "card",
-      "registry": "default"
-    },
-    {
-      "id": "badge",
-      "registry": "default"
-    },
-    {
-      "id": "button",
-      "registry": "default"
-    },
-    {
-      "id": "separator",
-      "registry": "default"
-    },
-    {
-      "id": "text",
-      "registry": "default"
-    },
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "card", "registry": "default" },
+    { "id": "badge", "registry": "default" },
+    { "id": "button", "registry": "default" },
+    { "id": "separator", "registry": "default" },
+    { "id": "text", "registry": "default" },
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": [

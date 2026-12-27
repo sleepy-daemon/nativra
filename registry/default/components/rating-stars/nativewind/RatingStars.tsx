@@ -1,6 +1,6 @@
 /**
  * Nativra — RatingStars (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios, web
  *
@@ -8,7 +8,10 @@
  * Install: npx nativra-cli add rating-stars
  */
 import React from "react";
-import { View, Text, Pressable, type ViewProps } from "react-native";
+import { View, type ViewProps } from "react-native";
+import { Star as StarIcon, StarHalf } from "lucide-react-native";
+import { Enter, Pop, Pressable } from "@/components/ui/Pressable";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 
 export interface RatingStarsProps extends ViewProps {
   rating: number;
@@ -17,6 +20,15 @@ export interface RatingStarsProps extends ViewProps {
   readOnly?: boolean;
   onRatingChange?: (rating: number) => void;
   className?: string;
+}
+
+/** Bounces once when the star fills. */
+function Star({ filled, order, children }: { filled: boolean; order: number; children: React.ReactNode }) {
+  return (
+    <Enter order={order}>
+      <Pop value={filled}>{children}</Pop>
+    </Enter>
+  );
 }
 
 export function RatingStars({
@@ -29,30 +41,33 @@ export function RatingStars({
   style,
   ...props
 }: RatingStarsProps) {
-  const fontSize = size === "sm" ? 18 : size === "lg" ? 30 : 22;
+  const palette = useThemeColors();
+  const iconSize = size === "sm" ? 18 : size === "lg" ? 32 : 24;
 
   return (
     <View
-      accessibilityRole="radiogroup"
+      // Read-only: one image to screen readers. Otherwise each star is a choice.
+      accessible={readOnly}
+      accessibilityRole={readOnly ? "image" : "radiogroup"}
       accessibilityLabel={`Rating: ${rating} out of ${maxStars} stars`}
-      className={`flex-row items-center sp-gap-1 ${className}`.trim()}
+      className={`flex-row items-center ${readOnly ? "sp-gap-0.5" : ""} ${className}`.trim()}
       style={style}
       {...props}
     >
       {Array.from({ length: maxStars }).map((_, index) => {
         const starValue = index + 1;
         const isFilled = rating >= starValue;
+        const isHalf = !isFilled && rating >= starValue - 0.5;
 
         const starElement = (
-          <Text
-            className={isFilled ? "text-warning" : "text-muted-foreground"}
-            style={{
-              fontSize,
-              lineHeight: fontSize + 2,
-            }}
-          >
-            {isFilled ? "★" : "☆"}
-          </Text>
+          <Star filled={isFilled} order={index}>
+            <StarIcon size={iconSize} color={isFilled ? palette.warning : palette["muted-foreground"]} fill={isFilled ? palette.warning : "none"} />
+            {isHalf ? (
+              <View className="absolute inset-0">
+                <StarHalf size={iconSize} color={palette.warning} fill={palette.warning} />
+              </View>
+            ) : null}
+          </Star>
         );
 
         if (readOnly) {
@@ -66,12 +81,11 @@ export function RatingStars({
         return (
           <Pressable
             key={starValue}
-            accessibilityRole="button"
+            accessibilityRole="radio"
             accessibilityLabel={`Rate ${starValue} of ${maxStars} stars`}
-            accessibilityState={{ selected: isFilled }} aria-selected={isFilled}
+            accessibilityState={{ checked: rating === starValue }} aria-checked={rating === starValue}
             onPress={() => onRatingChange?.(starValue)}
-            className="sp-p-1 active:scale-110 active:opacity-75 transition-all"
-            hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+            className="h-11 w-11 shrink items-center justify-center"
           >
             {starElement}
           </Pressable>

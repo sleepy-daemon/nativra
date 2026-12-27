@@ -10,8 +10,9 @@ import { registerDiffCommand } from "./commands/diff.js";
 import { registerDoctorCommand } from "./commands/doctor.js";
 import { registerUpdateCommand } from "./commands/update.js";
 import { registerRollbackCommand } from "./commands/rollback.js";
+import { registerBackupsCommand } from "./commands/backups.js";
 import { registerSearchCommand } from "./commands/search.js";
-import { registerThemeCommand, registerStyleCommand, registerRegistryCommand } from "./commands/theme-registry.js";
+import { registerThemeCommand, registerRegistryCommand } from "./commands/theme-registry.js";
 import { registerAuditCommand } from "./commands/audit.js";
 
 /** Injected from package.json by tsup at build time. */
@@ -37,9 +38,9 @@ registerDiffCommand(program);
 registerDoctorCommand(program);
 registerUpdateCommand(program);
 registerRollbackCommand(program);
+registerBackupsCommand(program);
 registerSearchCommand(program);
 registerThemeCommand(program);
-registerStyleCommand(program);
 registerRegistryCommand(program);
 registerAuditCommand(program);
 

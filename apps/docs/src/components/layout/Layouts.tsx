@@ -73,6 +73,8 @@ export function DocsLayout() {
             <ErrorBoundary key={pathname} label="this page">
               <Suspense fallback={<PageFallback />}>
                 <Outlet />
+                {/* Again once the lazy page is in: a hash target doesn't exist before that. */}
+                <ScrollManager />
               </Suspense>
             </ErrorBoundary>
           </div>

@@ -4,7 +4,7 @@
   "description": "Vertical audit log and activity timeline item with status node, connector line, and timestamp metadata.",
   "type": "block",
   "status": "stable",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,18 +26,10 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "badge",
-      "registry": "default"
-    },
-    {
-      "id": "text",
-      "registry": "default"
-    },
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "badge", "registry": "default" },
+    { "id": "text", "registry": "default" },
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": [

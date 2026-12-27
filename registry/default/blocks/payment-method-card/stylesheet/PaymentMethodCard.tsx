@@ -1,6 +1,6 @@
 /**
  * Nativra — PaymentMethodCard (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -8,11 +8,15 @@
  * Install: npx nativra-cli add payment-method-card
  */
 import React from "react";
-import { View, Text, Pressable, StyleSheet, type ViewProps } from "react-native";
+import { View, Text, StyleSheet, type ViewProps } from "react-native";
 import { CheckCircle2, Trash2 } from "lucide-react-native";
 import { themeStyle, useThemeColors, alpha, type ThemeColors, ts, sp, surface } from "@/hooks/use-theme-colors";
+import { Pop, Pressable } from "@/components/ui/Pressable";
+import { useEnter } from "@/hooks/use-elastic";
 
 export interface PaymentMethodCardProps extends ViewProps {
+  /** Place in a row or list: later ones rise in a little after the first. */
+  order?: number;
   brand?: "visa" | "mastercard" | "amex" | "applepay";
   last4: string;
   expiry: string;
@@ -24,6 +28,7 @@ export interface PaymentMethodCardProps extends ViewProps {
 }
 
 export function PaymentMethodCard({
+  order,
   brand = "visa",
   last4,
   expiry,
@@ -46,16 +51,17 @@ export function PaymentMethodCard({
       ? "Apple Pay"
       : "VISA";
 
+  const enter = useEnter(order);
   return (
-    <Pressable
+    <Pressable feedback="sink"
       accessibilityRole="button"
       accessibilityLabel={`${brandLabel} ending in ${last4}, expires ${expiry}`}
       onPress={onSelect}
-      style={[
+      style={[[
         styles.card,
         selected ? styles.cardSelected : styles.cardUnselected,
         style,
-      ]}
+      ], enter]}
       {...props}
     >
       <View style={styles.topRow}>
@@ -90,7 +96,7 @@ export function PaymentMethodCard({
               <Trash2 size={16} color={palette["muted-foreground"]} />
             </Pressable>
           )}
-          {selected && <CheckCircle2 size={20} color={palette.primary} />}
+          {selected && <Pop value onMount><CheckCircle2 size={20} color={palette.primary} /></Pop>}
         </View>
       </View>
 
@@ -106,11 +112,12 @@ export function PaymentMethodCard({
 const createStyles = (palette: ThemeColors) => StyleSheet.create({
   card: {
     borderRadius: themeStyle.radius.card,
-    borderWidth: themeStyle.borderWidth,
+    borderWidth: 1.5,
     padding: sp(18),
   },
   cardUnselected: {
     ...surface(palette),
+    borderColor: "transparent",
   },
   cardSelected: {
     borderColor: palette.primary,
@@ -130,9 +137,7 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     height: 40,
     width: 56,
     borderRadius: themeStyle.radius.control,
-    backgroundColor: palette.background,
-    borderWidth: themeStyle.borderWidth,
-    borderColor: palette.border,
+    ...surface(palette),
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: sp(6),

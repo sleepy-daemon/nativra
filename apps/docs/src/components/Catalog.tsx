@@ -39,7 +39,7 @@ export function Catalog({ items, noun }: { items: ItemSummary[]; noun: string })
       {shown.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">Nothing matches “{query}”.</p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="reveal-group grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((e) => {
             const theme = e.type === "theme" ? THEME_PRESETS[e.id] : undefined;
             return (

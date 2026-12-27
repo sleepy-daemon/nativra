@@ -1,13 +1,15 @@
 /**
  * Nativra — Badge (NativeWind)
- * @version 0.1.0
+ * @version 0.4.0
  * @target nativewind
  * @platforms android, ios
  *
  * Install: npx nativra-cli add badge
  */
 import React from "react";
-import { View, Text } from "react-native";
+import { Text } from "react-native";
+import { usePop } from "@/hooks/use-elastic";
+import { MotionView } from "@/components/ui/Pressable";
 
 type BadgeVariant = "default" | "primary" | "secondary" | "destructive" | "outline";
 type BadgeSize = "sm" | "md" | "lg";
@@ -30,29 +32,30 @@ const CONTAINER: Record<BadgeVariant, string> = {
 
 const LABEL: Record<BadgeVariant, string> = {
   default:     "text-background",
-  primary:     "text-foreground",
+  primary:     "text-primary",
   secondary:   "text-foreground",
   destructive: "text-destructive",
   outline:     "text-foreground",
 };
 
 const SIZE: Record<BadgeSize, string> = {
-  sm: "sp-px-1.5 sp-py-0.5",
-  md: "sp-px-2.5 sp-py-0.5",
+  sm: "sp-px-2 sp-py-0.5",
+  md: "sp-px-2.5 sp-py-1",
   lg: "sp-px-3 sp-py-1",
 };
 
 const TEXT_SIZE: Record<BadgeSize, string> = {
-  sm: "type-xs",
-  md: "type-xs font-medium",
-  lg: "type-sm font-medium",
+  sm: "type-2xs weight-label",
+  md: "type-xs weight-label",
+  lg: "type-sm weight-label",
 };
 
 export function Badge({ label, variant = "default", size = "md", className }: BadgeProps) {
+  const pop = usePop(label, true);
   return (
-    <View className={`flex-row items-center rounded-chip ${CONTAINER[variant]} ${SIZE[size]}${className ? ` ${className}` : ""}`}>
+    <MotionView style={pop} className={`flex-row items-center rounded-chip ${CONTAINER[variant]} ${SIZE[size]}${className ? ` ${className}` : ""}`}>
       <Text className={`${LABEL[variant]} ${TEXT_SIZE[size]}`}>{label}</Text>
-    </View>
+    </MotionView>
   );
 }
 

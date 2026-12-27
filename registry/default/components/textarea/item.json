@@ -4,7 +4,7 @@
   "description": "A multiline text input with character counting and error state.",
   "type": "component",
   "status": "stable",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -25,10 +25,9 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" },
+    { "id": "use-elastic", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": [

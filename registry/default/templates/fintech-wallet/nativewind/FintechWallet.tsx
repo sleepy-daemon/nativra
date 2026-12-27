@@ -1,6 +1,6 @@
 /**
  * Nativra — Fintech Wallet Template (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,12 +8,13 @@
  * Install: npx nativra-cli add fintech-wallet
  */
 import React, { useState } from "react";
-import { Pressable, View, ScrollView, SafeAreaView, StatusBar } from "react-native";
+import { View, ScrollView, SafeAreaView, StatusBar } from "react-native";
 import { Card } from "./Card";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Text } from "./Text";
 import { Separator } from "./Separator";
+import { Count, Enter, Pressable } from "@/components/ui/Pressable";
 
 export function FintechWallet() {
   const [hideBalance, setHideBalance] = useState(false);
@@ -36,7 +37,7 @@ export function FintechWallet() {
       <StatusBar barStyle="light-content" />
       <ScrollView className="flex-1 sp-px-4 sp-py-6" showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <View className="flex-row items-center justify-between mb-6">
+        <Enter order={0} className="flex-row items-center justify-between mb-6">
           <View>
             <Text className="type-2xl weight-heading text-foreground">Wallet</Text>
             <Text className="type-xs text-muted-foreground mt-1">Multi-Chain Vault</Text>
@@ -44,24 +45,24 @@ export function FintechWallet() {
           <Pressable
             accessibilityRole="button"
             onPress={() => setHideBalance((h) => !h)}
-            className="surface sp-px-3 sp-py-1.5 rounded-control active:opacity-20"
+            className="surface sp-px-3 sp-py-1.5 rounded-control"
           >
             <Text className="type-xs weight-label text-muted-foreground">
               {hideBalance ? "Reveal" : "Hide Balance"}
             </Text>
           </Pressable>
-        </View>
+        </Enter>
 
         {/* Total Net Worth Card */}
-        <Card elevated padding="lg" className="rounded-card bg-success/15 border border-success/25 sp-p-5 mb-6">
+        <Card order={1} padding="lg" className="rounded-card bg-success/15 sp-p-5 mb-6">
           <View className="flex-row items-center justify-between">
             <Text className="type-xs weight-label uppercase tracking-wider text-success">
               Total Portfolio Valuation
             </Text>
             <Badge size="sm" variant="primary" label="+8.4% (24h)" />
           </View>
-          <Text className="type-4xl weight-heading text-foreground mt-3">
-            {hideBalance ? "••••••••" : "$160,523.00"}
+          <Text accessibilityLabel={hideBalance ? "••••••••" : "$160,523.00"} className="type-4xl weight-heading text-foreground mt-3">
+            <Count>{hideBalance ? "••••••••" : "$160,523.00"}</Count>
           </Text>
           <Text className="type-xs text-muted-foreground mt-1">
             +$12,480.00 unrealized gains this month
@@ -82,18 +83,18 @@ export function FintechWallet() {
         </Card>
 
         {/* Assets List */}
-        <View className="mb-6">
+        <Enter order={2} className="mb-6">
           <Text className="type-base weight-title text-foreground mb-3">Allocated Assets</Text>
           <View className="sp-gap-3">
-            {assets.map((asset) => (
+            {assets.map((asset, i) => (
               <Card
                 key={asset.id}
-                elevated
+                order={2 + i}
                 padding="md"
-                className="rounded-card bg-card/80 border border-border sp-p-4 flex-row items-center justify-between"
+                className="rounded-card surface sp-p-4 flex-row items-center justify-between"
               >
                 <View className="flex-row items-center sp-gap-3">
-                  <View className="w-10 min-h-control rounded-control bg-muted border border-border items-center justify-center">
+                  <View className="w-10 min-h-control rounded-control bg-muted items-center justify-center">
                     <Text className="type-xs weight-heading text-foreground">{asset.symbol.slice(0, 3)}</Text>
                   </View>
                   <View>
@@ -117,10 +118,10 @@ export function FintechWallet() {
               </Card>
             ))}
           </View>
-        </View>
+        </Enter>
 
         {/* Recent Activity */}
-        <Card elevated padding="lg" className="rounded-card bg-card/90 border border-border mb-8 sp-p-4">
+        <Card order={3} padding="lg" className="rounded-card surface mb-8 sp-p-4">
           <Text className="type-base weight-title text-foreground mb-3">Recent Ledger</Text>
           <View className="sp-gap-3">
             {recentTx.map((tx, idx) => (

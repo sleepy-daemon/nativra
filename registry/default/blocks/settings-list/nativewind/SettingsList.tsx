@@ -1,6 +1,6 @@
 /**
  * Nativra — Settings List Block (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,12 +8,15 @@
  * Install: npx nativra-cli add settings-list
  */
 import React from "react";
-import { View, Pressable } from "react-native";
+import { I18nManager, View } from "react-native";
+import { ChevronRight } from "lucide-react-native";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Card } from "./Card";
 import { Text } from "./Text";
 import { Switch } from "./Switch";
 import { Badge } from "./Badge";
 import { Separator } from "./Separator";
+import { Enter, Pressable } from "@/components/ui/Pressable";
 
 const noop = () => {};
 
@@ -40,41 +43,42 @@ export function SettingsList({
   onAccountPress,
   className = "",
 }: SettingsListProps) {
+  const palette = useThemeColors();
   return (
-    <Card elevated padding="md" className={`w-full max-w-sm rounded-card ${className}`.trim()}>
-      <View className="mb-2 sp-px-1">
+    <Card padding="md" className={`w-full max-w-sm rounded-card ${className}`.trim()}>
+      <Enter order={1} className="mb-2 sp-px-1">
         <Text variant="h3">{title}</Text>
         <Text variant="muted" className="type-xs">Manage your mobile app experience</Text>
-      </View>
+      </Enter>
 
-      <View className="my-2">
+      <Enter order={2} className="my-2">
         <Separator />
-      </View>
+      </Enter>
 
       {/* Row 1: Notifications */}
-      <View className="flex-row items-center justify-between sp-py-3 sp-px-1">
+      <Enter order={3} className="flex-row items-center justify-between sp-py-3 sp-px-1">
         <View className="flex-1 sp-pr-3">
           <Text variant="p" className="font-medium type-sm">Push Notifications</Text>
           <Text variant="muted" className="type-xs">Receive updates and mentions</Text>
         </View>
         <Switch value={notifications} onValueChange={onNotificationsChange ?? noop} />
-      </View>
+      </Enter>
 
-      <Separator />
+      <Enter order={4}><Separator /></Enter>
 
       {/* Row 2: Dark Mode */}
-      <View className="flex-row items-center justify-between sp-py-3 sp-px-1">
+      <Enter order={5} className="flex-row items-center justify-between sp-py-3 sp-px-1">
         <View className="flex-1 sp-pr-3">
           <Text variant="p" className="font-medium type-sm">Dark Theme</Text>
           <Text variant="muted" className="type-xs">Switch to midnight dark palette</Text>
         </View>
         <Switch value={darkMode} onValueChange={onDarkModeChange ?? noop} />
-      </View>
+      </Enter>
 
-      <Separator />
+      <Enter order={6}><Separator /></Enter>
 
       {/* Row 3: Biometrics */}
-      <View className="flex-row items-center justify-between sp-py-3 sp-px-1">
+      <Enter order={7} className="flex-row items-center justify-between sp-py-3 sp-px-1">
         <View className="flex-1 sp-pr-3">
           <View className="flex-row items-center sp-gap-1.5">
             <Text variant="p" className="font-medium type-sm">Face ID / Biometrics</Text>
@@ -83,21 +87,21 @@ export function SettingsList({
           <Text variant="muted" className="type-xs">Require authentication on launch</Text>
         </View>
         <Switch value={biometrics} onValueChange={onBiometricsChange ?? noop} />
-      </View>
+      </Enter>
 
-      <Separator />
+      <Enter order={8}><Separator /></Enter>
 
       {/* Row 4: Account Security navigation */}
-      <Pressable accessibilityRole="button"
+      <Enter order={9}><Pressable feedback="sink" accessibilityRole="button"
         onPress={onAccountPress}
-        className="flex-row items-center justify-between sp-py-3 sp-px-1 active:opacity-70"
+        className="flex-row items-center justify-between sp-py-3 sp-px-1"
       >
         <View>
           <Text variant="p" className="font-medium type-sm">Account & Security</Text>
           <Text variant="muted" className="type-xs">Password, 2FA, session tokens</Text>
         </View>
-        <Text variant="muted" className="type-sm weight-label">›</Text>
-      </Pressable>
+        <ChevronRight size={18} color={palette["muted-foreground"]} style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined} />
+      </Pressable></Enter>
     </Card>
   );
 }

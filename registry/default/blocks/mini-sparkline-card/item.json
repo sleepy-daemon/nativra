@@ -4,7 +4,7 @@
   "description": "Executive KPI metric card with integrated zero-dependency trend sparkline curve.",
   "type": "block",
   "status": "stable",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,14 +26,8 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "badge",
-      "registry": "default"
-    },
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [
     {

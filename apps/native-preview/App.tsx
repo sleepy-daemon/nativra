@@ -26,7 +26,6 @@ import {
   Button,
   Card,
   Checkbox,
-  DataTable,
   Dialog,
   CodeScanner,
   ColorSwatch,
@@ -62,7 +61,12 @@ import {
   Toast,
 } from "./components/nativra";
 import { alpha, useThemeColors } from "./components/nativra/use-theme-colors";
+import { Pressable as NativraPressable, type PressableProps } from "./components/nativra/Pressable";
 import { ChatBubble } from "./components/nativra/ChatBubble";
+import { ActionTile } from "./components/nativra/ActionTile";
+import { BottomTabBar } from "./components/nativra/BottomTabBar";
+import { HeaderBar } from "./components/nativra/HeaderBar";
+import { Bell, Download, Heart, House, Inbox, Plus, QrCode, Search, Send, Share2, Star, User } from "lucide-react-native";
 
 // ---------------------------------------------------------------------------
 // Component Metadata & Categorization
@@ -240,13 +244,6 @@ const COMPONENT_METADATA: Record<string, ComponentMeta> = {
     categoryLabel: "Layout & Data",
     description: "Circular user profile image with fallback initials badge.",
   },
-  "data-table": {
-    id: "data-table",
-    title: "Data Table",
-    category: "layout",
-    categoryLabel: "Layout & Data",
-    description: "Structured tabular data grid with columns, rows, and borders.",
-  },
   stack: {
     id: "stack",
     title: "Stack",
@@ -339,7 +336,7 @@ function SafeAreaDemo(p: PreviewProps) {
       edges={(p.edges as any) ?? ["top", "bottom"]}
       style={{ padding: 14, backgroundColor: alpha(c.success, 0.08), borderColor: c.success, borderWidth: 1, borderRadius: 8, width: "100%" }}
     >
-      <DemoText tone="accent" style={{ fontSize: 12, fontWeight: "600" }}>✓ SafeArea Inset Protected Content</DemoText>
+      <DemoText tone="accent" style={{ fontSize: 12, fontWeight: "600" }}>SafeArea Inset Protected Content</DemoText>
       <DemoText tone="muted" style={{ fontSize: 11, marginTop: 2 }}>Adapts dynamically to device status bar, notch and home pill.</DemoText>
     </SafeArea>
   );
@@ -361,7 +358,7 @@ function InteractiveButton(p: PreviewProps) {
       </Button>
       {clicks > 0 && (
         <DemoText tone="accent" style={{ fontSize: 11, fontWeight: "600" }}>
-          ✓ Tapped {clicks} {clicks === 1 ? "time" : "times"}
+          Tapped {clicks} {clicks === 1 ? "time" : "times"}
         </DemoText>
       )}
     </View>
@@ -428,6 +425,7 @@ function InteractiveTimePicker(p: PreviewProps) {
         onChange={setTime}
         hourCycle={p.hourCycle === 24 ? 24 : 12}
         minuteStep={Number(p.minuteStep ?? 5)}
+        layout={(p.layout ?? "wheel") as React.ComponentProps<typeof TimePicker>["layout"]}
       />
       <DemoText tone="muted" style={{ fontSize: 12 }}>Value: {time}</DemoText>
     </View>
@@ -635,7 +633,7 @@ function InteractiveSelect(p: PreviewProps) {
       />
       {val && (
         <DemoText tone="accent" style={{ fontSize: 11, textAlign: "right", fontWeight: "600" }}>
-          ✓ Selected: {val}
+          Selected: {val}
         </DemoText>
       )}
     </View>
@@ -791,7 +789,49 @@ function InteractiveProgress(p: PreviewProps) {
 // Renderers Registry
 // ---------------------------------------------------------------------------
 
+const demoPressable = { paddingHorizontal: 28, paddingVertical: 16, borderRadius: 24, backgroundColor: "rgba(120,120,130,0.2)" } as const;
+
+function IconButtonDemo() {
+  const c = useThemeColors();
+  return (
+    <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
+      <IconButton accessibilityLabel="Star" variant="default" size="md">
+        <Star size={20} color={c.background} />
+      </IconButton>
+      <IconButton accessibilityLabel="Like" variant="primary" size="md">
+        <Heart size={20} color={c["primary-foreground"]} />
+      </IconButton>
+      <IconButton accessibilityLabel="Share" variant="outline" size="md">
+        <Share2 size={20} color={c.foreground} />
+      </IconButton>
+    </View>
+  );
+}
+
+function BottomTabBarDemo({ floating }: { floating: boolean }) {
+  const [active, setActive] = useState("home");
+  return (
+    <BottomTabBar
+      floating={floating}
+      style={{ alignSelf: "stretch" }}
+      activeTab={active}
+      onTabChange={setActive}
+      tabs={[
+        { id: "home", label: "Home", icon: (color) => <House size={22} color={color} /> },
+        { id: "search", label: "Search", icon: (color) => <Search size={22} color={color} /> },
+        { id: "inbox", label: "Inbox", icon: (color) => <Inbox size={22} color={color} />, badge: 3 },
+        { id: "profile", label: "Profile", icon: (color) => <User size={22} color={color} />, badge: true },
+      ]}
+    />
+  );
+}
+
 export const RENDERERS = {
+  pressable: (p) => (
+    <NativraPressable feedback={p.feedback as PressableProps["feedback"]} accessibilityRole="button" style={demoPressable}>
+      <DemoText tone="onSecondary">Press and hold</DemoText>
+    </NativraPressable>
+  ),
   accordion: (p) => (
     <Accordion
       items={(p.items as any) ?? [
@@ -799,6 +839,37 @@ export const RENDERERS = {
         { id: "2", title: "Does it support Expo?", content: "Yes! Full Expo SDK 52 and React Native CLI compatibility." },
       ]}
       allowMultiple={Boolean(p.allowMultiple)}
+    />
+  ),
+  "action-tile": ({ layout }) =>
+    layout === "compact" ? (
+      <View style={{ flexDirection: "row", gap: 8, width: "100%" }}>
+        <ActionTile layout="compact" variant="primary" label="Top up" icon={(color) => <Plus size={24} color={color} />} onPress={() => {}} />
+        <ActionTile layout="compact" label="Send" icon={(color) => <Send size={24} color={color} />} onPress={() => {}} />
+        <ActionTile layout="compact" label="Requests" badge={2} icon={(color) => <Download size={24} color={color} />} onPress={() => {}} />
+        <ActionTile layout="compact" label="Scan" icon={(color) => <QrCode size={24} color={color} />} onPress={() => {}} />
+      </View>
+    ) : (
+      <View style={{ flexDirection: "row", gap: 12, width: "100%" }}>
+        <ActionTile label="Scan" subtitle="Pay in store" variant="primary" icon={(color) => <QrCode size={22} color={color} />} onPress={() => {}} />
+        <ActionTile label="Send" subtitle="To anyone" icon={(color) => <Send size={22} color={color} />} onPress={() => {}} />
+      </View>
+    ),
+  "bottom-tab-bar": (p) => <BottomTabBarDemo floating={Boolean(p.floating)} />,
+  "header-bar": ({ large, ...p }) => (
+    <HeaderBar
+      title="Settings"
+      {...(p as object)}
+      large={Boolean(large)}
+      {...(large
+        ? {
+            actions: [
+              { label: "Search", icon: (color: string) => <Search size={20} color={color} />, onPress: () => {} },
+              { label: "Notifications", icon: (color: string) => <Bell size={20} color={color} />, onPress: () => {}, badge: 3 },
+            ],
+          }
+        : {})}
+      style={{ width: "100%" }}
     />
   ),
   alert: (p) => (
@@ -836,20 +907,6 @@ export const RENDERERS = {
     </Card>
   ),
   checkbox: (p) => <InteractiveCheckbox {...p} />,
-  "data-table": (p) => (
-    <DataTable
-      columns={(p.columns as any) ?? [
-        { key: "name", title: "Component" },
-        { key: "category", title: "Type" },
-        { key: "status", title: "Status" },
-      ]}
-      data={(p.data as any) ?? [
-        { name: "Button", category: "Form", status: "Stable" },
-        { name: "Dialog", category: "Overlay", status: "Stable" },
-        { name: "Tabs", category: "Navigation", status: "Verified" },
-      ]}
-    />
-  ),
   dialog: (p) => <InteractiveDialog {...p} />,
   fab: (p) => (
     <View style={{ height: 60, width: "100%", position: "relative", justifyContent: "center", alignItems: "center" }}>
@@ -861,19 +918,7 @@ export const RENDERERS = {
       />
     </View>
   ),
-  "icon-button": (p) => (
-    <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-      <IconButton accessibilityLabel="Star action" variant="default" size="md">
-        <DemoText tone="inverse" style={{ fontSize: 16 }}>★</DemoText>
-      </IconButton>
-      <IconButton accessibilityLabel="Heart action" variant="primary" size="md">
-        <DemoText tone="onPrimary" style={{ fontSize: 16 }}>♥</DemoText>
-      </IconButton>
-      <IconButton accessibilityLabel="Outline action" variant="outline" size="md">
-        <DemoText style={{ fontSize: 16 }}>✦</DemoText>
-      </IconButton>
-    </View>
-  ),
+  "icon-button": () => <IconButtonDemo />,
   input: (p) => <InteractiveInput {...p} />,
   label: ({ children, ...p }) => (
     <View style={{ gap: 6, width: "100%" }}>

@@ -50,7 +50,19 @@ describe("nativra MCP server", () => {
   it("lists its tools", async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
-      ["nativra_add", "nativra_diff", "nativra_doctor", "nativra_info", "nativra_init", "nativra_list", "nativra_search", "nativra_update"]
+      [
+        "nativra_add",
+        "nativra_audit",
+        "nativra_diff",
+        "nativra_doctor",
+        "nativra_info",
+        "nativra_init",
+        "nativra_list",
+        "nativra_remove",
+        "nativra_rollback",
+        "nativra_search",
+        "nativra_update",
+      ]
     );
     expect(tools.find((t) => t.name === "nativra_search")?.annotations?.readOnlyHint).toBe(true);
   });
@@ -99,6 +111,25 @@ describe("nativra MCP server", () => {
     expect(r.body).toMatch(/item id/i);
   });
 
+  it("removes and rolls back, but never discards edits on rollback", async () => {
+    const cwd = project();
+    await call("nativra_init", { cwd });
+    await call("nativra_add", { items: ["use-disclosure"], installDependencies: false, cwd });
+    const file = join(cwd, "hooks/use-disclosure.ts");
+    expect((await call("nativra_remove", { items: ["use-disclosure"], cwd })).isError).toBe(false);
+    expect(existsSync(file)).toBe(false);
+    expect((await call("nativra_rollback", { item: "use-disclosure", cwd })).isError).toBe(false);
+    expect(existsSync(file)).toBe(true);
+
+    await call("nativra_add", { items: ["use-disclosure"], installDependencies: false, cwd });
+    writeFileSync(file, "// v1");
+    await call("nativra_add", { items: ["use-disclosure"], overwrite: true, installDependencies: false, cwd });
+    writeFileSync(file, "// my edit");
+    const r = await call("nativra_rollback", { item: "use-disclosure", force: true, cwd });
+    expect(r.isError).toBe(true);
+    expect(readFileSync(file, "utf8")).toBe("// my edit");
+  });
+
   it("rejects a relative cwd", async () => {
     const r = await call("nativra_search", { query: "badge", cwd: "relative/path" });
     expect(r.isError).toBe(true);
@@ -117,7 +148,7 @@ describe("nativra MCP server", () => {
     await stdio.connect(transport);
     try {
       const { tools } = await stdio.listTools();
-      expect(tools.length).toBe(8);
+      expect(tools.length).toBe(11);
     } finally {
       await stdio.close();
     }

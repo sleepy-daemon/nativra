@@ -1,10 +1,12 @@
 /** Nativra — PhoneInput (StyleSheet). Install: npx nativra-cli add phone-input */
 import React from "react";
-import { Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
-import { ChevronDown } from "lucide-react-native";
+import { StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
+import { ChevronDown, Globe } from "lucide-react-native";
 import { CountryPickerModal, type CountryPickerLabels } from "@/components/ui/CountryPicker";
 import { COUNTRIES, countryByCode, type Country } from "@/components/ui/countries";
 import { type ThemeColors, field, sp, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter, MotionView, Pressable } from "@/components/ui/Pressable";
+import { useShake } from "@/hooks/use-elastic";
 
 export interface PhoneInputProps extends Omit<TextInputProps, "value" | "onChangeText" | "style"> {
   label?: string;
@@ -85,8 +87,9 @@ export const PhoneInput = React.forwardRef<React.ComponentRef<typeof TextInput>,
     onChangeText(text.replace(/[^\d]/g, ""));
   };
 
+  const shake = useShake(error && (errorMessage || true));
   return (
-    <View style={[styles.wrap, style]}>
+    <MotionView style={[[styles.wrap, style], shake]}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
       <View style={[styles.field, field(c, focused), error && styles.error, disabled && styles.disabled]}>
         <Pressable
@@ -97,7 +100,7 @@ export const PhoneInput = React.forwardRef<React.ComponentRef<typeof TextInput>,
           accessibilityHint={labels.countryCodeHint}
           style={styles.country}
         >
-          <Text style={styles.flag}>{selected?.flag ?? "🌐"}</Text>
+          {selected ? <Text style={styles.flag}>{selected.flag}</Text> : <Globe size={ts(20)} color={c["muted-foreground"]} />}
           <Text style={styles.dial}>+{selected?.dial ?? ""}</Text>
           <ChevronDown size={ts(16)} color={c["muted-foreground"]} />
         </Pressable>
@@ -125,7 +128,7 @@ export const PhoneInput = React.forwardRef<React.ComponentRef<typeof TextInput>,
           {...rest}
         />
       </View>
-      {error && errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
+      {error && errorMessage ? <Enter from={-6}><Text accessibilityLiveRegion="polite" style={styles.errorText}>{errorMessage}</Text></Enter> : null}
       <CountryPickerModal
         visible={picking}
         onClose={() => setPicking(false)}
@@ -135,7 +138,7 @@ export const PhoneInput = React.forwardRef<React.ComponentRef<typeof TextInput>,
         labels={labels}
         showDialCode
       />
-    </View>
+    </MotionView>
   );
 });
 
@@ -145,11 +148,11 @@ const createStyles = (c: ThemeColors) =>
     label: { fontSize: ts(14), fontWeight: themeStyle.fontWeight.label, color: c.foreground },
     field: { flexDirection: "row", alignItems: "center", minHeight: themeStyle.control.height, borderRadius: themeStyle.radius.control },
     country: { flexDirection: "row", alignItems: "center", gap: sp(4), paddingLeft: sp(12), paddingRight: sp(8), alignSelf: "stretch" },
-    flag: { fontSize: ts(20) },
+    flag: { fontSize: ts(20), color: c.foreground },
     dial: { fontSize: ts(16), color: c.foreground, fontVariant: ["tabular-nums"] },
     divider: { width: StyleSheet.hairlineWidth, alignSelf: "stretch", marginVertical: sp(10), backgroundColor: c.border },
     input: { flex: 1, fontSize: ts(16), color: c.foreground, paddingHorizontal: sp(12), paddingVertical: sp(10) },
     error: { borderColor: c.destructive, borderWidth: Math.max(themeStyle.borderWidth, 1) },
-    errorText: { fontSize: ts(12), color: c.destructive },
+    errorText: { fontSize: ts(14), color: c.destructive },
     disabled: { opacity: 0.5 },
   });

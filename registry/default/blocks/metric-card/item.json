@@ -4,7 +4,7 @@
   "description": "Ready-to-use mobile analytics KPI stat card with positive/negative trend badges.",
   "type": "block",
   "status": "stable",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,22 +26,11 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "card",
-      "registry": "default"
-    },
-    {
-      "id": "badge",
-      "registry": "default"
-    },
-    {
-      "id": "text",
-      "registry": "default"
-    },
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "card", "registry": "default" },
+    { "id": "badge", "registry": "default" },
+    { "id": "text", "registry": "default" },
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": [

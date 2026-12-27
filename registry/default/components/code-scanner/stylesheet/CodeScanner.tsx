@@ -1,10 +1,12 @@
 /** Nativra — CodeScanner (StyleSheet). Install: npx nativra-cli add code-scanner */
 import React from "react";
-import { Linking, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Linking, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { CameraView, useCameraPermissions, type BarcodeScanningResult, type BarcodeType } from "expo-camera";
 import { Camera, Flashlight, FlashlightOff } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
-import { type ThemeColors, alpha, pressedStyle, scrim, sp, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { type ThemeColors, alpha, scrim, sp, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { MotionView, Pressable } from "@/components/ui/Pressable";
+import { useLoop } from "@/hooks/use-elastic";
 
 export interface ScanResult {
   /** "qr", "ean13", "code128", … */
@@ -83,6 +85,7 @@ export function CodeScanner({ onScan, barcodeTypes = ["qr"], paused = false, hin
     onScan({ type: result.type, data: result.data });
   };
 
+  const sweep = useLoop(!paused, 1400);
   if (!permission) {
     // Permission status is still loading.
     return <View style={[styles.box, style]} />;
@@ -130,6 +133,15 @@ export function CodeScanner({ onScan, barcodeTypes = ["qr"], paused = false, hin
             <View style={[styles.corner, styles.tr]} />
             <View style={[styles.corner, styles.bl]} />
             <View style={[styles.corner, styles.br]} />
+            {/* Sweeps up and down while it looks for a code. */}
+            {paused ? null : (
+              <MotionView
+                style={[
+                  styles.sweep,
+                  { transform: [{ translateY: sweep.interpolate({ inputRange: [0, 1], outputRange: [0, FRAME - 26] }) }] },
+                ]}
+              />
+            )}
           </View>
           <View style={styles.shade} />
         </View>
@@ -145,7 +157,7 @@ export function CodeScanner({ onScan, barcodeTypes = ["qr"], paused = false, hin
         accessibilityLabel={labels.flashlight}
         accessibilityState={{ checked: torch }} aria-checked={torch}
         hitSlop={8}
-        style={({ pressed }) => [styles.torch, torch && styles.torchOn, pressedStyle(pressed)]}
+        style={[styles.torch, torch && styles.torchOn]}
       >
         {torch ? <Flashlight size={ts(20)} color={c["primary-foreground"]} /> : <FlashlightOff size={ts(20)} color={c.foreground} />}
       </Pressable>
@@ -167,6 +179,7 @@ const createStyles = (c: ThemeColors) => {
     frame: { width: FRAME, height: FRAME },
     bottom: { alignItems: "center", paddingTop: sp(16) },
     hint: { fontSize: ts(14), color: onScrim(c), fontWeight: themeStyle.fontWeight.label },
+    sweep: { position: "absolute", top: 12, left: 16, right: 16, height: 2, borderRadius: 1, backgroundColor: c.primary },
     corner: { position: "absolute", width: len, height: len, borderColor: c.primary },
     tl: { top: 0, left: 0, borderTopWidth: edge, borderLeftWidth: edge, borderTopLeftRadius: themeStyle.radius.small },
     tr: { top: 0, right: 0, borderTopWidth: edge, borderRightWidth: edge, borderTopRightRadius: themeStyle.radius.small },

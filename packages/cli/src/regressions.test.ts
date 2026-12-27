@@ -64,6 +64,22 @@ describe("exit codes", () => {
     expect(reg(cwd, "update", "does-not-exist").status).not.toBe(0);
   });
 
+  it("update keeps an installed item its registry dropped, but still fails when a dependency is missing", () => {
+    const cwd = project();
+    const mirror = mkdtempSync(join(tmpdir(), "nativra-mirror-"));
+    dirs.push(mirror);
+    cpSync(REGISTRY, mirror, { recursive: true });
+    expect(cli(cwd, "add", "card", "--yes", "--no-install", "--registry", mirror).status).toBe(0);
+    rmSync(join(mirror, "items/card.json"));
+    expect(cli(cwd, "update", "--registry", mirror).status).not.toBe(0); // still listed: a broken registry
+    const manifest = JSON.parse(readFileSync(join(mirror, "registry.json"), "utf8")) as { items: Array<{ id: string }> };
+    writeFileSync(join(mirror, "registry.json"), JSON.stringify({ ...manifest, items: manifest.items.filter((i) => i.id !== "card") }));
+    const r = cli(cwd, "update", "--check", "--registry", mirror);
+    expect(r.out).toContain("card: no longer in the registry; your copy is kept");
+    expect(r.status).toBe(0);
+    expect(existsSync(join(cwd, "components/ui/Card.tsx"))).toBe(true);
+  });
+
   it("theme add reports an unknown theme without a stack trace", () => {
     const cwd = project();
     const r = reg(cwd, "theme", "add", "does-not-exist");
@@ -189,6 +205,86 @@ describe("backups and rollback", () => {
       await expect(discardBackup(cwd, bad)).rejects.toThrow();
     }
     expect(existsSync(join(backupDirFor(cwd, "button"), older.split("/")[1]!))).toBe(true);
+  });
+
+  it("createBackup with maxSnapshots prunes oldest snapshots, keeping newest", async () => {
+    const cwd = project();
+    const file = join(cwd, "a.tsx");
+    writeFileSync(file, "// a");
+    const ids: string[] = [];
+    // Five snapshots, keep two: the three oldest must be gone, the two newest must survive.
+    for (let i = 0; i < 5; i++) {
+      ids.push(await createBackup(cwd, "button", [{ destPath: file, exists: true }], undefined, 2));
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    const dir = backupDirFor(cwd, "button");
+    const remaining = readdirSync(dir).filter((n) => /^\d{13}-[a-z0-9]{6}$/.test(n)).sort();
+    expect(remaining).toHaveLength(2);
+    expect(remaining).toEqual(ids.slice(3).map((id) => id.split("/")[1]));
+  });
+
+  it("says how many old backups a new one pushed out", () => {
+    const cwd = project();
+    const file = join(cwd, "hooks/use-disclosure.ts");
+    reg(cwd, "add", "use-disclosure", "--yes", "--no-install");
+    const config = JSON.parse(readFileSync(join(cwd, "nativra.json"), "utf8"));
+    writeFileSync(join(cwd, "nativra.json"), JSON.stringify({ ...config, maxBackupsPerItem: 1 }));
+    const overwrite = () => {
+      writeFileSync(file, "// mine");
+      return reg(cwd, "add", "use-disclosure", "--yes", "--overwrite", "--no-install").out;
+    };
+    expect(overwrite()).not.toContain("old backup");
+    expect(overwrite()).toContain('Removed 1 old backup(s) of "use-disclosure"');
+  });
+
+  it("backups list shows what rollback restores next, newest first", () => {
+    const cwd = project();
+    expect(cli(cwd, "backups", "list").out).toContain("No backups");
+    reg(cwd, "add", "use-disclosure", "--yes", "--no-install");
+    cli(cwd, "remove", "use-disclosure", "--yes");
+    mkdirSync(join(cwd, ".nativra/backups/use-disclosure/1000000000000-aaaaaa"));
+    const list = JSON.parse(cli(cwd, "backups", "list", "use-disclosure", "--json").out);
+    expect(list).toHaveLength(2);
+    expect(list[0]).toMatchObject({ id: "use-disclosure", restores: ["hooks/use-disclosure.ts"], removes: [] });
+    expect(list[1].unreadable).toBe(true);
+  });
+
+  it("remove and rollback accept <registry>/<id>, and refuse the wrong registry", () => {
+    const cwd = project();
+    cli(cwd, "registry", "add", "acme", REGISTRY);
+    expect(cli(cwd, "add", "acme/use-disclosure", "--yes", "--no-install").status).toBe(0);
+    const file = join(cwd, "hooks/use-disclosure.ts");
+    expect(cli(cwd, "remove", "other/use-disclosure", "--yes").status).toBe(1);
+    expect(existsSync(file)).toBe(true);
+    expect(cli(cwd, "remove", "acme/use-disclosure", "--yes").status).toBe(0);
+    expect(existsSync(file)).toBe(false);
+    expect(cli(cwd, "rollback", "other/use-disclosure").status).toBe(1);
+    expect(cli(cwd, "rollback", "acme/use-disclosure").status).toBe(0);
+    expect(existsSync(file)).toBe(true);
+  });
+
+  it("add and doctor warn about npm packages older than an item needs", () => {
+    const deps = { expo: "~52.0.0", "react-native": "0.76.0", "react-native-gesture-handler": "~2.10.0", "react-native-reanimated": "~3.16.1" };
+    const cwd = project({ pkg: { name: "t", dependencies: deps } });
+    // Both names point at the local registry, so the item's dependencies don't come from the live site.
+    const config = JSON.parse(readFileSync(join(cwd, "nativra.json"), "utf8")) as Record<string, unknown>;
+    writeFileSync(join(cwd, "nativra.json"), JSON.stringify({ ...config, registries: [{ name: "default", url: REGISTRY }, { name: "acme", url: REGISTRY }] }));
+    const added = cli(cwd, "add", "acme/bottom-sheet", "--yes", "--no-install");
+    expect(added.out).toContain("bottom-sheet needs react-native-gesture-handler >=2.16.1; this project has ~2.10.0");
+    expect(added.out).not.toContain("needs react-native-reanimated");
+    expect(cli(cwd, "doctor").out).toContain("react-native-gesture-handler ~2.10.0 (needs >=2.16.1)");
+    // The installed version wins over the range in package.json.
+    mkdirSync(join(cwd, "node_modules/react-native-gesture-handler"), { recursive: true });
+    writeFileSync(join(cwd, "node_modules/react-native-gesture-handler/package.json"), '{"version":"2.20.2"}');
+    expect(cli(cwd, "doctor").out).not.toContain("npm dependency versions");
+  });
+
+  it("search --json --docs only fetches docs for the first matches", () => {
+    const cwd = project();
+    const { out } = reg(cwd, "search", "a", "--json", "--docs");
+    const hits = JSON.parse(out.slice(out.indexOf("["), out.lastIndexOf("]") + 1)) as Array<{ docs?: string }>;
+    expect(hits.length).toBeGreaterThan(10);
+    expect(hits.filter((h) => "docs" in h)).toHaveLength(10);
   });
 
   it("remove of an unknown item exits non-zero", () => {
@@ -479,53 +575,48 @@ describe("styles", () => {
     expect(Object.keys(lockOf(cwd).items)).toContain("soft");
   });
 
-  it("installs the style chosen at init instead of the default", () => {
-    const cwd = mkdtempSync(join(tmpdir(), "nativra-reg-"));
-    dirs.push(cwd);
-    writeFileSync(join(cwd, "package.json"), JSON.stringify({ name: "t", dependencies: { expo: "~52.0.0", "react-native": "0.76.0" } }));
-    expect(cli(cwd, "init", "--yes", "--style", "ios").status).toBe(0);
-    expect(JSON.parse(readFileSync(join(cwd, "nativra.json"), "utf8")).style).toBe("ios");
-    expect(reg(cwd, "add", "badge", "--yes", "--no-install").status).toBe(0);
-    expect(styleFile(cwd)).toContain('id: "ios"');
-    expect(Object.keys(lockOf(cwd).items)).not.toContain("soft");
-  });
-
-  it("init rejects an unknown style", () => {
-    const cwd = mkdtempSync(join(tmpdir(), "nativra-reg-"));
-    dirs.push(cwd);
-    writeFileSync(join(cwd, "package.json"), "{}");
-    const r = cli(cwd, "init", "--yes", "--style", "neon");
-    expect(r.status).toBe(1);
-    expect(r.out).toContain("Unknown style");
-  });
-
-  it("style add switches style.ts, remembers it, and rewrites the NativeWind classes", () => {
+  it("has one style: no picker, no style command, old styles not listed", () => {
     const cwd = project();
+    expect(JSON.parse(readFileSync(join(cwd, "nativra.json"), "utf8"))).not.toHaveProperty("style");
+    expect(cli(cwd, "init", "--yes", "--force", "--style", "ios").status).not.toBe(0);
+    expect(reg(cwd, "style", "add", "ios").status).not.toBe(0);
+    const ids = (JSON.parse(reg(cwd, "list", "--json").out) as Array<{ id: string }>).map((i) => i.id);
+    expect(ids).toContain("button");
+    expect(ids).not.toContain("crisp");
+  });
+
+  /** A project from before 0.5 that had picked "crisp", with the CSS that version wrote. */
+  function crispProject() {
+    const cwd = project();
+    const config = join(cwd, "nativra.json");
+    writeFileSync(config, JSON.stringify({ ...JSON.parse(readFileSync(config, "utf8")), style: "crisp" }));
     writeFileSync(join(cwd, "global.css"), "@tailwind base;\n");
     expect(reg(cwd, "add", "badge", "--yes", "--no-install").status).toBe(0);
-    expect(readFileSync(join(cwd, "global.css"), "utf8")).toContain("/* style: soft */");
+    const css = readFileSync(join(cwd, "global.css"), "utf8");
+    writeFileSync(join(cwd, "global.css"), css.replace(/\/\* classes: \d+ \*\/\n?/, ""));
+    return cwd;
+  }
 
-    const r = reg(cwd, "style", "add", "crisp");
-    expect(r.status).toBe(0);
+  it("a project on a retired style keeps it through add and update", () => {
+    const cwd = crispProject();
     expect(styleFile(cwd)).toContain('id: "crisp"');
-    expect(JSON.parse(readFileSync(join(cwd, "nativra.json"), "utf8")).style).toBe("crisp");
+    expect(reg(cwd, "add", "card", "--yes", "--no-install").status).toBe(0);
     const css = readFileSync(join(cwd, "global.css"), "utf8");
     expect(css).toContain("/* style: crisp */");
-    expect(css).toContain(".type-base {");
-    expect(css).toContain(".surface {");
-    expect(Object.keys(lockOf(cwd).items)).toContain("crisp");
-    expect(Object.keys(lockOf(cwd).items)).not.toContain("soft");
-
-    // Components added later keep the chosen style.
-    expect(reg(cwd, "add", "card", "--yes", "--overwrite", "--no-install").out).toContain("Kept installed style");
+    expect(css).toContain("/* classes: 2 */"); // refreshed: components need the current classes
+    expect(reg(cwd, "update").status).toBe(0);
     expect(styleFile(cwd)).toContain('id: "crisp"');
+    expect(Object.keys(lockOf(cwd).items)).not.toContain("soft");
   });
 
-  it("style add rejects items that aren't styles", () => {
-    const cwd = project();
-    const r = reg(cwd, "style", "add", "button");
-    expect(r.status).toBe(1);
-    expect(r.out).toContain("not a style");
+  it("add soft --overwrite moves an older project to Nativra's style", () => {
+    const cwd = crispProject();
+    expect(reg(cwd, "add", "soft", "--yes", "--overwrite", "--no-install").status).toBe(0);
+    expect(styleFile(cwd)).toContain('id: "soft"');
+    expect(JSON.parse(readFileSync(join(cwd, "nativra.json"), "utf8"))).not.toHaveProperty("style");
+    expect(readFileSync(join(cwd, "global.css"), "utf8")).toContain("/* style: soft */");
+    expect(reg(cwd, "add", "card", "--yes", "--no-install").status).toBe(0);
+    expect(styleFile(cwd)).toContain('id: "soft"');
   });
 
   it("remove refuses to delete the active style while components need it", () => {

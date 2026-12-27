@@ -1,6 +1,6 @@
 /**
  * Nativra — RatingStars (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios, web
  *
@@ -8,8 +8,10 @@
  * Install: npx nativra-cli add rating-stars
  */
 import React from "react";
-import { View, Text, Pressable, StyleSheet, type ViewProps } from "react-native";
+import { View, StyleSheet, type ViewProps } from "react-native";
+import { Star as StarIcon, StarHalf } from "lucide-react-native";
 import { useThemeColors, sp } from "@/hooks/use-theme-colors";
+import { Enter, Pop, Pressable } from "@/components/ui/Pressable";
 
 export interface RatingStarsProps extends ViewProps {
   rating: number;
@@ -17,6 +19,15 @@ export interface RatingStarsProps extends ViewProps {
   size?: "sm" | "md" | "lg";
   readOnly?: boolean;
   onRatingChange?: (rating: number) => void;
+}
+
+/** Bounces once when the star fills. */
+function Star({ filled, order, children }: { filled: boolean; order: number; children: React.ReactNode }) {
+  return (
+    <Enter order={order}>
+      <Pop value={filled}>{children}</Pop>
+    </Enter>
+  );
 }
 
 export function RatingStars({
@@ -28,31 +39,32 @@ export function RatingStars({
   style,
   ...props
 }: RatingStarsProps) {
-  const palette = useThemeColors();
   const c = useThemeColors();
-  const fontSize = size === "sm" ? 18 : size === "lg" ? 30 : 22;
+  const iconSize = size === "sm" ? 18 : size === "lg" ? 32 : 24;
 
   return (
     <View
-      accessibilityRole="radiogroup"
+      // Read-only: one image to screen readers. Otherwise each star is a choice.
+      accessible={readOnly}
+      accessibilityRole={readOnly ? "image" : "radiogroup"}
       accessibilityLabel={`Rating: ${rating} out of ${maxStars} stars`}
-      style={[styles.container, style]}
+      style={[styles.container, readOnly && styles.readOnly, style]}
       {...props}
     >
       {Array.from({ length: maxStars }).map((_, index) => {
         const starValue = index + 1;
         const isFilled = rating >= starValue;
+        const isHalf = !isFilled && rating >= starValue - 0.5;
 
         const starElement = (
-          <Text
-            style={{
-              fontSize,
-              color: isFilled ? c.warning : c["muted-foreground"],
-              lineHeight: fontSize + 2,
-            }}
-          >
-            {isFilled ? "★" : "☆"}
-          </Text>
+          <Star filled={isFilled} order={index}>
+            <StarIcon size={iconSize} color={isFilled ? c.warning : c["muted-foreground"]} fill={isFilled ? c.warning : "none"} />
+            {isHalf ? (
+              <View style={styles.half}>
+                <StarHalf size={iconSize} color={c.warning} fill={c.warning} />
+              </View>
+            ) : null}
+          </Star>
         );
 
         if (readOnly) {
@@ -66,12 +78,11 @@ export function RatingStars({
         return (
           <Pressable
             key={starValue}
-            accessibilityRole="button"
+            accessibilityRole="radio"
             accessibilityLabel={`Rate ${starValue} of ${maxStars} stars`}
-            accessibilityState={{ selected: isFilled }} aria-selected={isFilled}
+            accessibilityState={{ checked: rating === starValue }} aria-checked={rating === starValue}
             onPress={() => onRatingChange?.(starValue)}
             style={styles.starButton}
-            hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
           >
             {starElement}
           </Pressable>
@@ -85,9 +96,9 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    gap: sp(4),
   },
-  starButton: {
-    padding: sp(4),
-  },
+  readOnly: { gap: sp(2) },
+  // 44pt touch targets that shrink when a long scale has to fit.
+  starButton: { width: 44, height: 44, flexShrink: 1, alignItems: "center", justifyContent: "center" },
+  half: { position: "absolute", top: 0, left: 0 },
 });

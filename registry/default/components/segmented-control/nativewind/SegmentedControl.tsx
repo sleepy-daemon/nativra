@@ -1,21 +1,22 @@
 /**
  * Nativra — SegmentedControl (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
  * Copy this file into your project. You own this code.
  * Install: npx nativra-cli add segmented-control
  */
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
-  Pressable,
-  Animated,
   type LayoutChangeEvent,
   type ViewProps,
 } from "react-native";
+import { sp } from "@/hooks/use-theme-colors";
+import { useTravel } from "@/hooks/use-elastic";
+import { MotionView, Pressable } from "@/components/ui/Pressable";
 
 export interface SegmentedControlOption {
   value: string;
@@ -58,60 +59,38 @@ export function SegmentedControl({
   );
 
   const [containerWidth, setContainerWidth] = useState(0);
-  const animatedIndex = useRef(new Animated.Value(activeIndex)).current;
-
-  useEffect(() => {
-    Animated.spring(animatedIndex, {
-      toValue: activeIndex,
-      damping: 22,
-      stiffness: 240,
-      mass: 0.8,
-      useNativeDriver: true,
-    }).start();
-  }, [activeIndex, animatedIndex]);
 
   const handleLayout = (e: LayoutChangeEvent) => {
     const w = e.nativeEvent.layout.width;
     if (w > 0) setContainerWidth(w);
   };
 
-  const padding = 4;
+  const padding = sp(4);
   const count = options.length || 1;
   const availableWidth = Math.max(0, containerWidth - padding * 2);
   const itemWidth = availableWidth / count;
 
   const heightClass =
-    size === "sm" ? "h-9" : size === "lg" ? "h-13" : "h-11";
+    size === "sm" ? "h-9" : size === "lg" ? "h-[52px]" : "h-11";
   const textClass =
-    size === "sm" ? "type-xs" : size === "lg" ? "type-base weight-label" : "type-sm font-medium";
+    size === "sm" ? "type-sm" : size === "lg" ? "type-base weight-label" : "type-sm weight-label";
 
-  const translateX = animatedIndex.interpolate({
-    inputRange: options.map((_, i) => i),
-    outputRange: options.map((_, i) => i * itemWidth),
-    extrapolate: "clamp",
-  });
+  const travel = useTravel(activeIndex * itemWidth, itemWidth);
 
   return (
     <View
       onLayout={handleLayout}
       accessibilityRole="tablist"
-      className={`relative w-full flex-row items-center rounded-control bg-muted sp-p-1 border border-border ${heightClass} ${
+      className={`relative w-full flex-row items-center rounded-control bg-muted sp-p-1 ${heightClass} ${
         disabled ? "opacity-50" : ""
       } ${className}`.trim()}
       style={style}
       {...props}
     >
       {containerWidth > 0 && count > 0 && (
-        <Animated.View
-          style={{
-            position: "absolute",
-            top: padding,
-            bottom: padding,
-            left: padding,
-            width: itemWidth,
-            transform: [{ translateX }],
-          }}
-          className="rounded-small bg-background shadow-sm"
+        <MotionView
+          className="rounded-control bg-background"
+          style={[{ position: "absolute", top: padding, bottom: padding, left: padding, width: itemWidth }, travel]}
         />
       )}
 
@@ -127,11 +106,12 @@ export function SegmentedControl({
             accessibilityLabel={option.label}
             disabled={isItemDisabled}
             onPress={() => onValueChange(option.value)}
-            className="flex-1 z-10 h-full flex-row items-center justify-center sp-gap-1.5 sp-px-2 active:opacity-80"
+            hitSlop={size === "sm" ? { top: 8, bottom: 8 } : { top: 4, bottom: 4 }}
+            className="flex-1 z-10 h-full flex-row items-center justify-center sp-gap-1.5 sp-px-2"
           >
             {option.icon && <View>{option.icon}</View>}
             <Text
-              className={`${textClass} transition-colors ${
+              className={`${textClass} ${
                 isSelected
                   ? "text-foreground weight-label"
                   : "text-muted-foreground"
@@ -142,16 +122,16 @@ export function SegmentedControl({
             </Text>
             {option.badge !== undefined && (
               <View
-                className={`ml-1 rounded-full sp-px-1.5 py-0.2 ${
+                className={`ml-1 rounded-full sp-px-1.5 py-px ${
                   isSelected
-                    ? "bg-foreground text-background"
-                    : "bg-muted"
+                    ? "bg-muted"
+                    : "bg-background"
                 }`}
               >
                 <Text
                   className={`type-2xs weight-title ${
                     isSelected
-                      ? "text-background"
+                      ? "text-foreground"
                       : "text-muted-foreground"
                   }`}
                 >

@@ -1,6 +1,6 @@
 /**
  * Nativra — Booking Flow Template (NativeWind)
- * @version 0.1.0
+ * @version 0.2.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,7 +8,7 @@
  * Install: npx nativra-cli add booking-flow
  */
 import React from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { CalendarCheck, ChevronLeft } from "lucide-react-native";
 import { SafeArea } from "./SafeArea";
 import { Button } from "./Button";
@@ -20,6 +20,7 @@ import { PhoneInput, toE164 } from "./PhoneInput";
 import { Progress } from "./Progress";
 import { Textarea } from "./Textarea";
 import { ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter, Pressable } from "@/components/ui/Pressable";
 
 export interface BookingService {
   name: string;
@@ -132,18 +133,18 @@ export function BookingFlow({
     return (
       <SafeArea className="flex-1 bg-background">
         <View className="flex-1 items-center justify-center p-6 sp-gap-3">
-          <View className="h-20 w-20 rounded-full items-center justify-center bg-primary/10 mb-2">
+          <Enter order={0} className="h-20 w-20 rounded-full items-center justify-center bg-primary/10 mb-2">
             <CalendarCheck size={ts(36)} color={palette.primary} />
-          </View>
-          <Text accessibilityRole="header" className="type-2xl weight-title text-foreground">
+          </Enter>
+          <Enter order={1}><Text accessibilityRole="header" className="type-2xl weight-title text-foreground">
             You're booked
-          </Text>
-          <Text className="type-base text-muted-foreground text-center mb-4">
+          </Text></Enter>
+          <Enter order={2}><Text className="type-base text-muted-foreground text-center mb-4">
             {service.name} on {whenLabel}. We'll text {e164} a reminder.
-          </Text>
-          <Button variant="primary" size="lg" onPress={onDone} className="self-stretch">
+          </Text></Enter>
+          <Enter order={3}><Button variant="primary" size="lg" onPress={onDone} className="self-stretch">
             Done
-          </Button>
+          </Button></Enter>
         </View>
       </SafeArea>
     );
@@ -154,7 +155,7 @@ export function BookingFlow({
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View className="flex-row items-center justify-between px-3 py-2.5">
           {step > 0 ? (
-            <Pressable onPress={() => setStep(step - 1)} accessibilityRole="button" accessibilityLabel="Back" hitSlop={8} className="active:opacity-70">
+            <Pressable onPress={() => setStep(step - 1)} accessibilityRole="button" accessibilityLabel="Back" hitSlop={8}>
               <ChevronLeft size={ts(24)} color={palette.foreground} />
             </Pressable>
           ) : (
@@ -165,28 +166,30 @@ export function BookingFlow({
           </Text>
           <View style={{ width: ts(24) }} />
         </View>
-        <Progress value={((step + 1) / STEPS.length) * 100} className="mx-4" />
+        <View className="px-4">
+          <Progress value={((step + 1) / STEPS.length) * 100} />
+        </View>
 
-        <ScrollView contentContainerClassName="p-4 sp-gap-3" keyboardShouldPersistTaps="handled">
-          <Text accessibilityRole="header" className="type-2xl weight-title text-foreground">
+        <ScrollView key={step} contentContainerClassName="p-4 sp-gap-3" keyboardShouldPersistTaps="handled">
+          <Enter order={0}><Text accessibilityRole="header" className="type-2xl weight-title text-foreground">
             {step === 0 ? "Pick a time" : step === 1 ? "Your details" : "Check and confirm"}
-          </Text>
-          <Text className="type-sm text-muted-foreground mb-2">
+          </Text></Enter>
+          <Enter order={1}><Text className="type-sm text-muted-foreground mb-2">
             {service.name} · {service.duration} min · {service.price}
-          </Text>
+          </Text></Enter>
 
           {step === 0 ? (
             <>
-              <DatePicker label="Date" value={date} onChange={setDate} minDate={todayIso()} {...(locale ? { locale } : {})} />
-              <Text className="type-sm weight-label text-foreground mt-2">Available times</Text>
+              <Enter order={2}><DatePicker label="Date" value={date} onChange={setDate} minDate={todayIso()} {...(locale ? { locale } : {})} /></Enter>
+              <Enter order={3}><Text className="type-sm weight-label text-foreground mt-2">Available times</Text></Enter>
               {slots === null ? (
-                <Text className="type-sm text-muted-foreground">Loading times…</Text>
+                <Enter order={4}><Text className="type-sm text-muted-foreground">Loading times…</Text></Enter>
               ) : slots.length === 0 ? (
-                <Text className="type-sm text-muted-foreground">No free times this day. Try another date.</Text>
+                <Enter order={4}><Text className="type-sm text-muted-foreground">No free times this day. Try another date.</Text></Enter>
               ) : (
                 <View className="flex-row flex-wrap sp-gap-2" accessibilityRole="radiogroup" accessibilityLabel="Available times">
-                  {slots.map((s) => (
-                    <Chip key={s} label={s} selected={s === time} onPress={() => setTime(s)} accessibilityRole="radio" accessibilityState={{ checked: s === time }} aria-checked={s === time} />
+                  {slots.map((s, i) => (
+                    <Enter key={s} order={4 + i}><Chip  label={s} selected={s === time} onPress={() => setTime(s)} accessibilityRole="radio" accessibilityState={{ checked: s === time }} aria-checked={s === time} /></Enter>
                   ))}
                 </View>
               )}
@@ -195,8 +198,8 @@ export function BookingFlow({
 
           {step === 1 ? (
             <View className="sp-gap-4">
-              <Input label="Full name" value={name} onChangeText={setName} autoComplete="name" textContentType="name" error={triedDetails && !name.trim()} errorMessage="Enter your name" />
-              <PhoneInput
+              <Enter order={7}><Input label="Full name" value={name} onChangeText={setName} autoComplete="name" textContentType="name" error={triedDetails && !name.trim()} errorMessage="Enter your name" /></Enter>
+              <Enter order={8}><PhoneInput
                 label="Mobile number"
                 country={country}
                 onCountryChange={(x) => setCountry(x.code)}
@@ -204,13 +207,13 @@ export function BookingFlow({
                 onChangeText={setPhone}
                 error={triedDetails && e164.length < 8}
                 errorMessage="Enter a phone number for the reminder"
-              />
-              <Textarea label="Notes (optional)" value={notes} onChangeText={setNotes} rows={3} placeholder="Anything we should know?" />
+              /></Enter>
+              <Enter order={9}><Textarea label="Notes (optional)" value={notes} onChangeText={setNotes} rows={3} placeholder="Anything we should know?" /></Enter>
             </View>
           ) : null}
 
           {step === 2 ? (
-            <Card padding="lg" className="sp-gap-3">
+            <Card order={10} padding="lg" className="sp-gap-3">
               {[
                 ["Service", `${service.name} (${service.duration} min)`],
                 ["When", whenLabel],

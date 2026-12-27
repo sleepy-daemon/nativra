@@ -1,6 +1,6 @@
 # TimePicker
 
-An inline time picker with snap-scrolling hour and minute columns, plus AM/PM on 12-hour devices. It's the companion to [DatePicker](/docs/components/date-picker), and its value is a plain 24-hour `"HH:mm"` string, so it never shifts through time zones.
+A time picker with five layouts: a wheel, a field, a grid of slots, a stepper and a clock dial. It's the companion to [DatePicker](/docs/components/date-picker), and its value is a plain 24-hour `"HH:mm"` string, so it never shifts through time zones.
 
 ## Usage
 
@@ -13,30 +13,49 @@ export function Example() {
 }
 ```
 
+## Layouts
+
+| layout | Use it for |
+|--------|------------|
+| wheel | Any time, always visible. Snap-scrolling hour and minute columns |
+| field | A form. The wheel opens below the field |
+| slots | Appointments. A grid of the times in `slots`; leave taken ones out |
+| stepper | Small changes, such as an alarm. Up and down buttons |
+| clock | Any time, with one tap for the hour and one for the minute |
+
+```tsx
+<TimePicker layout="slots" label="Choose a time" slots={["09:00", "09:30", "11:00", "14:30"]} value={time} onChange={setTime} />
+<TimePicker layout="clock" label="Reminder" value={time} onChange={setTime} />
+```
+
+With `value=""` nothing is chosen: the field shows a placeholder and no slot is marked. The wheel, stepper and clock then start at `defaultValue`.
+
 Combine it with a DatePicker value as `${date}T${time}`.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| layout | "wheel" \| "field" \| "slots" \| "stepper" \| "clock" | "wheel" | See above |
+| slots | string[] | every half hour, 09:00–17:00 | The times the slots layout offers |
 | label | string | — | Label above the picker |
 | value | string | — | Controlled value, 24-hour "HH:mm" |
 | defaultValue | string | "09:00" | Starting value when uncontrolled |
 | onChange | (time: string) => void | — | Called with "HH:mm" |
-| minuteStep | number | 5 | Minutes between options; a value off the step is still listed |
+| minuteStep | number | 5 | Minutes between options; a value off the step is still listed. The clock shows multiples of 5 |
 | hourCycle | 12 \| 24 | device locale | 12 adds an AM/PM column |
 | disabled | boolean | false | Dims and locks the picker |
 
 ## Accessibility
 
-- Each column is one adjustable control ("Hour", "Minute", "AM or PM"): swipe up or down with VoiceOver or TalkBack to change it
+- Each wheel column and stepper is one adjustable control ("Hour", "Minute", "AM or PM"): swipe up or down with VoiceOver or TalkBack to change it
 - The current value is announced as text, e.g. "Hour, 6"
 
 ## Labels
 
 Every piece of text the TimePicker shows or reads to screen readers is in `labels`. Pass only the ones you translate; the rest stay English. Placeholders in braces are filled in.
 
-Keys: hour, minute, period, am, pm.
+Keys: hour, minute, period, am, pm, placeholder.
 
 ```tsx
 <TimePicker labels={{ hour: "Jam", minute: "Menit" }} hourCycle={24} … />

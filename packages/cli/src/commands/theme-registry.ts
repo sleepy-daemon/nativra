@@ -16,11 +16,10 @@ import {
   recordLockEntry,
   renderFile,
   toLockKey,
-  upstreamHashes,
   writeInstalledFile,
   writeLock,
 } from "../install.js";
-import { applyThemeCss, installedStyleId, installedThemeId } from "../theme-css.js";
+import { applyThemeCss, installedStyleId } from "../theme-css.js";
 import { listAllItems, printable, readLockOrExit } from "./shared.js";
 
 async function requireConfig(cwd: string) {
@@ -116,7 +115,7 @@ export function registerThemeCommand(program: Command) {
             // "rose"), so `nativra rollback zinc` restores both the file and its tracking.
             const owner = lockOwnerOf(lock, toLockKey(options.cwd, dest)) ?? id;
             try {
-              await createBackup(options.cwd, owner, [{ destPath: dest, exists: true }], lock.items[owner]);
+              await createBackup(options.cwd, owner, [{ destPath: dest, exists: true }], lock.items[owner], config.maxBackupsPerItem);
             } catch (err) {
               console.error(chalk.red(`\n✗ Could not back up ${dest}: ${(err as Error).message}. Nothing was written.\n`));
               process.exit(1);
@@ -151,82 +150,6 @@ export function registerThemeCommand(program: Command) {
         }
       }
     );
-}
-
-export function registerStyleCommand(program: Command) {
-  const style = program.command("style").description("Manage the UI style (shape, type, density, surfaces)");
-
-  style
-    .command("list")
-    .description("List available styles")
-    .option("--cwd <dir>", "Project root directory", process.cwd())
-    .option("--registry <url>", "Override registry location")
-    .action(async (options: { cwd: string; registry?: string }) => {
-      const config = await loadConfigOrDefault(options.cwd);
-      const items = (await listAllItems(createClient(config, options.registry, options.cwd))).filter((i) => i.type === "style");
-      if (items.length === 0) console.log(chalk.yellow("\nNo styles found.\n"));
-      for (const i of items) console.log(`  ${chalk.cyan(printable(i.ref).padEnd(16))} ${printable(i.description)}`);
-    });
-
-  style
-    .command("add <id>")
-    .description("Install a style into style.ts, replacing the current one (a backup is kept)")
-    .option("--cwd <dir>", "Project root directory", process.cwd())
-    .option("--registry <url>", "Override registry location")
-    .action(async (ref: string, options: { cwd: string; registry?: string }) => {
-      const config = await requireConfig(options.cwd);
-      const { registry, id } = parseItemRef(ref);
-      let item;
-      try {
-        item = await createClient(config, options.registry, options.cwd).getItem(id, registry);
-      } catch (err) {
-        console.error(chalk.red(`\n✗ Could not load style "${printable(ref)}": ${printable((err as Error).message)}\n`));
-        process.exit(1);
-      }
-      if (item.type !== "style") {
-        console.error(chalk.red(`\n✗ "${printable(ref)}" is a ${item.type}, not a style. See: nativra style list\n`));
-        process.exit(1);
-      }
-
-      const lock = await readLockOrExit(options.cwd);
-      const writes: Record<string, string> = {};
-      let previous: string | undefined;
-      for (const file of filesForTarget(item, config)) {
-        const dest = destPathFor(options.cwd, item, file, config);
-        try {
-          // Safety check comes first so a symlinked dest fails before `createBackup` would
-          // otherwise follow the symlink reading its content into `.nativra/backups/`.
-          await assertSafeWriteTarget(options.cwd, dest);
-          if (await fileExists(dest)) {
-            // Switching styles is the point of this command, so the old file is backed up, not kept.
-            // The backup belongs to the style being replaced: `rollback <it>` restores it.
-            previous = lockOwnerOf(lock, toLockKey(options.cwd, dest)) ?? id;
-            await createBackup(options.cwd, previous, [{ destPath: dest, exists: true }], lock.items[previous]);
-          }
-        } catch (err) {
-          console.error(chalk.red(`\n✗ ${(err as Error).message}. Nothing was written.\n`));
-          process.exit(1);
-        }
-        writes[dest] = await writeInstalledFile(dest, renderFile(options.cwd, item, file, [item], config));
-        console.log(chalk.green(`  ✓ Written: ${dest}`));
-      }
-      recordLockEntry(lock, options.cwd, item, writes, { registry, upstream: upstreamHashes(options.cwd, item, config) });
-      await writeLock(options.cwd, lock);
-
-      // Remember the choice so components added later bring this style, not the default.
-      if (config.style !== id) {
-        await saveConfig(options.cwd, { ...config, style: id });
-      }
-
-      // NativeWind components read the style through the classes in global.css.
-      const theme = installedThemeId(lock);
-      if (config.stylingTarget === "nativewind" && theme) await applyThemeCss(options.cwd, theme, id);
-      console.log(
-        chalk.bold.green(`\n✅ Style "${id}" installed.`) +
-          (previous ? chalk.gray(` Undo with: nativra rollback ${previous}`) : "") +
-          "\n"
-      );
-    });
 }
 
 export function registerRegistryCommand(program: Command) {

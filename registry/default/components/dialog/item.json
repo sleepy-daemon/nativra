@@ -4,7 +4,7 @@
   "description": "An accessible modal dialog with backdrop, title, description, and action buttons.",
   "type": "component",
   "status": "stable",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -25,13 +25,9 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    },
-    {
-      "id": "button"
-    }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "use-elastic", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": [

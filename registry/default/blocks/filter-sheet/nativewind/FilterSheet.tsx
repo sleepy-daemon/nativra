@@ -1,6 +1,6 @@
 /**
  * Nativra — Filter Sheet Block (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,12 +8,13 @@
  * Install: npx nativra-cli add filter-sheet
  */
 import React, { useState } from "react";
-import { Pressable, View, ScrollView } from "react-native";
+import { View, ScrollView } from "react-native";
 import { BottomSheet } from "./BottomSheet";
 import { Button } from "./Button";
 import { Badge } from "./Badge";
 import { Slider } from "./Slider";
 import { Text } from "./Text";
+import { Enter, Pressable } from "@/components/ui/Pressable";
 
 export interface FilterOption {
   id: string;
@@ -77,7 +78,6 @@ export function FilterSheet({
               setCurrentPrice(maxPrice / 2);
               onReset?.();
             }}
-            className="active:opacity-20"
           >
             <Text className="type-xs weight-label text-primary">Reset</Text>
           </Pressable>
@@ -89,18 +89,18 @@ export function FilterSheet({
             Category
           </Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row sp-gap-2">
-            {categories.map((c) => {
+            {categories.map((c, i) => {
               const active = c.id === currentCategory;
               return (
-                <Pressable
+                <Enter key={c.id} order={1 + i}><Pressable
                   accessibilityRole="button"
-                  key={c.id}
+                  
                   onPress={() => handleCategoryPress(c.id)}
-                  className={`${`sp-px-3.5 sp-py-1.5 rounded-full border ${
+                  className={`sp-px-3.5 sp-py-1.5 rounded-full ${
                     active
-                      ? "bg-primary border-primary"
-                      : "bg-muted/80 border-border"
-                  }`} active:opacity-70`}
+                      ? "bg-primary"
+                      : "bg-muted"
+                  }`}
                 >
                   <Text
                     className={`type-xs weight-label ${
@@ -109,7 +109,7 @@ export function FilterSheet({
                   >
                     {c.label}
                   </Text>
-                </Pressable>
+                </Pressable></Enter>
               );
             })}
           </ScrollView>

@@ -5,19 +5,19 @@ import chalk from "chalk";
 import { sha256 } from "@nativra/utils";
 import { loadConfig } from "../config.js";
 import {
+  BACKUP_ID_REGEX,
   assertChildOfRoot,
   assertNotSymlink,
   contentHash,
   assertSafeWriteTarget,
   backupDirFor,
-  BACKUP_ID_REGEX,
   fileExists,
   findLatestBackup,
   lockOwnerOf,
   writeLock,
   type BackupManifest,
 } from "../install.js";
-import { readLockOrExit } from "./shared.js";
+import { installedItemId, readLockOrExit } from "./shared.js";
 
 export function registerRollbackCommand(program: Command) {
   program
@@ -25,7 +25,14 @@ export function registerRollbackCommand(program: Command) {
     .description("Restore the most recent backup of an installed item (repeat to go further back)")
     .option("--cwd <dir>", "Project root directory", process.cwd())
     .option("--force", "Restore even if files were edited after the operation being undone (those edits are lost)")
-    .action(async (id: string, options: { cwd: string; force?: boolean }) => {
+    .action(async (ref: string, options: { cwd: string; force?: boolean }) => {
+      let id: string;
+      try {
+        id = installedItemId(ref, () => undefined);
+      } catch (err) {
+        console.error(chalk.red(`\n✗ ${(err as Error).message}\n`));
+        process.exit(1);
+      }
       if (!BACKUP_ID_REGEX.test(id)) {
         console.error(chalk.red(`\n✗ Invalid component ID "${id}".\n`));
         process.exit(1);
@@ -51,6 +58,13 @@ export function registerRollbackCommand(program: Command) {
       }
 
       const lock = await readLockOrExit(options.cwd);
+      try {
+        const entry = lock.items[id] ?? manifest.lockEntry;
+        installedItemId(ref, () => entry && (entry.registry ?? "default"));
+      } catch (err) {
+        console.error(chalk.red(`\n✗ ${(err as Error).message}\n`));
+        process.exit(1);
+      }
       // After `remove` the item has no lock entry; the manifest carries the one it had.
       const restoringEntry = !lock.items[id] && manifest.lockEntry;
       const lockEntry = lock.items[id] ?? (manifest.lockEntry ? { ...manifest.lockEntry, files: { ...manifest.lockEntry.files } } : undefined);
@@ -209,7 +223,21 @@ export function registerRollbackCommand(program: Command) {
         // pre-0.3 layout: manifest and files live directly in the component dir
         await rm(join(backupDir, "manifest.json"), { force: true });
         for (const entry of manifest.files) {
-          if (entry.backupFileName) await rm(join(backupDir, entry.backupFileName), { force: true });
+          // "absent" entries never have a backup file in a legitimate manifest.
+          if (entry.stateBefore !== "present" || !entry.backupFileName) continue;
+          // A tampered manifest could point `backupFileName` outside the backup dir (e.g.
+          // "../../.ssh/authorized_keys"); contain the rm to this snapshot before touching disk.
+          // The containment check runs OUTSIDE the rm — Phase 1 has already rejected tampered
+          // names, so a throw here is a defensive log, not a silent skip. The rm itself has no
+          // catch: a real I/O failure (EACCES, EBUSY) must surface instead of leaking a .bak.
+          let safeBackupFile: string;
+          try {
+            safeBackupFile = assertChildOfRoot(backupDir, join(backupDir, entry.backupFileName), "backup source file");
+          } catch (err) {
+            console.warn(chalk.yellow(`  ⚠ Skipping tampered backup entry: ${(err as Error).message}`));
+            continue;
+          }
+          await rm(safeBackupFile, { force: true });
         }
       } else {
         await rm(backupDir, { recursive: true, force: true });

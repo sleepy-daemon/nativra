@@ -15,18 +15,32 @@ npx nativra-cli add action-tile
 
 ## Usage
 
+Two or three tiles in a row. `icon` is an icon element, or a function that receives the color that suits the variant.
+
 ```tsx
 import { View } from "react-native";
+import { QrCode, Send } from "lucide-react-native";
 import { ActionTile } from "@/components/ui/ActionTile";
 
 export function QuickActions() {
   return (
-    <View className="flex-row gap-3">
-      <ActionTile label="Scan" icon="📷" variant="primary" onPress={() => {}} />
-      <ActionTile label="Send" icon="↗️" onPress={() => {}} />
-      <ActionTile label="Split" icon="➗" onPress={() => {}} />
+    <View style={{ flexDirection: "row", gap: 12 }}>
+      <ActionTile label="Scan" subtitle="Pay in store" variant="primary" icon={(color) => <QrCode size={22} color={color} />} onPress={() => {}} />
+      <ActionTile label="Send" subtitle="To anyone" icon={(color) => <Send size={22} color={color} />} onPress={() => {}} />
     </View>
   );
 }
 ```
 
+## Compact
+
+Round buttons with the label below: four or five fit in a row. `subtitle` isn't shown, but screen readers still read it.
+
+```tsx
+<View style={{ flexDirection: "row", gap: 8 }}>
+  <ActionTile layout="compact" variant="primary" label="Top up" icon={(color) => <Plus size={24} color={color} />} onPress={() => {}} />
+  <ActionTile layout="compact" label="Send" icon={(color) => <Send size={24} color={color} />} onPress={() => {}} />
+  <ActionTile layout="compact" label="Requests" badge={2} icon={(color) => <Download size={24} color={color} />} onPress={() => {}} />
+  <ActionTile layout="compact" label="Scan" icon={(color) => <QrCode size={24} color={color} />} onPress={() => {}} />
+</View>
+```

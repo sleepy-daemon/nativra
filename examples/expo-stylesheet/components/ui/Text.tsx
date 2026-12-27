@@ -1,6 +1,6 @@
 /**
  * Nativra — Text (React Native StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *

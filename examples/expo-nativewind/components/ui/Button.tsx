@@ -1,6 +1,6 @@
 /**
  * Nativra — Button (NativeWind)
- * @version 0.3.2
+ * @version 0.4.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,8 +8,9 @@
  * Install: npx nativra-cli add button
  */
 import React from "react";
-import { Pressable, Text, ActivityIndicator, type PressableProps } from "react-native";
-import { elevation, useThemeColors } from "@/hooks/use-theme-colors";
+import { Text, ActivityIndicator, type PressableProps } from "react-native";
+import { useThemeColors } from "@/hooks/use-theme-colors";
+import { Pop, Pressable } from "@/components/ui/Pressable";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -52,7 +53,7 @@ export interface ButtonProps extends Omit<PressableProps, "children"> {
 // ---------------------------------------------------------------------------
 
 const BASE =
-  "flex-row items-center justify-center rounded-button active:opacity-90 active:scale-[0.97]";
+  "flex-row items-center justify-center rounded-button";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   default:     "bg-foreground",
@@ -119,8 +120,6 @@ export function Button({
 }: ButtonProps) {
   const c = useThemeColors();
   const isDisabled = disabled || loading;
-  // Solid buttons get the theme's soft resting shadow.
-  const solid = variant === "default" || variant === "primary" || variant === "destructive";
 
   // A caller's className is added to the button's own classes, never replaces them.
   const containerClass = [BASE, VARIANTS[variant], SIZES[size], isDisabled && "opacity-50", className]
@@ -128,7 +127,6 @@ export function Button({
     .join(" ");
 
   const textClass = [TEXT_VARIANTS[variant], TEXT_SIZES[size]].join(" ");
-  const shadow = solid && !isDisabled ? elevation("card") : undefined;
   const contentColor =
     variant === "default" ? c.background : variant === "primary" ? c["primary-foreground"] : variant === "destructive" ? c["destructive-foreground"] : c.foreground;
 
@@ -138,17 +136,11 @@ export function Button({
       disabled={isDisabled}
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled, busy: loading }}
-      // A plain array unless the caller passed a style function: NativeWind merges className styles
-      // with `style`, and a function nested in that merge would be ignored.
-      style={
-        typeof style === "function"
-          ? (state) => [shadow, style(state)]
-          : [shadow, style]
-      }
+      style={style}
       {...rest}
     >
       {loading ? (
-        <ActivityIndicator size="small" color={contentColor} style={{ transform: [{ scale: SPINNER_SCALE[size] }] }} />
+        <Pop value onMount><ActivityIndicator size="small" color={contentColor} style={{ transform: [{ scale: SPINNER_SCALE[size] }] }} /></Pop>
       ) : (
         renderIcon(leftIcon, contentColor)
       )}

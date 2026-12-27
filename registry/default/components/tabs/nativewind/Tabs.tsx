@@ -1,14 +1,17 @@
 /**
  * Nativra — Tabs (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
  * Copy this file into your project. You own this code.
  * Install: npx nativra-cli add tabs
  */
-import React from "react";
-import { View, Text, Pressable, type ViewProps } from "react-native";
+import React, { useState } from "react";
+import { View, Text, type ViewProps } from "react-native";
+import { sp } from "@/hooks/use-theme-colors";
+import { useTravel } from "@/hooks/use-elastic";
+import { MotionView, Pop, Pressable } from "@/components/ui/Pressable";
 
 export interface TabItem {
   value: string;
@@ -32,16 +35,30 @@ export function Tabs({
   className = "",
   ...props
 }: TabsProps) {
+  const isPill = variant === "pill";
+  const [width, setWidth] = useState(0);
+  const inset = isPill ? sp(4) : 0;
+  const itemWidth = Math.max(0, width - inset * 2) / Math.max(1, items.length);
+  const activeIndex = items.findIndex((tab) => tab.value === value);
+  const travel = useTravel(Math.max(0, activeIndex) * itemWidth, itemWidth);
+
   return (
     <View
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       accessibilityRole="tablist"
-      className={`w-full flex-row items-center sp-p-1 ${
-        variant === "pill"
-          ? "rounded-control bg-muted border border-border"
+      className={`w-full flex-row items-center ${
+        isPill
+          ? "sp-p-1 rounded-control bg-muted"
           : "border-b border-border"
       } ${className}`.trim()}
       {...props}
     >
+      {itemWidth > 0 && activeIndex >= 0 ? (
+        <MotionView
+          className={isPill ? "absolute rounded-control bg-background" : "absolute h-[3px] rounded-full bg-primary"}
+          style={[{ left: inset, width: itemWidth }, isPill ? { top: inset, bottom: inset } : { bottom: -1 }, travel]}
+        />
+      ) : null}
       {items.map((tab) => {
         const isSelected = tab.value === value;
         return (
@@ -50,18 +67,13 @@ export function Tabs({
             accessibilityRole="tab"
             accessibilityState={{ selected: isSelected }} aria-selected={isSelected}
             onPress={() => onValueChange(tab.value)}
-            className={`flex-1 sp-py-2 sp-px-3 items-center justify-center rounded-small flex-row sp-gap-1.5 transition-all active:opacity-75 ${
-              variant === "pill"
-                ? isSelected
-                  ? "bg-background shadow-sm"
-                  : "bg-transparent"
-                : isSelected
-                ? "border-b-2 border-primary sp-pb-2.5 -mb-px"
-                : "sp-pb-2.5"
-            }`}
+            // The pill's 4pt padding makes up the rest of the 44pt touch target.
+            hitSlop={{ top: 4, bottom: 4 }}
+            className={`flex-1 items-center justify-center flex-row sp-px-2 sp-gap-1.5 ${isPill ? "min-h-[36px]" : "min-h-[44px]"}`}
           >
             <Text
-              className={`type-xs weight-label ${
+              numberOfLines={1}
+              className={`shrink type-sm weight-label ${
                 isSelected
                   ? "text-foreground weight-title"
                   : "text-muted-foreground"
@@ -71,15 +83,15 @@ export function Tabs({
             </Text>
 
             {tab.badge !== undefined && (
-              <View
-                className={`sp-px-1.5 py-0.2 rounded-full ${
+              <Pop value={tab.badge}
+                className={`sp-px-1.5 py-px rounded-full ${
                   isSelected
-                    ? "bg-primary/15"
-                    : "bg-muted"
+                    ? "bg-primary/10"
+                    : "bg-background"
                 }`}
               >
                 <Text
-                  className={`type-2xs font-mono weight-title ${
+                  className={`type-2xs weight-title ${
                     isSelected
                       ? "text-primary"
                       : "text-muted-foreground"
@@ -87,7 +99,7 @@ export function Tabs({
                 >
                   {tab.badge}
                 </Text>
-              </View>
+              </Pop>
             )}
           </Pressable>
         );

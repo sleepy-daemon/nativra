@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/Input";
 import { BRAND_LABEL, cardStatus, formatCardNumber, advanceLength, formatExpiry, ruleFor, type CardStatus, type CardValue } from "@/components/ui/card-utils";
 
 export type { CardStatus, CardValue } from "@/components/ui/card-utils";
+import { Pop } from "@/components/ui/Pressable";
 
 export interface CreditCardInputProps {
   value: CardValue;
@@ -63,7 +64,7 @@ export function CreditCardInput({ value, onChange, disabled = false, labels: lab
       <View>
         <View className="flex-row justify-between items-baseline mb-1.5">
           <Text className="type-sm weight-label text-foreground">{labels.cardNumber}</Text>
-          {status.brand !== "unknown" ? <Text className="type-sm text-muted-foreground">{BRAND_LABEL[status.brand]}</Text> : null}
+          {status.brand !== "unknown" ? <Pop value={status.brand} onMount><Text className="type-sm text-muted-foreground">{BRAND_LABEL[status.brand]}</Text></Pop> : null}
         </View>
         <Input
           value={value.number}

@@ -1,6 +1,8 @@
 /** Nativra — RadioGroup (NativeWind). Install: npx nativra-cli add radio-group */
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { usePop } from "@/hooks/use-elastic";
+import { MotionView, Pressable } from "@/components/ui/Pressable";
 
 export interface RadioOption {
   label: string;
@@ -16,6 +18,12 @@ export interface RadioGroupProps {
   disabled?: boolean;
 }
 
+/** The selected option's dot: bounces in when the choice moves here. */
+function RadioDot({ selected }: { selected: boolean }) {
+  const pop = usePop(selected);
+  return selected ? <MotionView className="h-2.5 w-2.5 rounded-full bg-primary" style={pop} /> : null;
+}
+
 export function RadioGroup({
   options,
   value,
@@ -29,36 +37,32 @@ export function RadioGroup({
         const isDisabled = disabled || opt.disabled;
 
         return (
-          <Pressable
+          <Pressable feedback="sink"
             key={opt.value}
             accessibilityRole="radio"
-            accessibilityState={{ selected: isSelected, disabled: isDisabled }} aria-checked={isSelected}
+            accessibilityState={{ checked: isSelected, disabled: isDisabled }} aria-checked={isSelected}
             onPress={() => !isDisabled && onValueChange(opt.value)}
             disabled={isDisabled}
-            className={`flex-row items-start sp-gap-3 rounded-control border sp-p-3.5 transition-colors ${
-              isSelected
-                ? "border-primary bg-primary/10"
-                : "surface"
-            } ${isDisabled ? "opacity-50" : "active:opacity-85"}`}
+            className={`flex-row items-start sp-gap-3 rounded-control border-[1.5px] bg-primary/[0.07] sp-p-3.5 ${
+              isSelected ? "border-primary" : "border-transparent"
+            } ${isDisabled ? "opacity-50" : ""}`}
           >
             {/* Radio Circle */}
             <View
-              className={`mt-0.5 h-5 w-5 rounded-full border items-center justify-center ${
-                isSelected ? "border-primary" : "border-input"
+              className={`mt-0.5 h-5 w-5 rounded-full border-2 items-center justify-center ${
+                isSelected ? "border-primary" : "border-muted-foreground"
               }`}
             >
-              {isSelected ? (
-                <View className="h-2.5 w-2.5 rounded-full bg-primary" />
-              ) : null}
+              <RadioDot selected={isSelected} />
             </View>
 
             {/* Labels */}
             <View className="flex-1">
-              <Text className="type-sm weight-label text-foreground">
+              <Text className="type-base weight-label text-foreground">
                 {opt.label}
               </Text>
               {opt.description ? (
-                <Text className="mt-0.5 type-xs text-muted-foreground leading-normal">
+                <Text className="mt-0.5 type-sm text-muted-foreground">
                   {opt.description}
                 </Text>
               ) : null}

@@ -1,6 +1,6 @@
 /**
  * Nativra — Spinner (NativeWind)
- * @version 0.1.0
+ * @version 0.2.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -20,6 +20,7 @@ export interface SpinnerProps extends Omit<ActivityIndicatorProps, "size"> {
 
 const SIZE_MAP: Record<SpinnerSize, "small" | "large"> = {
   sm: "small",
+  // "small" drawn 1.4 times larger: the platform spinner has no middle size.
   md: "small",
   lg: "large",
 };
@@ -37,8 +38,9 @@ export function Spinner({
       size={SIZE_MAP[size]}
       color={color ?? c.foreground}
       className={className}
-      style={style}
+      style={[size === "md" && { margin: 4, transform: [{ scale: 1.4 }] }, style]}
       accessibilityRole="progressbar"
+      accessibilityLabel="Loading"
       {...props}
     />
   );

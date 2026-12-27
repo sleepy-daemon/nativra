@@ -4,7 +4,7 @@
   "description": "Appointment booking in three steps: date and free time slots, contact details with phone, a summary to confirm, then a success screen.",
   "type": "template",
   "status": "beta",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "stylingTargets": ["nativewind", "stylesheet"],
   "platforms": { "android": true, "ios": true, "expoGo": true },
   "files": [
@@ -21,7 +21,8 @@
     { "id": "phone-input", "registry": "default" },
     { "id": "progress", "registry": "default" },
     { "id": "textarea", "registry": "default" },
-    { "id": "use-theme-colors", "registry": "default" }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [
     { "package": "lucide-react-native", "version": "^1.73.0" },

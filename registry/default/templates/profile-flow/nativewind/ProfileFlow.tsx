@@ -1,6 +1,6 @@
 /**
  * Nativra — Profile Flow Template (NativeWind)
- * @version 0.1.0
+ * @version 0.2.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -8,7 +8,7 @@
  * Install: npx nativra-cli add profile-flow
  */
 import React from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { Bell, Camera, Lock, LogOut, User } from "lucide-react-native";
 import { SafeArea } from "./SafeArea";
 import { Button } from "./Button";
@@ -19,6 +19,7 @@ import { SectionList } from "./SectionList";
 import { Textarea } from "./Textarea";
 import { ts, useThemeColors } from "@/hooks/use-theme-colors";
 import { useForm } from "@/hooks/use-form";
+import { Enter, Pressable } from "@/components/ui/Pressable";
 
 export interface Profile {
   name: string;
@@ -131,7 +132,7 @@ export function ProfileFlow({ profile: initial = DEMO, onSave, onPickAvatar, onN
             </Button>
           </View>
           <ScrollView contentContainerClassName="p-4 sp-gap-4" keyboardShouldPersistTaps="handled">
-            <Pressable
+            <Enter order={0}><Pressable
               onPress={async () => {
                 const uri = await onPickAvatar?.();
                 if (uri) setAvatar(uri);
@@ -139,7 +140,7 @@ export function ProfileFlow({ profile: initial = DEMO, onSave, onPickAvatar, onN
               disabled={!onPickAvatar}
               accessibilityRole="button"
               accessibilityLabel="Change photo"
-              className="self-center mb-2 active:opacity-80"
+              className="self-center mb-2"
             >
               {avatarView(96, avatar, form.values.name || profile.name)}
               {onPickAvatar ? (
@@ -147,15 +148,15 @@ export function ProfileFlow({ profile: initial = DEMO, onSave, onPickAvatar, onN
                   <Camera size={ts(16)} color={palette["primary-foreground"]} />
                 </View>
               ) : null}
-            </Pressable>
-            <Input label="Name" {...form.field("name")} autoComplete="name" textContentType="name" />
-            <Input label="Username" {...form.field("handle")} autoCapitalize="none" autoCorrect={false} />
-            <Textarea label={`Bio (${form.values.bio.length}/160)`} {...form.field("bio")} rows={3} />
-            <Input label="Website" {...form.field("website")} keyboardType="url" autoCapitalize="none" autoCorrect={false} textContentType="URL" />
+            </Pressable></Enter>
+            <Enter order={1}><Input label="Name" {...form.field("name")} autoComplete="name" textContentType="name" /></Enter>
+            <Enter order={2}><Input label="Username" {...form.field("handle")} autoCapitalize="none" autoCorrect={false} /></Enter>
+            <Enter order={3}><Textarea label={`Bio (${form.values.bio.length}/160)`} {...form.field("bio")} rows={3} /></Enter>
+            <Enter order={4}><Input label="Website" {...form.field("website")} keyboardType="url" autoCapitalize="none" autoCorrect={false} textContentType="URL" /></Enter>
             {saveError ? (
-              <Text accessibilityLiveRegion="polite" className="type-sm text-destructive">
+              <Enter order={5}><Text accessibilityLiveRegion="polite" className="type-sm text-destructive">
                 {saveError}
-              </Text>
+              </Text></Enter>
             ) : null}
           </ScrollView>
         </KeyboardAvoidingView>
@@ -181,7 +182,7 @@ export function ProfileFlow({ profile: initial = DEMO, onSave, onPickAvatar, onN
         sections={sections}
         keyExtractor={(row) => row.id}
         ListHeaderComponent={
-          <View className="items-center pt-6 pb-2 sp-gap-1">
+          <Enter className="items-center pt-6 pb-2 sp-gap-1">
             {avatarView(88, profile.avatarUrl, profile.name)}
             <Text accessibilityRole="header" className="type-xl weight-title text-foreground mt-2">
               {profile.name}
@@ -204,12 +205,13 @@ export function ProfileFlow({ profile: initial = DEMO, onSave, onPickAvatar, onN
             <Button variant="outline" onPress={startEditing} className="self-stretch mt-4">
               Edit profile
             </Button>
-          </View>
+          </Enter>
         }
         renderItem={({ item, index, section }) => {
           const Icon = item.icon;
           return (
             <ListItem
+              order={2 + index}
               title={item.title}
               leading={<Icon size={ts(20)} color={palette.foreground} />}
               onPress={() => onNavigate?.(item.id)}

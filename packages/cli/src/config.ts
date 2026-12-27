@@ -62,13 +62,10 @@ export const NativraConfigSchema = z.object({
   themesDir: SafeRelativeDirSchema.default("lib/themes"),
   /** Default styling target */
   stylingTarget: z.enum(["nativewind", "stylesheet"]).default("nativewind"),
-  /**
-   * Style preset installed with the first component ("soft", "crisp", "tailwind", "material",
-   * "ios"). Switch later with `nativra style add <id>`.
-   */
+  /** Style chosen in a project set up before 0.5, when there were several. New projects don't have it. */
   style: z
     .string()
-    .regex(/^[a-z][a-z0-9-]*$/, { message: "Style must be a registry item id, e.g. \"ios\"" })
+    .regex(/^[a-z][a-z0-9-]*$/, { message: "Style must be a registry item id, e.g. \"soft\"" })
     .optional(),
   /** TypeScript path alias prefix, e.g. "@/" */
   aliasPrefix: z.string().optional(),
@@ -88,6 +85,12 @@ export const NativraConfigSchema = z.object({
     .optional(),
   /** Custom path aliases */
   aliases: z.record(z.string(), z.string()).optional(),
+  /**
+   * Snapshots kept per item under `.nativra/backups/<id>/`; older ones are pruned when a new
+   * backup is written. 0 disables pruning (keep forever). Default: 10 — ample for `rollback`,
+   * bounded so the directory doesn't grow without limit on repeated `update`/`add --overwrite`.
+   */
+  maxBackupsPerItem: z.number().int().min(0).max(1000).optional().default(10),
 });
 
 export type NativraConfig = z.infer<typeof NativraConfigSchema>;
@@ -226,8 +229,6 @@ export interface ProjectDirs {
   hooksDir: string;
   utilsDir: string;
   themesDir: string;
-  /** Style preset id; omitted means the default ("soft") */
-  style?: string;
 }
 
 /**

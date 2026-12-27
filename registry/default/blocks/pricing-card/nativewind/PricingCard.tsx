@@ -1,6 +1,6 @@
 /**
  * Nativra — Pricing Card Block (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -9,11 +9,14 @@
  */
 import React from "react";
 import { View } from "react-native";
+import { Check } from "lucide-react-native";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Card } from "./Card";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Text } from "./Text";
 import { Separator } from "./Separator";
+import { Enter, Count } from "@/components/ui/Pressable";
 
 export interface PricingCardProps {
   planName?: string;
@@ -43,41 +46,42 @@ export function PricingCard({
   onSubscribe,
   className = "",
 }: PricingCardProps) {
+  const palette = useThemeColors();
   return (
-    <Card elevated padding="lg" className={`w-full max-w-sm rounded-card ${className}`.trim()}>
-      <View className="flex-row items-center justify-between">
+    <Card padding="lg" className={`w-full max-w-sm rounded-card ${className}`.trim()}>
+      <Enter order={1} className="flex-row items-center justify-between">
         <Text variant="h3">{planName}</Text>
         {popular && <Badge variant="primary" size="sm" label="Most Popular" />}
-      </View>
+      </Enter>
 
-      <Text variant="muted" className="mt-1 type-xs">{description}</Text>
+      <Enter order={2}><Text variant="muted" className="mt-1 type-xs">{description}</Text></Enter>
 
-      <View className="mt-5 flex-row items-baseline sp-gap-1">
-        <Text variant="h1" className="type-3xl weight-heading">{price}</Text>
+      <Enter order={3} className="mt-5 flex-row items-baseline sp-gap-1">
+        <Text accessibilityLabel={price} variant="h1" className="type-3xl weight-heading"><Count>{price}</Count></Text>
         <Text variant="muted" className="type-xs">{period}</Text>
-      </View>
+      </Enter>
 
-      <View className="my-5">
+      <Enter order={4} className="my-5">
         <Separator />
-      </View>
+      </Enter>
 
       <View className="sp-gap-3">
         {features.map((feature, idx) => (
-          <View key={idx} className="flex-row items-center sp-gap-2.5">
-            <Text className="type-xs weight-title text-success">✓</Text>
+          <Enter order={5 + idx} key={idx} className="flex-row items-center sp-gap-2.5">
+            <Check size={16} strokeWidth={3} color={palette.success} />
             <Text variant="p" className="type-xs text-foreground">{feature}</Text>
-          </View>
+          </Enter>
         ))}
       </View>
 
-      <Button
+      <Enter order={8}><Button
         variant="default"
         size="lg"
         className="mt-6 w-full"
         onPress={onSubscribe}
       >
         {buttonText}
-      </Button>
+      </Button></Enter>
     </Card>
   );
 }

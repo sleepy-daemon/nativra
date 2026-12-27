@@ -13,9 +13,9 @@ Only the latest minor release series of Nativra (`nativra-cli` and `@nativra/*` 
 
 Please **do not** report security vulnerabilities through public GitHub issues or discussions.
 
-Instead, report vulnerabilities privately using [**GitHub Private Vulnerability Reporting**](https://github.com/Imdvlpr99/nativra/security/advisories/new):
+Instead, report vulnerabilities privately using [**GitHub Private Vulnerability Reporting**](https://github.com/sleepy-daemon/nativra/security/advisories/new):
 
-1. Navigate to the [**Security**](https://github.com/Imdvlpr99/nativra/security) tab of this repository.
+1. Navigate to the [**Security**](https://github.com/sleepy-daemon/nativra/security) tab of this repository.
 2. Click **Report a vulnerability** to open a private security advisory draft.
 3. Provide a clear description, reproduction steps, and affected component/CLI command (`nativra-cli`, `@nativra/registry-builder`, registry items, etc.).
 

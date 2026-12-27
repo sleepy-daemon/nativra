@@ -4,7 +4,7 @@
   "description": "An image with a skeleton while it loads and a themed fallback when it fails or has no source.",
   "type": "component",
   "status": "beta",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "stylingTargets": ["nativewind", "stylesheet"],
   "platforms": { "android": true, "ios": true, "expoGo": true },
   "files": [
@@ -13,7 +13,9 @@
   ],
   "registryDependencies": [
     { "id": "skeleton", "registry": "default" },
-    { "id": "use-theme-colors", "registry": "default" }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" },
+    { "id": "use-elastic", "registry": "default" }
   ],
   "npmDependencies": [
     { "package": "lucide-react-native", "version": "^1.73.0" },

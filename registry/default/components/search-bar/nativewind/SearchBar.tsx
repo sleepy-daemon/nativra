@@ -1,8 +1,9 @@
 /** Nativra — SearchBar (NativeWind). Install: npx nativra-cli add search-bar */
 import React from "react";
-import { ActivityIndicator, Pressable, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
+import { ActivityIndicator, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import { Search, X } from "lucide-react-native";
 import { field, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter, Pressable } from "@/components/ui/Pressable";
 
 export interface SearchBarProps extends Omit<TextInputProps, "value" | "defaultValue" | "onChangeText" | "style"> {
   /** Controlled text. Leave out (with defaultValue) to let the bar keep its own. */
@@ -66,7 +67,7 @@ export const SearchBar = React.forwardRef<React.ComponentRef<typeof TextInput>, 
 
   return (
     <View className={`w-full flex-row items-center sp-gap-3 ${className}`} style={style}>
-      {/* `field` (outlined or filled, from the style) is the resting look; focus is drawn in JS. */}
+      {/* `field` is the resting look; the focus ring is drawn in JS. */}
       <View
         className="field flex-1 flex-row items-center sp-gap-2 min-h-control rounded-control sp-px-3"
         style={focused ? field(palette, true) : undefined}
@@ -100,21 +101,21 @@ export const SearchBar = React.forwardRef<React.ComponentRef<typeof TextInput>, 
         {loading ? (
           <ActivityIndicator size="small" color={palette["muted-foreground"]} />
         ) : text.length > 0 ? (
-          <Pressable
+          <Enter from={0}><Pressable
             onPress={clear}
             accessibilityRole="button"
             accessibilityLabel="Clear search"
             hitSlop={8}
-            className="h-5 w-5 rounded-full items-center justify-center bg-muted-foreground active:opacity-70"
+            className="h-5 w-5 rounded-full items-center justify-center bg-muted-foreground"
           >
             <X size={ts(14)} color={palette.background} strokeWidth={3} />
-          </Pressable>
+          </Pressable></Enter>
         ) : null}
       </View>
       {onCancel && (focused || text.length > 0) ? (
-        <Pressable onPress={cancel} accessibilityRole="button" hitSlop={8} className="active:opacity-70">
+        <Enter from={0}><Pressable onPress={cancel} accessibilityRole="button" hitSlop={8}>
           <Text className="type-base weight-label text-primary">{cancelLabel}</Text>
-        </Pressable>
+        </Pressable></Enter>
       ) : null}
     </View>
   );

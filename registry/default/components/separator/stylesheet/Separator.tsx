@@ -14,7 +14,7 @@ export function Separator({ orientation = "horizontal", style, ...rest }: Separa
       accessibilityRole="none"
       style={[
         orientation === "horizontal" ? styles.h : styles.v,
-        { backgroundColor: c.muted },
+        { backgroundColor: c.border },
         style,
       ]}
       {...rest}

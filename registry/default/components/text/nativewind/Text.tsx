@@ -1,6 +1,6 @@
 /**
  * Nativra — Text (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *

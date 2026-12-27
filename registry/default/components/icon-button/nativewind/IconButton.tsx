@@ -1,25 +1,26 @@
 import * as React from "react";
-import { Pressable, ActivityIndicator, type PressableProps } from "react-native";
+import { ActivityIndicator, type PressableProps } from "react-native";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { useThemeColors } from "@/hooks/use-theme-colors";
+import { Pop, Pressable } from "@/components/ui/Pressable";
 
 const iconButtonVariants = cva(
-  "items-center justify-center rounded-button transition-all active:scale-95 disabled:pointer-events-none disabled:opacity-50",
+  "items-center justify-center rounded-button disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         default: "bg-foreground text-background",
-        primary: "bg-primary text-primary-foreground shadow-sm shadow-primary/20",
-        secondary: "bg-muted text-foreground border border-border",
-        destructive: "bg-destructive text-destructive-foreground shadow-sm shadow-destructive/20",
+        primary: "bg-primary text-primary-foreground",
+        secondary: "bg-muted text-foreground",
+        destructive: "bg-destructive text-destructive-foreground",
         outline: "border border-input bg-transparent text-foreground",
-        ghost: "bg-transparent text-foreground hover:bg-muted",
+        ghost: "bg-transparent text-foreground",
       },
       size: {
         sm: "h-9 w-9 rounded-button",
         md: "h-11 w-11 rounded-button",
-        lg: "h-13 w-13 rounded-button",
+        lg: "h-[52px] w-[52px] rounded-button",
       },
       rounded: {
         default: "rounded-button",
@@ -71,10 +72,10 @@ export function IconButton({
       {...props}
     >
       {loading ? (
-        <ActivityIndicator
+        <Pop value onMount><ActivityIndicator
           size="small"
           color={variant === "outline" || variant === "ghost" ? palette["muted-foreground"] : palette["primary-foreground"]}
-        />
+        /></Pop>
       ) : (
         children
       )}

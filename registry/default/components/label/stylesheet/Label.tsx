@@ -1,6 +1,6 @@
 /**
  * Nativra — Label (React Native StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -64,7 +64,7 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   label: {
     fontSize: ts(14),
-    fontWeight: "500",
+    fontWeight: themeStyle.fontWeight.label,
     letterSpacing: -0.1,
   },
   disabled: {

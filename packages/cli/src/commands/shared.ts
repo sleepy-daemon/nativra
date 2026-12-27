@@ -1,7 +1,7 @@
 import chalk from "chalk";
 import type { RegistryClient } from "@nativra/registry-client";
 import type { RegistryManifest } from "@nativra/registry-schema";
-import { formatItemRef } from "../client.js";
+import { formatItemRef, parseItemRef } from "../client.js";
 import { readLock, type LockFile } from "../install.js";
 
 export type ListedItem = RegistryManifest["items"][number] & { registry: string; ref: string };
@@ -44,6 +44,21 @@ export async function readLockOrExit(cwd: string): Promise<LockFile> {
     console.error(chalk.red(`\n✗ ${(err as Error).message}\n`));
     process.exit(1);
   }
+}
+
+/**
+ * The lockfile id an item reference names ("button", or "acme/button" for an item installed from
+ * "acme"). Throws when the reference is malformed or names another registry than `installedFrom`.
+ */
+export function installedItemId(ref: string, installedFrom: (id: string) => string | undefined): string {
+  // A plain id is looked up as it is, so an unknown one gets the caller's "not installed" message.
+  if (!ref.includes("/")) return ref;
+  const { registry, id } = parseItemRef(ref);
+  const from = installedFrom(id);
+  if (from !== undefined && from !== registry) {
+    throw new Error(`"${id}" was installed from registry "${from}", not "${registry}".`);
+  }
+  return id;
 }
 
 /** Marks the run as failed without stopping it, so later items still get processed. */

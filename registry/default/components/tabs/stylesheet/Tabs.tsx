@@ -1,15 +1,17 @@
 /**
  * Nativra — Tabs (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
  * Copy this file into your project. You own this code.
  * Install: npx nativra-cli add tabs --target stylesheet
  */
-import React from "react";
-import { View, Text, Pressable, StyleSheet, type ViewProps } from "react-native";
-import { type ThemeColors, alpha, useThemeColors, themeStyle, elevation, ts, sp } from "@/hooks/use-theme-colors";
+import React, { useState } from "react";
+import { View, Text, StyleSheet, type ViewProps } from "react-native";
+import { type ThemeColors, alpha, useThemeColors, themeStyle, ts, sp } from "@/hooks/use-theme-colors";
+import { useTravel } from "@/hooks/use-elastic";
+import { MotionView, Pop, Pressable } from "@/components/ui/Pressable";
 
 export interface TabItem {
   value: string;
@@ -36,8 +38,15 @@ export function Tabs({
   const styles = React.useMemo(() => createStyles(c), [c]);
   const isPill = variant === "pill";
 
+  const [width, setWidth] = useState(0);
+  const inset = isPill ? sp(4) : 0;
+  const itemWidth = Math.max(0, width - inset * 2) / Math.max(1, items.length);
+  const activeIndex = items.findIndex((tab) => tab.value === value);
+  const travel = useTravel(Math.max(0, activeIndex) * itemWidth, itemWidth);
+
   return (
     <View
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       accessibilityRole="tablist"
       style={[
         styles.container,
@@ -46,6 +55,9 @@ export function Tabs({
       ]}
       {...props}
     >
+      {itemWidth > 0 && activeIndex >= 0 ? (
+        <MotionView style={[isPill ? styles.pillThumb : styles.underlineThumb, { left: inset, width: itemWidth }, travel]} />
+      ) : null}
       {items.map((tab) => {
         const isSelected = tab.value === value;
         return (
@@ -54,13 +66,12 @@ export function Tabs({
             accessibilityRole="tab"
             accessibilityState={{ selected: isSelected }} aria-selected={isSelected}
             onPress={() => onValueChange(tab.value)}
-            style={[
-              styles.tab,
-              isPill && isSelected && styles.tabPillSelected,
-              !isPill && isSelected && styles.tabUnderlineSelected,
-            ]}
+            // The pill's 4pt padding makes up the rest of the 44pt touch target.
+            hitSlop={{ top: 4, bottom: 4 }}
+            style={[styles.tab, !isPill && styles.tabUnderline]}
           >
             <Text
+              numberOfLines={1}
               style={[
                 styles.tabLabel,
                 isSelected && styles.tabLabelSelected,
@@ -70,7 +81,7 @@ export function Tabs({
             </Text>
 
             {tab.badge !== undefined && (
-              <View
+              <Pop value={tab.badge}
                 style={[
                   styles.badge,
                   isSelected ? styles.badgeSelected : styles.badgeDefault,
@@ -84,7 +95,7 @@ export function Tabs({
                 >
                   {tab.badge}
                 </Text>
-              </View>
+              </Pop>
             )}
           </Pressable>
         );
@@ -103,8 +114,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     padding: sp(4),
     borderRadius: themeStyle.radius.control,
     backgroundColor: c.muted,
-    borderWidth: themeStyle.borderWidth,
-    borderColor: c.border,
   },
   underlineContainer: {
     borderBottomWidth: 1,
@@ -115,22 +124,29 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: sp(8),
-    paddingHorizontal: sp(12),
+    minHeight: 36,
+    paddingHorizontal: sp(8),
     borderRadius: themeStyle.radius.small,
     gap: sp(6),
   },
-  tabPillSelected: {
+  tabUnderline: { minHeight: 44 },
+  pillThumb: {
+    position: "absolute",
+    top: sp(4),
+    bottom: sp(4),
+    borderRadius: themeStyle.radius.control,
     backgroundColor: c.background,
-    ...elevation("card"),
   },
-  tabUnderlineSelected: {
-    borderBottomWidth: 2,
-    borderBottomColor: c.primary,
-    marginBottom: -1,
+  underlineThumb: {
+    position: "absolute",
+    bottom: -1,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: c.primary,
   },
   tabLabel: {
-    fontSize: ts(12),
+    flexShrink: 1,
+    fontSize: ts(14),
     fontWeight: themeStyle.fontWeight.label,
     color: c["muted-foreground"],
   },
@@ -144,13 +160,13 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     borderRadius: 9999,
   },
   badgeDefault: {
-    backgroundColor: c.muted,
+    backgroundColor: c.background,
   },
   badgeSelected: {
-    backgroundColor: alpha(c.primary, 0.12),
+    backgroundColor: alpha(c.primary, 0.1),
   },
   badgeText: {
-    fontSize: ts(10),
+    fontSize: ts(11),
     fontWeight: themeStyle.fontWeight.title,
   },
   badgeTextDefault: {

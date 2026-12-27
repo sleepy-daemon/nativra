@@ -4,7 +4,7 @@
   "description": "Label, description, any control and its error message as one accessible unit.",
   "type": "component",
   "status": "beta",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "stylingTargets": ["nativewind", "stylesheet"],
   "platforms": { "android": true, "ios": true, "expoGo": true },
   "files": [
@@ -13,7 +13,8 @@
   ],
   "registryDependencies": [
     { "id": "label", "registry": "default" },
-    { "id": "use-theme-colors", "registry": "default" }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": ["form", "label", "validation"],

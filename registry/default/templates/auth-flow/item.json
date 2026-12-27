@@ -4,7 +4,7 @@
   "description": "A complete mobile authentication template with Sign In, Sign Up, Forgot Password, and OTP verification steps.",
   "type": "template",
   "status": "stable",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,30 +26,10 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "cn",
-      "registry": "default"
-    },
-    {
-      "id": "button",
-      "registry": "default"
-    },
-    {
-      "id": "input",
-      "registry": "default"
-    },
-    {
-      "id": "card",
-      "registry": "default"
-    },
-    {
-      "id": "otp-input",
-      "registry": "default"
-    },
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "cn", "registry": "default" },
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" },
+    { "id": "use-elastic", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": [

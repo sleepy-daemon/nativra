@@ -1,6 +1,6 @@
 /**
  * Nativra — Transaction Row Block (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -8,12 +8,16 @@
  * Install: npx nativra-cli add transaction-row
  */
 import React from "react";
-import { Pressable, StyleSheet, View, Text as RNText } from "react-native";
+import { StyleSheet, View, Text as RNText } from "react-native";
 import { Badge } from "./Badge";
 import { Text } from "./Text";
-import { themeStyle, useThemeColors, alpha, type ThemeColors, ts, sp, pressedStyle } from "@/hooks/use-theme-colors";
+import { surface, themeStyle, useThemeColors, type ThemeColors, ts, sp } from "@/hooks/use-theme-colors";
+import { Pressable } from "@/components/ui/Pressable";
+import { useEnter } from "@/hooks/use-elastic";
 
 export interface TransactionRowProps {
+  /** Place in a row or list: later ones rise in a little after the first. */
+  order?: number;
   title: string;
   category?: string;
   date?: string;
@@ -26,6 +30,7 @@ export interface TransactionRowProps {
 }
 
 export function TransactionRow({
+  order,
   title = "Apple Store Subscription",
   category = "Software & Tech",
   date = "Today, 14:20",
@@ -47,11 +52,12 @@ export function TransactionRow({
       ? "outline"
       : "destructive";
 
+  const enter = useEnter(order);
   return (
-    <Pressable
+    <Pressable feedback="sink"
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.container, style, pressedStyle(pressed)]}
+      style={[[styles.container, style], enter]}
     >
       <View style={styles.leftCol}>
         <View style={styles.avatar}>
@@ -90,9 +96,7 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     paddingVertical: sp(14),
     paddingHorizontal: sp(16),
     borderRadius: themeStyle.radius.card,
-    backgroundColor: alpha(palette.card, 0.7),
-    borderWidth: themeStyle.borderWidth,
-    borderColor: alpha(palette.border, 0.8),
+    ...surface(palette),
   },
   leftCol: {
     flexDirection: "row",
@@ -105,9 +109,7 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: themeStyle.radius.control,
-    backgroundColor: palette.muted,
-    borderWidth: themeStyle.borderWidth,
-    borderColor: palette.border,
+    backgroundColor: palette.background,
     alignItems: "center",
     justifyContent: "center",
   },

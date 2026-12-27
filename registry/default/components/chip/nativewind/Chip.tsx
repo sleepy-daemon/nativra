@@ -1,6 +1,9 @@
 /** Nativra — Chip (NativeWind). Install: npx nativra-cli add chip */
 import React from "react";
-import { Pressable, Text, View, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
+import { Text, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
+import { X } from "lucide-react-native";
+import { Pop, Pressable } from "@/components/ui/Pressable";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 
 export interface ChipProps extends Omit<PressableProps, "style"> {
   label: string;
@@ -26,22 +29,23 @@ export function Chip({
   style,
   ...rest
 }: ChipProps) {
-  const sizeClasses = size === "sm" ? "h-7 sp-px-2.5" : "h-8 sp-px-3.5";
+  const palette = useThemeColors();
+  const sizeClasses = size === "sm" ? "h-8 sp-px-3" : "h-9 sp-px-3.5";
   const textSizeClasses = size === "sm" ? "type-xs" : "type-sm";
 
   const surfaceClasses = selected
-    ? "bg-primary border-primary"
+    ? "bg-primary"
     : variant === "primary"
-    ? "bg-primary/10 border-primary/30"
+    ? "bg-primary/10"
     : variant === "outline"
-    ? "bg-transparent border-input"
-    : "bg-muted border-border";
+    ? "bg-transparent border border-input"
+    : "bg-muted";
 
   const textClasses = selected
     ? "text-primary-foreground weight-label"
     : variant === "primary"
-    ? "text-primary font-medium"
-    : "text-foreground font-medium";
+    ? "text-primary weight-label"
+    : "text-foreground weight-label";
 
   return (
     <Pressable
@@ -50,26 +54,29 @@ export function Chip({
       accessibilityRole="button"
       accessibilityState={{ selected, disabled }} aria-selected={selected}
       accessibilityLabel={label}
+      // The remove button sits inside this one, where screen readers can't reach it.
+      accessibilityActions={onRemove && !disabled ? [{ name: "remove", label: `Remove ${label}` }] : undefined}
+      onAccessibilityAction={(e) => {
+        if (e.nativeEvent.actionName === "remove") onRemove?.();
+      }}
+      // Up to the 44pt minimum touch target
+      hitSlop={size === "sm" ? { top: 6, bottom: 6 } : { top: 4, bottom: 4 }}
       style={style}
-      className={`flex-row items-center rounded-chip border ${sizeClasses} ${surfaceClasses} ${
-        disabled ? "opacity-50" : "active:opacity-80"
+      className={`flex-row items-center rounded-chip ${sizeClasses} ${surfaceClasses} ${
+        disabled ? "opacity-50" : ""
       } ${className}`}
       {...rest}
     >
-      <Text className={`${textSizeClasses} ${textClasses}`}>{label}</Text>
+      <Pop value={selected}><Text className={`${textSizeClasses} ${textClasses}`}>{label}</Text></Pop>
       {onRemove ? (
         <Pressable
           onPress={disabled ? undefined : onRemove}
-          hitSlop={8}
+          hitSlop={12}
           accessibilityRole="button"
           accessibilityLabel={`Remove ${label}`}
-          className="ml-1.5 h-4 w-4 items-center justify-center rounded-chip bg-foreground/10"
+          className={`ml-1.5 h-5 w-5 items-center justify-center rounded-chip ${selected ? "bg-primary-foreground/20" : "bg-foreground/10"}`}
         >
-          <View className="items-center justify-center">
-            <Text className={`type-2xs leading-none ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}>
-              ✕
-            </Text>
-          </View>
+          <X size={12} strokeWidth={2.5} color={selected ? palette["primary-foreground"] : palette.foreground} />
         </Pressable>
       ) : null}
     </Pressable>

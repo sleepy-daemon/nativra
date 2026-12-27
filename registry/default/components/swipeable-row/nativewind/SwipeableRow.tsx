@@ -1,8 +1,9 @@
 /** Nativra — SwipeableRow (NativeWind). Install: npx nativra-cli add swipeable-row */
 import React from "react";
-import { Animated, PanResponder, Pressable, Text, View, type AccessibilityActionEvent, type StyleProp, type ViewStyle } from "react-native";
+import { Animated, PanResponder, Text, View, type AccessibilityActionEvent, type StyleProp, type ViewStyle } from "react-native";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { Pressable } from "@/components/ui/Pressable";
 
 export interface SwipeAction {
   label: string;
@@ -114,21 +115,27 @@ export const SwipeableRow = React.forwardRef<SwipeableRowHandle, SwipeableRowPro
     if (action && !disabled) run(action);
   };
 
-  const renderActions = (actions: SwipeAction[], side: "left" | "right") => (
-    <View
+  const renderActions = (actions: SwipeAction[], side: "left" | "right") => {
+    // Invisible until its side opens: otherwise its color shows as a thin line around the row.
+    const opacity = translate.interpolate(
+      side === "left" ? { inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" } : { inputRange: [-1, 0], outputRange: [1, 0], extrapolate: "clamp" }
+    );
+    return (
+    <Animated.View
       className={`absolute top-0 bottom-0 flex-row ${side === "left" ? "left-0" : "right-0"}`}
+      style={{ opacity }}
       // Hidden from screen readers while covered; they use the row's accessibility actions.
       importantForAccessibility={open === side ? "auto" : "no-hide-descendants"}
       accessibilityElementsHidden={open !== side}
     >
       {/* The first action sits next to the row: rightmost on the left side. */}
       {(side === "left" ? [...actions].reverse() : actions).map((action) => (
-        <Pressable
+        <Pressable feedback="sink"
           key={action.label}
           onPress={() => run(action)}
           accessibilityRole="button"
           accessibilityLabel={action.label}
-          className={`items-center justify-center sp-gap-1 sp-px-2 active:opacity-70 ${VARIANT_BG[action.variant ?? "secondary"]}`}
+          className={`items-center justify-center sp-gap-1 sp-px-2 ${VARIANT_BG[action.variant ?? "secondary"]}`}
           style={{ width: actionWidth }}
         >
           {action.icon}
@@ -137,8 +144,9 @@ export const SwipeableRow = React.forwardRef<SwipeableRowHandle, SwipeableRowPro
           </Text>
         </Pressable>
       ))}
-    </View>
-  );
+    </Animated.View>
+    );
+  };
 
   return (
     <View className={`w-full overflow-hidden bg-background ${className}`} style={style}>

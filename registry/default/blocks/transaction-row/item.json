@@ -1,10 +1,10 @@
 {
   "id": "transaction-row",
   "name": "Transaction Row",
-  "description": "High-density enterprise financial ledger item with counterparty icon, status badge, and monetary values.",
+  "description": "A payment or transfer row with the other party's icon, a status badge and the amount.",
   "type": "block",
   "status": "stable",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,18 +26,11 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "badge",
-      "registry": "default"
-    },
-    {
-      "id": "text",
-      "registry": "default"
-    },
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    }
+    { "id": "badge", "registry": "default" },
+    { "id": "text", "registry": "default" },
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" },
+    { "id": "use-elastic", "registry": "default" }
   ],
   "npmDependencies": [],
   "tags": [

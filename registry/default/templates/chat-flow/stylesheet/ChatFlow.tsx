@@ -1,6 +1,6 @@
 /**
  * Nativra — ChatFlow (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -9,7 +9,6 @@
  */
 import React, { useState } from "react";
 import {
-  Pressable,
   View,
   Text,
   TextInput,
@@ -28,7 +27,8 @@ import {
   CheckCheck,
   MoreVertical,
 } from "lucide-react-native";
-import { themeStyle, useThemeColors, type ThemeColors, ts, sp, surface, pressedStyle } from "@/hooks/use-theme-colors";
+import { themeStyle, useThemeColors, type ThemeColors, ts, sp, surface } from "@/hooks/use-theme-colors";
+import { Enter, Pop, Pressable } from "@/components/ui/Pressable";
 
 interface Message {
   id: string;
@@ -131,7 +131,7 @@ export function ChatFlow() {
                 accessibilityRole="button"
                 onPress={() => setActiveThreadId(null)}
               accessibilityLabel="Back to conversations"
-                style={({ pressed }) => [styles.backButton, pressedStyle(pressed)]}
+                style={[styles.backButton]}
               >
                 <ChevronLeft size={22} color={palette.foreground} />
               </Pressable>
@@ -149,7 +149,7 @@ export function ChatFlow() {
               </View>
             </View>
 
-            <Pressable accessibilityRole="button" accessibilityLabel="More options" style={({ pressed }) => [styles.moreButton, pressedStyle(pressed)]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="More options" style={[styles.moreButton]}>
               <MoreVertical size={18} color={palette["muted-foreground"]} />
             </Pressable>
           </View>
@@ -166,10 +166,10 @@ export function ChatFlow() {
               </View>
             </View>
 
-            {messages.map((msg) => {
+            {messages.map((msg, i) => {
               const isUser = msg.sender === "user";
               return (
-                <View
+                <Enter order={i < 3 ? i : 0}
                   key={msg.id}
                   style={[styles.messageRow, isUser ? styles.rowEnd : styles.rowStart]}
                 >
@@ -189,14 +189,14 @@ export function ChatFlow() {
                       {isUser && <CheckCheck size={12} color={palette["primary-foreground"]} />}
                     </View>
                   </View>
-                </View>
+                </Enter>
               );
             })}
           </ScrollView>
 
           {/* Message Input Bar */}
           <View style={styles.inputBar}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Attach file" style={({ pressed }) => [styles.attachBtn, pressedStyle(pressed)]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Attach file" style={[styles.attachBtn]}>
               <Paperclip size={18} color={palette["muted-foreground"]} />
             </Pressable>
 
@@ -213,9 +213,9 @@ export function ChatFlow() {
               onPress={handleSendMessage}
               accessibilityLabel="Send message"
               accessibilityState={{ disabled: !inputText.trim() }}
-              style={({ pressed }) => [styles.sendBtn, inputText.trim() ? styles.sendBtnActive : styles.sendBtnInactive, pressedStyle(pressed)]}
+              style={[styles.sendBtn, inputText.trim() ? styles.sendBtnActive : styles.sendBtnInactive]}
             >
-              <Send size={18} color={inputText.trim() ? palette.foreground : palette["muted-foreground"]} />
+              <Pop value={Boolean(inputText.trim())}><Send size={18} color={inputText.trim() ? palette.foreground : palette["muted-foreground"]} /></Pop>
             </Pressable>
           </View>
         </KeyboardAvoidingView>
@@ -246,7 +246,7 @@ export function ChatFlow() {
                 accessibilityRole="button"
                 key={tab}
                 onPress={() => setFilterTab(tab)}
-                style={({ pressed }) => [styles.filterPill, filterTab === tab ? styles.filterPillActive : styles.filterPillInactive, pressedStyle(pressed)]}
+                style={[styles.filterPill, filterTab === tab ? styles.filterPillActive : styles.filterPillInactive]}
               >
                 <Text
                   style={[
@@ -263,12 +263,12 @@ export function ChatFlow() {
           {/* Thread List */}
           <ScrollView style={styles.threadScroll} showsVerticalScrollIndicator={false}>
             <View style={styles.threadList}>
-              {filteredThreads.map((thread) => (
-                <Pressable
+              {filteredThreads.map((thread, i) => (
+                <Enter key={thread.id} order={i}><Pressable feedback="sink"
                   accessibilityRole="button"
-                  key={thread.id}
+                  
                   onPress={() => setActiveThreadId(thread.id)}
-                  style={({ pressed }) => [styles.threadItem, pressedStyle(pressed)]}
+                  style={[styles.threadItem]}
                 >
                   <View style={styles.threadItemLeft}>
                     <View style={styles.avatarWrapper}>
@@ -296,7 +296,7 @@ export function ChatFlow() {
                       </View>
                     )}
                   </View>
-                </Pressable>
+                </Pressable></Enter>
               ))}
             </View>
           </ScrollView>
@@ -363,7 +363,7 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
     borderRadius: themeStyle.radius.small,
     backgroundColor: palette.success,
     borderWidth: 2,
-    borderColor: palette.border,
+    borderColor: palette.background,
   },
   headerTitle: {
     fontSize: ts(14),
@@ -469,9 +469,7 @@ const createStyles = (palette: ThemeColors) => StyleSheet.create({
   textInput: {
     flex: 1,
     borderRadius: themeStyle.radius.control,
-    backgroundColor: palette.background,
-    borderWidth: themeStyle.borderWidth,
-    borderColor: palette.border,
+    ...surface(palette),
     paddingHorizontal: sp(16),
     paddingVertical: sp(10),
     fontSize: ts(14),

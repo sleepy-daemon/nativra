@@ -218,7 +218,7 @@ function parseArgs(args: string[]) {
     if (a.startsWith("--")) {
       const [key, value] = a.slice(2).split("=", 2) as [string, string | undefined];
       if (value !== undefined) flags[key] = value;
-      else if (args[i + 1] !== undefined && !args[i + 1]!.startsWith("-") && ["style", "target", "type", "on-conflict"].includes(key)) {
+      else if (args[i + 1] !== undefined && !args[i + 1]!.startsWith("-") && ["target", "type", "on-conflict"].includes(key)) {
         flags[key] = args[++i]!;
       } else flags[key] = true;
     } else positional.push(a);
@@ -239,8 +239,7 @@ export const HELP: Line[] = [
   line("  npx nativra-cli search <query>                 search the registry"),
   line("  npx nativra-cli info <item>                    item details"),
   line("  npx nativra-cli theme list | add <id> [--overwrite]"),
-  line("  npx nativra-cli style list | add <id>          soft, crisp, tailwind, material, ios"),
-  line("  npx nativra-cli init --target <stylesheet|nativewind> [--style <id>] --force"),
+  line("  npx nativra-cli init --target <stylesheet|nativewind> --force"),
   line(""),
   line("  ls [dir] · tree · cat <file> · touch <file> · rm <file> · clear · reset [stylesheet|nativewind] · help", "muted"),
   line('  "nativra" and "nativra-cli" work as short forms of "npx nativra-cli".', "muted"),
@@ -317,8 +316,7 @@ export class PlaygroundShell {
       case "info":
         return this.info(positional[0]);
       case "theme":
-      case "style":
-        return this.slotCommand(sub, positional, flags);
+        return this.themeCommand(positional, flags);
       default:
         return this.print(line(`error: unknown command '${sub}'. Type "help".`, "error"));
     }
@@ -385,10 +383,8 @@ export class PlaygroundShell {
     }
     const target = typeof flags.target === "string" ? flags.target : readConfigSafe(files);
     if (target !== "stylesheet" && target !== "nativewind") throw new Error(`Unknown --target "${target}". Use stylesheet or nativewind.`);
-    const style = typeof flags.style === "string" ? flags.style : "soft";
-    if (!STYLE_PRESETS[style]) throw new Error(`Unknown style "${style}". Use one of: ${Object.keys(STYLE_PRESETS).join(", ")}.`);
 
-    files["nativra.json"] = nativraJson(target, style);
+    files["nativra.json"] = nativraJson(target);
     if (target === "nativewind") {
       const starter = starterProject("nativewind");
       files["global.css"] ??= starter["global.css"]!;
@@ -398,7 +394,7 @@ export class PlaygroundShell {
     this.host.setTarget(target);
     this.print([
       line("✔ nativra.json created!", "success"),
-      line(`  styling: ${target}, style: ${style}`, "muted"),
+      line(`  styling: ${target}`, "muted"),
       line("\n✅ Done! Run npx nativra-cli add button to install your first component.", "success"),
     ]);
   }
@@ -421,7 +417,7 @@ export class PlaygroundShell {
         this.print(line(`✖ Failed to fetch "${id}": ${(err as Error).message}`, "error"));
         continue;
       }
-      // The default style dependency becomes the project's configured style.
+      // A saved project from before 0.5 may have chosen another style: it keeps it.
       if (config.style) {
         items = await Promise.all(
           items.map((item) => (item.type === "style" && item.id !== id && item.id !== config.style ? getItem(config.style!) : item))
@@ -543,19 +539,19 @@ export class PlaygroundShell {
       line(`  Styling targets: ${item.stylingTargets.join(", ")}`),
       ...(item.registryDependencies?.length ? [line(`  Registry deps:   ${item.registryDependencies.map((d) => d.id).join(", ")}`)] : []),
       ...(item.npmDependencies?.length ? [line(`  npm deps:        ${item.npmDependencies.map((d) => `${d.package}@${d.version}`).join(", ")}`)] : []),
-      line(`  Install:         npx nativra-cli ${item.type === "theme" || item.type === "style" ? `${item.type} add` : "add"} ${item.id}`, "accent"),
+      line(`  Install:         npx nativra-cli ${item.type === "theme" ? "theme add" : "add"} ${item.id}`, "accent"),
     ]);
   }
 
-  private async slotCommand(kind: "theme" | "style", positional: string[], flags: Record<string, string | true>) {
+  private async themeCommand(positional: string[], flags: Record<string, string | true>) {
     const [action, id] = positional;
     if (action === "list" || !action) {
-      const items = (await manifest()).items.filter((i) => i.type === kind);
+      const items = (await manifest()).items.filter((i) => i.type === "theme");
       return this.print(items.map((i) => line(`  ${i.id.padEnd(14)} ${i.description}`)));
     }
-    if (action !== "add" || !id) throw new Error(`usage: npx nativra-cli ${kind} add <id>`);
+    if (action !== "add" || !id) throw new Error(`usage: npx nativra-cli theme add <id>`);
     const item = await getItem(id);
-    if (item.type !== kind) throw new Error(`"${id}" is a ${item.type}, not a ${kind}.`);
+    if (item.type !== "theme") throw new Error(`"${id}" is a ${item.type}, not a theme.`);
 
     const files = { ...this.host.files() };
     const config = readConfig(files);
@@ -563,8 +559,7 @@ export class PlaygroundShell {
     const written: Record<string, string> = {};
     for (const file of filesForTarget(item, config)) {
       const dest = destPath(item, file, config);
-      // Switching styles is the point of `style add`; a theme replaces theme.ts only when asked.
-      if (kind === "theme" && files[dest] !== undefined && !flags.overwrite) {
+      if (files[dest] !== undefined && !flags.overwrite) {
         this.print(line(`  → Skipped (existing file): ${dest}. Use --overwrite to switch themes.`, "warn"));
         continue;
       }
@@ -575,13 +570,9 @@ export class PlaygroundShell {
     }
     recordLock(lock, item, written);
     writeLockTo(files, lock);
-    if (kind === "style" && Object.keys(written).length > 0) {
-      const json = JSON.parse(files["nativra.json"]!) as Record<string, unknown>;
-      files["nativra.json"] = `${JSON.stringify({ ...json, style: id }, null, 2)}\n`;
-    }
     if (config.stylingTarget === "nativewind" && Object.keys(written).length > 0) writeThemeCss(files, lock, this.print);
     this.host.setFiles(files);
-    if (Object.keys(written).length > 0) this.print(line(`\n✅ ${kind === "theme" ? "Theme" : "Style"} "${id}" installed.`, "success"));
+    if (Object.keys(written).length > 0) this.print(line(`\n✅ Theme "${id}" installed.`, "success"));
   }
 }
 

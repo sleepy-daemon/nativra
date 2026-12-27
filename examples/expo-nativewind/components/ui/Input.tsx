@@ -1,7 +1,9 @@
 /** Nativra — Input (NativeWind). Install: npx nativra-cli add input */
 import React from "react";
-import { Text, TextInput, View, type TextInputProps } from "react-native";
-import { field, themeStyle, useThemeColors } from "@/hooks/use-theme-colors";
+import { Text, TextInput, type TextInputProps } from "react-native";
+import { field, useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter, MotionView } from "@/components/ui/Pressable";
+import { useShake } from "@/hooks/use-elastic";
 
 export interface InputProps extends TextInputProps {
   label?: string;
@@ -17,9 +19,9 @@ export const Input = React.forwardRef<React.ComponentRef<typeof TextInput>, Inpu
 ) {
   const palette = useThemeColors();
   const [focused, setFocused] = React.useState(false);
-  const filled = themeStyle.field === "filled";
+  const shake = useShake(error && (errorMessage || true));
   return (
-    <View className="w-full sp-gap-1.5">
+    <MotionView style={shake} className="w-full sp-gap-1.5">
       {label ? <Text className="type-sm weight-label text-foreground">{label}</Text> : null}
       <TextInput
         ref={ref}
@@ -35,18 +37,17 @@ export const Input = React.forwardRef<React.ComponentRef<typeof TextInput>, Inpu
           setFocused(false);
           onBlur?.(e);
         }}
-        // `field` (outlined or filled, from the style) is the resting look; focus is drawn in JS.
+        // `field` is the resting look; the focus and error rings are drawn in JS.
         className={[
-          "field rounded-control min-h-control sp-px-3.5 sp-py-2.5 type-base text-foreground",
-          error ? (filled ? "border-b-2 border-destructive" : "border-destructive") : "",
+          "field rounded-control min-h-control sp-px-4 sp-py-2.5 type-base text-foreground",
           disabled ? "opacity-50" : "",
           // Added to the field's classes, never replacing them.
           className,
         ].join(" ")}
-        style={[focused && !error ? field(palette, true) : null, style]}
+        style={[focused ? field(palette, true) : null, error ? { borderColor: palette.destructive } : null, style]}
         {...rest}
       />
-      {error && errorMessage ? <Text className="type-xs text-destructive">{errorMessage}</Text> : null}
-    </View>
+      {error && errorMessage ? <Enter from={-6}><Text accessibilityLiveRegion="polite" className="type-sm text-destructive">{errorMessage}</Text></Enter> : null}
+    </MotionView>
   );
 });

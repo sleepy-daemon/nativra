@@ -4,7 +4,7 @@
   "description": "QR and barcode scanner on expo-camera with a framing guide, torch toggle, duplicate filtering and permission states.",
   "type": "component",
   "status": "beta",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "stylingTargets": ["nativewind", "stylesheet"],
   "platforms": { "android": true, "ios": true, "expoGo": true },
   "files": [
@@ -13,7 +13,9 @@
   ],
   "registryDependencies": [
     { "id": "button", "registry": "default" },
-    { "id": "use-theme-colors", "registry": "default" }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "pressable", "registry": "default" },
+    { "id": "use-elastic", "registry": "default" }
   ],
   "npmDependencies": [
     { "package": "expo-camera", "version": ">=15.0.0", "peer": true },

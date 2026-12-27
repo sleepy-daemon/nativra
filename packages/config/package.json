@@ -1,6 +1,6 @@
 {
   "name": "@nativra/config",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Shared ESLint, TypeScript, and test configs for the Nativra monorepo",
   "private": true,
   "type": "module",
@@ -8,18 +8,18 @@
     "./eslint": "./eslint.js"
   },
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "^8.73.0",
-    "@typescript-eslint/parser": "^8.73.0",
-    "eslint": "^10.15.0"
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "eslint": "^10.17.0"
   },
   "license": "MIT",
   "homepage": "https://nativra.vercel.app",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Imdvlpr99/nativra.git",
+    "url": "git+https://github.com/sleepy-daemon/nativra.git",
     "directory": "packages/config"
   },
   "bugs": {
-    "url": "https://github.com/Imdvlpr99/nativra/issues"
+    "url": "https://github.com/sleepy-daemon/nativra/issues"
   }
 }

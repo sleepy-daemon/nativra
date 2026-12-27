@@ -121,7 +121,7 @@ export interface ThemeStyle {
   radius: {
     /** Buttons and icon buttons */
     button: RadiusValue;
-    /** Inputs, selects, segmented controls, small tiles */
+    /** Inputs, selects, segmented controls: a pill at the default height, rounded when taller */
     control: RadiusValue;
     /** Cards, list groups, stat tiles */
     card: RadiusValue;
@@ -134,15 +134,22 @@ export interface ThemeStyle {
   };
   borderWidth: number;
   shadow: {
-    /** Resting cards */
-    card: ShadowToken;
     /** Menus, toasts, floating buttons */
     raised: ShadowToken;
     /** Dialogs and sheets */
     overlay: ShadowToken;
   };
-  /** Scale applied while a pressable is held (press: "scale") */
-  pressedScale: number;
+  /** The movement: presses, travelling parts and arriving overlays all use this one spring */
+  spring: {
+    /** How strongly things are pulled into place */
+    stiffness: number;
+    /** How quickly the bounce dies out */
+    damping: number;
+    /** How far a control flattens under a finger, in dp */
+    squash: number;
+    /** How much a moving part lengthens at full speed (0.28 = 28%) */
+    stretch: number;
+  };
   /** Opacity of the black backdrop behind dialogs and sheets */
   scrimOpacity: number;
   fontWeight: {
@@ -152,7 +159,7 @@ export interface ThemeStyle {
   };
   /** Letter spacing for headings, in dp */
   headingLetterSpacing: number;
-  /** Style preset id ("soft", "crisp", ...) */
+  /** Style id. Nativra's own is "soft"; the others are from before 0.5 and only live on in projects that use them */
   id: string;
   /** Display name */
   name: string;
@@ -160,21 +167,6 @@ export interface ThemeStyle {
   typeScale: number;
   /** Multiplies padding and gaps: < 1 compact, > 1 roomy */
   density: number;
-  /**
-   * How cards and grouped lists stand off the page:
-   * - shadow: card color, border and a soft shadow
-   * - ring:   card color, a faint ring instead of a border, and a soft shadow
-   * - border: card color and a border, no shadow
-   * - tonal:  a primary-tinted fill, no border or shadow
-   * - fill:   a neutral grey fill, no border or shadow (grouped lists)
-   */
-  surface: "shadow" | "ring" | "border" | "tonal" | "fill";
-  /** Text inputs: outlined on the page color, or filled with a neutral tint */
-  field: "outline" | "filled";
-  /** Press feedback: shrink slightly, or dim */
-  press: "scale" | "opacity";
-  /** Opacity while pressed (press: "opacity") */
-  pressedOpacity: number;
   /** Buttons and inputs at their default size */
   control: {
     height: number;
@@ -228,31 +220,28 @@ export const defaultRadius: RadiusScale = {
 };
 
 /**
- * "Soft & friendly": pill buttons, generous rounding, soft layered shadows, confident headings.
- * The default character for every preset.
+ * Nativra's style: pill controls, generously rounded cards, tinted fills instead of outlines and
+ * shadows, and one spring for everything that moves. Only floating things cast a shadow.
  */
 export const softStyle: ThemeStyle = {
   id: "soft",
-  name: "Soft",
-  radius: { button: 9999, control: 14, card: 20, surface: 28, chip: 9999, small: 8 },
+  name: "Nativra",
+  radius: { button: 9999, control: 24, card: 24, surface: 32, chip: 9999, small: 8 },
   borderWidth: 1,
   shadow: {
-    card: { offsetY: 4, radius: 16, opacity: 0.06, elevation: 2 },
     raised: { offsetY: 8, radius: 24, opacity: 0.1, elevation: 6 },
     overlay: { offsetY: 16, radius: 40, opacity: 0.18, elevation: 12 },
   },
-  pressedScale: 0.97,
+  spring: { stiffness: 400, damping: 21, squash: 5, stretch: 0.28 },
   scrimOpacity: 0.5,
   fontWeight: { heading: "700", title: "600", label: "600" },
   headingLetterSpacing: -0.4,
   typeScale: 1,
   density: 1,
-  surface: "shadow",
-  field: "outline",
-  press: "scale",
-  pressedOpacity: 0.7,
   control: { height: 46, paddingX: 20 },
 };
+
+// Styles offered before 0.5. Projects that chose one keep its shape and type in global.css.
 
 /** "Crisp" (shadcn/ui): small radii, hairline borders instead of shadows, compact and neutral. */
 export const crispStyle: ThemeStyle = {
@@ -261,20 +250,15 @@ export const crispStyle: ThemeStyle = {
   radius: { button: 8, control: 8, card: 12, surface: 14, chip: 6, small: 4 },
   borderWidth: 1,
   shadow: {
-    card: { offsetY: 1, radius: 2, opacity: 0.05, elevation: 1 },
     raised: { offsetY: 4, radius: 12, opacity: 0.08, elevation: 4 },
     overlay: { offsetY: 10, radius: 30, opacity: 0.16, elevation: 10 },
   },
-  pressedScale: 1,
+  spring: softStyle.spring,
   scrimOpacity: 0.6,
   fontWeight: { heading: "600", title: "600", label: "500" },
   headingLetterSpacing: -0.5,
   typeScale: 0.94,
   density: 0.9,
-  surface: "border",
-  field: "outline",
-  press: "opacity",
-  pressedOpacity: 0.8,
   control: { height: 40, paddingX: 16 },
 };
 
@@ -285,20 +269,15 @@ export const tailwindStyle: ThemeStyle = {
   radius: { button: 10, control: 10, card: 16, surface: 20, chip: 9999, small: 6 },
   borderWidth: 1,
   shadow: {
-    card: { offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 },
     raised: { offsetY: 10, radius: 24, opacity: 0.12, elevation: 8 },
     overlay: { offsetY: 20, radius: 50, opacity: 0.22, elevation: 16 },
   },
-  pressedScale: 0.98,
+  spring: softStyle.spring,
   scrimOpacity: 0.55,
   fontWeight: { heading: "700", title: "600", label: "600" },
   headingLetterSpacing: -0.6,
   typeScale: 1,
   density: 1.1,
-  surface: "ring",
-  field: "outline",
-  press: "opacity",
-  pressedOpacity: 0.85,
   control: { height: 44, paddingX: 18 },
 };
 
@@ -309,20 +288,15 @@ export const materialStyle: ThemeStyle = {
   radius: { button: 9999, control: 12, card: 16, surface: 28, chip: 8, small: 4 },
   borderWidth: 1,
   shadow: {
-    card: { offsetY: 1, radius: 3, opacity: 0.12, elevation: 1 },
     raised: { offsetY: 2, radius: 6, opacity: 0.15, elevation: 3 },
     overlay: { offsetY: 4, radius: 12, opacity: 0.18, elevation: 6 },
   },
-  pressedScale: 1,
+  spring: softStyle.spring,
   scrimOpacity: 0.32,
   fontWeight: { heading: "400", title: "500", label: "500" },
   headingLetterSpacing: 0,
   typeScale: 1,
   density: 1,
-  surface: "tonal",
-  field: "filled",
-  press: "opacity",
-  pressedOpacity: 0.88,
   control: { height: 48, paddingX: 24 },
 };
 
@@ -333,24 +307,18 @@ export const iosStyle: ThemeStyle = {
   radius: { button: 12, control: 10, card: 12, surface: 14, chip: 9999, small: 6 },
   borderWidth: 0.5,
   shadow: {
-    card: { offsetY: 1, radius: 2, opacity: 0.04, elevation: 1 },
     raised: { offsetY: 6, radius: 20, opacity: 0.12, elevation: 6 },
     overlay: { offsetY: 12, radius: 36, opacity: 0.2, elevation: 12 },
   },
-  pressedScale: 1,
+  spring: softStyle.spring,
   scrimOpacity: 0.4,
   fontWeight: { heading: "700", title: "600", label: "600" },
   headingLetterSpacing: 0.35,
   typeScale: 1.06,
   density: 1,
-  surface: "fill",
-  field: "filled",
-  press: "opacity",
-  pressedOpacity: 0.55,
   control: { height: 50, paddingX: 20 },
 };
 
-/** Every style preset by id. A style is independent of the color theme. */
 /**
  * Lookup tables keyed by ids that come from nativra.json, lockfiles and registries, so they have no
  * prototype: an id such as "constructor" must find nothing rather than an Object.prototype member.
@@ -359,6 +327,7 @@ function presetTable<T>(entries: Record<string, T>): Record<string, T> {
   return Object.assign(Object.create(null) as Record<string, T>, entries);
 }
 
+/** Nativra's style, plus the ones retired in 0.5, by id. */
 export const STYLE_PRESETS: Record<string, ThemeStyle> = presetTable({
   soft: softStyle,
   crisp: crispStyle,
@@ -374,11 +343,11 @@ export function getStylePreset(id: string | undefined): ThemeStyle {
 
 /** Status colors shared by every preset (light). Each is >= 4.5:1 against its foreground. */
 export const STATUS_LIGHT = {
-  success: "#15803d",
+  success: "#166534",
   "success-foreground": "#ffffff",
-  warning: "#b45309",
+  warning: "#92400e",
   "warning-foreground": "#ffffff",
-  info: "#0369a1",
+  info: "#075985",
   "info-foreground": "#ffffff",
 } as const;
 
@@ -422,11 +391,11 @@ export const zincTheme: NativraThemeTokens = {
     "primary-foreground": "#fafafa",
     secondary: "#f4f4f5",
     "secondary-foreground": "#18181b",
-    muted: "#f4f4f5",
-    "muted-foreground": "#71717a",
+    muted: "#e4e4e7",
+    "muted-foreground": "#52525b",
     accent: "#f4f4f5",
     "accent-foreground": "#18181b",
-    destructive: "#ef4444",
+    destructive: "#c81e1e",
     "destructive-foreground": "#fafafa",
     border: "#e4e4e7",
     input: "#e4e4e7",
@@ -475,11 +444,11 @@ export const slateTheme: NativraThemeTokens = {
     "primary-foreground": "#f8fafc",
     secondary: "#f1f5f9",
     "secondary-foreground": "#0f172a",
-    muted: "#f1f5f9",
-    "muted-foreground": "#64748b",
+    muted: "#e2e8f0",
+    "muted-foreground": "#475569",
     accent: "#f1f5f9",
     "accent-foreground": "#0f172a",
-    destructive: "#ef4444",
+    destructive: "#c81e1e",
     "destructive-foreground": "#f8fafc",
     border: "#e2e8f0",
     input: "#e2e8f0",
@@ -524,15 +493,15 @@ export const emeraldTheme: NativraThemeTokens = {
     "card-foreground": "#064e3b",
     popover: "#ffffff",
     "popover-foreground": "#064e3b",
-    primary: "#059669",
+    primary: "#047857",
     "primary-foreground": "#ffffff",
     secondary: "#ecfdf5",
     "secondary-foreground": "#065f46",
-    muted: "#f0fdf4",
-    "muted-foreground": "#047857",
+    muted: "#d1fae5",
+    "muted-foreground": "#065f46",
     accent: "#d1fae5",
     "accent-foreground": "#065f46",
-    destructive: "#ef4444",
+    destructive: "#c81e1e",
     "destructive-foreground": "#ffffff",
     border: "#a7f3d0",
     input: "#a7f3d0",
@@ -581,11 +550,11 @@ export const violetTheme: NativraThemeTokens = {
     "primary-foreground": "#ffffff",
     secondary: "#f5f3ff",
     "secondary-foreground": "#5b21b6",
-    muted: "#f5f3ff",
+    muted: "#ede9fe",
     "muted-foreground": "#6d28d9",
     accent: "#ede9fe",
     "accent-foreground": "#5b21b6",
-    destructive: "#ef4444",
+    destructive: "#c81e1e",
     "destructive-foreground": "#ffffff",
     border: "#ddd6fe",
     input: "#ddd6fe",
@@ -599,8 +568,8 @@ export const violetTheme: NativraThemeTokens = {
     "card-foreground": "#f5f3ff",
     popover: "#1e103a",
     "popover-foreground": "#f5f3ff",
-    primary: "#8b5cf6",
-    "primary-foreground": "#0f0728",
+    primary: "#a78bfa",
+    "primary-foreground": "#2e1065",
     secondary: "#2e1065",
     "secondary-foreground": "#f5f3ff",
     muted: "#2e1065",
@@ -630,15 +599,15 @@ export const roseTheme: NativraThemeTokens = {
     "card-foreground": "#4c0519",
     popover: "#ffffff",
     "popover-foreground": "#4c0519",
-    primary: "#e11d48",
+    primary: "#c81640",
     "primary-foreground": "#ffffff",
     secondary: "#fff1f2",
     "secondary-foreground": "#9f1239",
-    muted: "#fff1f2",
+    muted: "#ffe4e6",
     "muted-foreground": "#be123c",
     accent: "#ffe4e6",
     "accent-foreground": "#9f1239",
-    destructive: "#ef4444",
+    destructive: "#c81e1e",
     "destructive-foreground": "#ffffff",
     border: "#fecdd3",
     input: "#fecdd3",
@@ -652,8 +621,8 @@ export const roseTheme: NativraThemeTokens = {
     "card-foreground": "#fff1f2",
     popover: "#4c0519",
     "popover-foreground": "#fff1f2",
-    primary: "#f43f5e",
-    "primary-foreground": "#2a040e",
+    primary: "#fb7185",
+    "primary-foreground": "#4c0519",
     secondary: "#881337",
     "secondary-foreground": "#fff1f2",
     muted: "#881337",
@@ -683,15 +652,15 @@ export const amberTheme: NativraThemeTokens = {
     "card-foreground": "#451a03",
     popover: "#ffffff",
     "popover-foreground": "#451a03",
-    primary: "#d97706",
+    primary: "#ab4e07",
     "primary-foreground": "#ffffff",
     secondary: "#fffbeb",
     "secondary-foreground": "#92400e",
-    muted: "#fffbeb",
-    "muted-foreground": "#b45309",
+    muted: "#fef3c7",
+    "muted-foreground": "#92400e",
     accent: "#fef3c7",
     "accent-foreground": "#92400e",
-    destructive: "#ef4444",
+    destructive: "#c81e1e",
     "destructive-foreground": "#ffffff",
     border: "#fde68a",
     input: "#fde68a",
@@ -736,15 +705,15 @@ export const orangeTheme: NativraThemeTokens = {
     "card-foreground": "#431407",
     popover: "#ffffff",
     "popover-foreground": "#431407",
-    primary: "#ea580c",
+    primary: "#bb3f0c",
     "primary-foreground": "#ffffff",
     secondary: "#fff7ed",
     "secondary-foreground": "#9a3412",
-    muted: "#fff7ed",
-    "muted-foreground": "#c2410c",
+    muted: "#ffedd5",
+    "muted-foreground": "#9a3412",
     accent: "#ffedd5",
     "accent-foreground": "#9a3412",
-    destructive: "#ef4444",
+    destructive: "#c81e1e",
     "destructive-foreground": "#ffffff",
     border: "#fed7aa",
     input: "#fed7aa",
@@ -789,15 +758,15 @@ export const cyanTheme: NativraThemeTokens = {
     "card-foreground": "#083344",
     popover: "#ffffff",
     "popover-foreground": "#083344",
-    primary: "#0891b2",
+    primary: "#0e7490",
     "primary-foreground": "#ffffff",
     secondary: "#ecfeff",
     "secondary-foreground": "#155e75",
-    muted: "#ecfeff",
-    "muted-foreground": "#0e7490",
+    muted: "#cffafe",
+    "muted-foreground": "#155e75",
     accent: "#cffafe",
     "accent-foreground": "#155e75",
-    destructive: "#ef4444",
+    destructive: "#c81e1e",
     "destructive-foreground": "#ffffff",
     border: "#a5f3fc",
     input: "#a5f3fc",
@@ -846,11 +815,11 @@ export const midnightTheme: NativraThemeTokens = {
     "primary-foreground": "#ffffff",
     secondary: "#f1f5f9",
     "secondary-foreground": "#0f172a",
-    muted: "#f1f5f9",
-    "muted-foreground": "#64748b",
+    muted: "#e2e8f0",
+    "muted-foreground": "#475569",
     accent: "#e2e8f0",
     "accent-foreground": "#0f172a",
-    destructive: "#ef4444",
+    destructive: "#c81e1e",
     "destructive-foreground": "#ffffff",
     border: "#cbd5e1",
     input: "#cbd5e1",
@@ -864,8 +833,8 @@ export const midnightTheme: NativraThemeTokens = {
     "card-foreground": "#f8fafc",
     popover: "#111827",
     "popover-foreground": "#f8fafc",
-    primary: "#3b82f6",
-    "primary-foreground": "#ffffff",
+    primary: "#60a5fa",
+    "primary-foreground": "#172554",
     secondary: "#1e293b",
     "secondary-foreground": "#f8fafc",
     muted: "#1e293b",
@@ -895,15 +864,15 @@ export const darkSlateTheme: NativraThemeTokens = {
     "card-foreground": "#0f172a",
     popover: "#ffffff",
     "popover-foreground": "#0f172a",
-    primary: "#0284c7",
+    primary: "#0369a1",
     "primary-foreground": "#ffffff",
     secondary: "#f1f5f9",
     "secondary-foreground": "#0f172a",
-    muted: "#f1f5f9",
-    "muted-foreground": "#64748b",
+    muted: "#e2e8f0",
+    "muted-foreground": "#475569",
     accent: "#e2e8f0",
     "accent-foreground": "#0f172a",
-    destructive: "#ef4444",
+    destructive: "#c81e1e",
     "destructive-foreground": "#ffffff",
     border: "#cbd5e1",
     input: "#cbd5e1",
@@ -922,7 +891,7 @@ export const darkSlateTheme: NativraThemeTokens = {
     secondary: "#334155",
     "secondary-foreground": "#f8fafc",
     muted: "#334155",
-    "muted-foreground": "#94a3b8",
+    "muted-foreground": "#cbd5e1",
     accent: "#0369a1",
     "accent-foreground": "#ffffff",
     destructive: "#f87171",
@@ -1185,13 +1154,16 @@ export function toCssVariables(theme: NativraThemeTokens): string {
  * `rounded-t-surface`, ...), generated from the theme's style tokens. The CLI writes them into
  * global.css next to the color variables, so installing a theme changes the UI's shape too.
  */
+export const STYLE_CSS_VERSION = 2;
+
 export function toStyleCss(theme: NativraThemeTokens, style: ThemeStyle = theme.style): string {
   const sides: Record<string, string[]> = {
     "": ["border-radius"],
     t: ["border-top-left-radius", "border-top-right-radius"],
     b: ["border-bottom-left-radius", "border-bottom-right-radius"],
   };
-  const rules: string[] = [`/* style: ${style.id} */`];
+  // The number changes when the classes do, so the CLI can tell an older block apart.
+  const rules: string[] = [`/* style: ${style.id} */`, `/* classes: ${STYLE_CSS_VERSION} */`];
   for (const [role, value] of Object.entries(style.radius)) {
     for (const [side, props] of Object.entries(sides)) {
       const name = side ? `rounded-${side}-${role}` : `rounded-${role}`;
@@ -1226,12 +1198,9 @@ export function toStyleCss(theme: NativraThemeTokens, style: ThemeStyle = theme.
     `.h-control { height: ${style.control.height}px; }`,
     `.min-h-control { min-height: ${style.control.height}px; }`,
     `.px-control { padding-left: ${style.control.paddingX}px; padding-right: ${style.control.paddingX}px; }`,
-    `.surface { ${surfaceCss(style)} }`,
-    `.field { ${
-      style.field === "filled"
-        ? "background-color: rgb(var(--color-foreground) / 0.06); border-width: 0px;"
-        : `background-color: rgb(var(--color-background)); border-width: ${style.borderWidth}px; border-color: rgb(var(--color-input));`
-    } }`
+    ".surface { background-color: rgb(var(--color-primary) / 0.07); border-width: 0px; }",
+    // The edge is always there, so focus and error rings don't move the text.
+    ".field { background-color: rgb(var(--color-foreground) / 0.06); border-width: 1.5px; border-color: transparent; }"
   );
   return rules.join("\n");
 }
@@ -1269,20 +1238,6 @@ export const TYPE_STEPS: Record<string, [number, number]> = {
 /** A base-design font size in this style. */
 export function typeSize(style: ThemeStyle, px: number): number {
   return Math.round(px * style.typeScale);
-}
-
-function surfaceCss(style: ThemeStyle): string {
-  const width = `${style.borderWidth}px`;
-  switch (style.surface) {
-    case "ring":
-      return `background-color: rgb(var(--color-card)); border-width: ${width}; border-color: rgb(var(--color-foreground) / 0.08);`;
-    case "tonal":
-      return "background-color: rgb(var(--color-primary) / 0.07); border-width: 0px;";
-    case "fill":
-      return "background-color: rgb(var(--color-foreground) / 0.05); border-width: 0px;";
-    default:
-      return `background-color: rgb(var(--color-card)); border-width: ${width}; border-color: rgb(var(--color-border));`;
-  }
 }
 
 export function toTailwindPreset(theme: NativraThemeTokens): Record<string, unknown> {

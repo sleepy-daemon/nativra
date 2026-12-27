@@ -4,6 +4,8 @@ import { Image, StyleSheet, View, type DimensionValue, type ImageProps, type Ima
 import { ImageOff } from "lucide-react-native";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useThemeColors } from "@/hooks/use-theme-colors";
+import { MotionView } from "@/components/ui/Pressable";
+import { useEnter } from "@/hooks/use-elastic";
 
 type Radius = "none" | "sm" | "md" | "lg" | "full";
 
@@ -58,6 +60,7 @@ export function ImageWithFallback({
     setState(resolved ? "loading" : "failed");
   }
 
+  const fadeIn = useEnter(0, { ready: state === "loaded", from: 0 });
   return (
     <View
       className={`overflow-hidden bg-muted ${RADIUS_CLASS[radius]} ${className}`}
@@ -67,21 +70,24 @@ export function ImageWithFallback({
       accessibilityLabel={state === "failed" ? accessibilityLabel : undefined}
     >
       {resolved && state !== "failed" ? (
-        <Image
-          source={resolved}
-          style={StyleSheet.absoluteFill}
-          accessibilityLabel={accessibilityLabel}
-          accessibilityIgnoresInvertColors
-          onLoad={() => {
-            setState("loaded");
-            onLoad?.();
-          }}
-          onError={() => {
-            setState("failed");
-            onError?.();
-          }}
-          {...rest}
-        />
+        <MotionView style={[StyleSheet.absoluteFill, fadeIn]}>
+          <Image
+            source={resolved}
+            // A bundled image brings its own size, so the box has to be stated.
+            style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]}
+            accessibilityLabel={accessibilityLabel}
+            accessibilityIgnoresInvertColors
+            onLoad={() => {
+              setState("loaded");
+              onLoad?.();
+            }}
+            onError={() => {
+              setState("failed");
+              onError?.();
+            }}
+            {...rest}
+          />
+        </MotionView>
       ) : null}
       {state === "loading" ? (
         <View style={StyleSheet.absoluteFill} pointerEvents="none">

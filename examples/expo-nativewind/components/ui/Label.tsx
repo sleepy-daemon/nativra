@@ -1,6 +1,6 @@
 /**
  * Nativra — Label (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -29,7 +29,7 @@ export function Label({
     <View className="flex-row items-center mb-1.5">
       <Text
         accessibilityRole="text"
-        className={`type-sm font-medium text-foreground ${
+        className={`type-sm weight-label text-foreground ${
           disabled ? "opacity-50" : ""
         } ${className}`.trim()}
         style={style}

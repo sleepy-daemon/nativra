@@ -31,7 +31,7 @@ export function CopyButton({ value, label = "Copy", onDark = false }: { value: s
       aria-label={label}
       title={label}
     >
-      {state === "copied" ? <Check className="h-4 w-4 text-emerald-400" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+      {state === "copied" ? <Check className="pop h-4 w-4 text-emerald-400" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
       <span className="sr-only" aria-live="polite">
         {state === "copied" ? "Copied to clipboard" : state === "failed" ? "Copy failed" : ""}
       </span>

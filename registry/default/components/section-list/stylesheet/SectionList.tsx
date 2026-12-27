@@ -75,11 +75,8 @@ export function SectionList<ItemT>({
   );
 }
 
-const createStyles = (c: ThemeColors) => {
-  // Rows are slices of one card: the style's background and border, without a shadow per slice.
-  const card = surface(c);
-  const edge = card.borderWidth ?? 0;
-  return StyleSheet.create({
+const createStyles = (c: ThemeColors) =>
+  StyleSheet.create({
     header: {
       fontSize: ts(13),
       fontWeight: themeStyle.fontWeight.label,
@@ -96,14 +93,8 @@ const createStyles = (c: ThemeColors) => {
     footerInset: { paddingHorizontal: sp(12), paddingBottom: sp(16) },
     gap: { height: sp(16) },
     insetContent: { paddingHorizontal: sp(16), paddingBottom: sp(24) },
-    insetRow: {
-      backgroundColor: card.backgroundColor,
-      borderColor: card.borderColor,
-      borderLeftWidth: edge,
-      borderRightWidth: edge,
-      overflow: "hidden",
-    },
-    insetFirst: { borderTopLeftRadius: themeStyle.radius.card, borderTopRightRadius: themeStyle.radius.card, borderTopWidth: edge },
-    insetLast: { borderBottomLeftRadius: themeStyle.radius.card, borderBottomRightRadius: themeStyle.radius.card, borderBottomWidth: edge },
+    // Rows are slices of one card.
+    insetRow: { ...surface(c), overflow: "hidden" },
+    insetFirst: { borderTopLeftRadius: themeStyle.radius.card, borderTopRightRadius: themeStyle.radius.card },
+    insetLast: { borderBottomLeftRadius: themeStyle.radius.card, borderBottomRightRadius: themeStyle.radius.card },
   });
-};

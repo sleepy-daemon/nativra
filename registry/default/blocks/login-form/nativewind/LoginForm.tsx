@@ -1,6 +1,6 @@
 /**
  * Nativra — Login Form Block (NativeWind)
- * @version 0.1.0
+ * @version 0.3.0
  * @target nativewind
  * @platforms android, ios
  *
@@ -15,6 +15,7 @@ import { Label } from "./Label";
 import { Input } from "./Input";
 import { Button } from "./Button";
 import { Separator } from "./Separator";
+import { Enter } from "@/components/ui/Pressable";
 
 export interface LoginFormProps {
   onSignIn?: (credentials: { email: string; password: string }) => void;
@@ -39,18 +40,18 @@ export function LoginForm({
   };
 
   return (
-    <Card elevated padding="lg" className="w-full max-w-sm">
-      <View className="mb-6">
+    <Card padding="lg" className="w-full max-w-sm">
+      <Enter order={1} className="mb-6">
         <Text variant="h2" className="text-center mb-1">
           Welcome back
         </Text>
         <Text variant="muted" className="text-center">
           Enter your email to sign in to your account
         </Text>
-      </View>
+      </Enter>
 
       <View className="sp-gap-4">
-        <View>
+        <Enter order={2}>
           <Label required>Email</Label>
           <Input
             value={email}
@@ -69,9 +70,9 @@ export function LoginForm({
             submitBehavior="submit"
             onSubmitEditing={() => passwordRef.current?.focus()}
           />
-        </View>
+        </Enter>
 
-        <View>
+        <Enter order={3}>
           <View className="flex-row items-center justify-between">
             <Label required>Password</Label>
             {onForgotPassword && (
@@ -96,9 +97,9 @@ export function LoginForm({
             returnKeyType="go"
             onSubmitEditing={handleSubmit}
           />
-        </View>
+        </Enter>
 
-        <Button
+        <Enter order={4}><Button
           variant="default"
           size="lg"
           loading={isLoading}
@@ -106,20 +107,20 @@ export function LoginForm({
           className="mt-2"
         >
           Sign in
-        </Button>
+        </Button></Enter>
       </View>
 
-      <View className="my-6">
+      <Enter order={5} className="my-6">
         <Separator />
-      </View>
+      </Enter>
 
       {onSignUp && (
-        <View className="flex-row items-center justify-center sp-gap-1">
+        <Enter order={6} className="flex-row items-center justify-center sp-gap-1">
           <Text variant="muted">Don't have an account?</Text>
           <Button variant="link" size="sm" onPress={onSignUp}>
             Sign up
           </Button>
-        </View>
+        </Enter>
       )}
     </Card>
   );

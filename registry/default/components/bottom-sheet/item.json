@@ -4,7 +4,7 @@
   "description": "An interactive modal bottom drawer with drag handle and backdrop dismiss.",
   "type": "component",
   "status": "stable",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "stylingTargets": [
     "nativewind",
     "stylesheet"
@@ -26,19 +26,14 @@
     }
   ],
   "registryDependencies": [
-    {
-      "id": "use-theme-colors",
-      "registry": "default"
-    },
-    {
-      "id": "cn",
-      "registry": "default"
-    }
+    { "id": "use-theme-colors", "registry": "default" },
+    { "id": "cn", "registry": "default" },
+    { "id": "use-elastic", "registry": "default" },
+    { "id": "pressable", "registry": "default" }
   ],
   "npmDependencies": [
-    { "package": "react-native-gesture-handler", "version": "~3.3.0" },
-    { "package": "react-native-reanimated", "version": "~4.7.1" },
-    { "package": "react-native-worklets", "version": "~0.13.0" }
+    { "package": "react-native-gesture-handler", "version": ">=2.16.1" },
+    { "package": "react-native-reanimated", "version": ">=3.10.1" }
   ],
   "tags": [
     "drawer",

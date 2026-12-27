@@ -1,6 +1,6 @@
 /**
  * Nativra — Button (React Native StyleSheet)
- * @version 0.3.2
+ * @version 0.4.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -9,15 +9,14 @@
  */
 import React from "react";
 import {
-  Pressable,
   Text,
   ActivityIndicator,
   StyleSheet,
   type PressableProps,
   type ViewStyle,
-  type TextStyle,
-} from "react-native";
-import { type ThemeColors, useThemeColors, themeStyle, elevation, pressedStyle, ts, sp } from "@/hooks/use-theme-colors";
+  type TextStyle } from "react-native";
+import { type ThemeColors, useThemeColors, themeStyle, ts, sp } from "@/hooks/use-theme-colors";
+import { Pop, Pressable } from "@/components/ui/Pressable";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -149,8 +148,6 @@ export function Button({
 }: ButtonProps) {
   const c = useThemeColors();
   const isDisabled = disabled || loading;
-  // Solid buttons get the theme's soft resting shadow.
-  const solid = variant === "default" || variant === "primary" || variant === "destructive";
 
   const loaderColor =
     variant === "default"
@@ -167,9 +164,7 @@ export function Button({
         styles.base,
         getVariantStyle(variant, c),
         SIZE_STYLES[size],
-        solid && !isDisabled && elevation("card"),
         isDisabled && styles.disabled,
-        pressedStyle(state.pressed && !isDisabled),
         typeof style === "function" ? style(state) : style,
       ]}
       disabled={isDisabled}
@@ -178,7 +173,7 @@ export function Button({
       {...rest}
     >
       {loading ? (
-        <ActivityIndicator size="small" color={loaderColor} style={{ transform: [{ scale: SPINNER_SCALE[size] }] }} />
+        <Pop value onMount><ActivityIndicator size="small" color={loaderColor} style={{ transform: [{ scale: SPINNER_SCALE[size] }] }} /></Pop>
       ) : (
         renderIcon(leftIcon, loaderColor)
       )}

@@ -1,6 +1,6 @@
 /**
  * Nativra — Social Feed Template (StyleSheet)
- * @version 0.1.0
+ * @version 0.2.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -8,15 +8,16 @@
  * Install: npx nativra-cli add social-feed
  */
 import React from "react";
-import { ActivityIndicator, FlatList, Pressable, Share, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Share, StyleSheet, Text, View } from "react-native";
 import { Heart, MessageCircle, PenSquare, Share2 } from "lucide-react-native";
 import { SafeArea } from "./SafeArea";
 import { Avatar } from "./Avatar";
 import { Button } from "./Button";
 import { ImageWithFallback } from "./ImageWithFallback";
 import { Separator } from "./Separator";
-import { type ThemeColors, pressedStyle, sp, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
+import { type ThemeColors, sp, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
 import { useInfiniteScroll, type Page } from "@/hooks/use-infinite-scroll";
+import { Enter, Pop, Pressable } from "@/components/ui/Pressable";
 
 export interface Post {
   id: string;
@@ -92,11 +93,11 @@ export function SocialFeed({ fetchPage = demoPage, onToggleLike, onOpenComments,
     }
   };
 
-  const renderPost = ({ item }: { item: Post }) => {
+  const renderPost = ({ item, index }: { item: Post; index: number }) => {
     const liked = likes[item.id] ?? item.liked;
     const likeCount = item.likes + (liked === item.liked ? 0 : liked ? 1 : -1);
     return (
-      <View style={styles.post}>
+      <Enter order={index} style={styles.post}>
         <View style={styles.postHeader}>
           <Avatar size="sm" fallback={item.author.slice(0, 2).toUpperCase()} {...(item.avatarUrl ? { src: item.avatarUrl } : {})} />
           <View style={styles.flex}>
@@ -117,9 +118,9 @@ export function SocialFeed({ fetchPage = demoPage, onToggleLike, onOpenComments,
             accessibilityLabel={`${liked ? "Unlike" : "Like"}, ${likeCount} likes`}
             accessibilityState={{ selected: liked }} aria-selected={liked}
             hitSlop={8}
-            style={({ pressed }) => [styles.action, pressedStyle(pressed)]}
+            style={[styles.action]}
           >
-            <Heart size={ts(18)} color={liked ? c.destructive : c["muted-foreground"]} fill={liked ? c.destructive : "transparent"} />
+            <Pop value={liked}><Heart size={ts(18)} color={liked ? c.destructive : c["muted-foreground"]} fill={liked ? c.destructive : "transparent"} /></Pop>
             <Text style={[styles.count, liked && { color: c.destructive }]}>{likeCount}</Text>
           </Pressable>
           <Pressable
@@ -127,7 +128,7 @@ export function SocialFeed({ fetchPage = demoPage, onToggleLike, onOpenComments,
             accessibilityRole="button"
             accessibilityLabel={`Comments, ${item.comments}`}
             hitSlop={8}
-            style={({ pressed }) => [styles.action, pressedStyle(pressed)]}
+            style={[styles.action]}
           >
             <MessageCircle size={ts(18)} color={c["muted-foreground"]} />
             <Text style={styles.count}>{item.comments}</Text>
@@ -137,12 +138,12 @@ export function SocialFeed({ fetchPage = demoPage, onToggleLike, onOpenComments,
             accessibilityRole="button"
             accessibilityLabel="Share"
             hitSlop={8}
-            style={({ pressed }) => [styles.action, pressedStyle(pressed)]}
+            style={[styles.action]}
           >
             <Share2 size={ts(18)} color={c["muted-foreground"]} />
           </Pressable>
         </View>
-      </View>
+      </Enter>
     );
   };
 
@@ -152,7 +153,7 @@ export function SocialFeed({ fetchPage = demoPage, onToggleLike, onOpenComments,
         <Text accessibilityRole="header" style={styles.title}>
           Feed
         </Text>
-        <Pressable onPress={onCompose} accessibilityRole="button" accessibilityLabel="New post" hitSlop={8} style={({ pressed }) => pressedStyle(pressed)}>
+        <Pressable onPress={onCompose} accessibilityRole="button" accessibilityLabel="New post" hitSlop={8}>
           <PenSquare size={ts(22)} color={c.foreground} />
         </Pressable>
       </View>

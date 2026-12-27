@@ -1,6 +1,6 @@
 {
   "name": "@nativra/registry-schema",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Zod schemas and inferred types for the Nativra registry",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -25,20 +25,20 @@
   },
   "devDependencies": {
     "@nativra/config": "workspace:*",
-    "rimraf": "^6.0.1",
+    "rimraf": "^6.1.5",
     "tsup": "^9.0.0",
     "typescript": "^5.7.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "license": "MIT",
   "homepage": "https://nativra.vercel.app",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Imdvlpr99/nativra.git",
+    "url": "git+https://github.com/sleepy-daemon/nativra.git",
     "directory": "packages/registry-schema"
   },
   "bugs": {
-    "url": "https://github.com/Imdvlpr99/nativra/issues"
+    "url": "https://github.com/sleepy-daemon/nativra/issues"
   },
   "files": [
     "dist"

@@ -40,13 +40,11 @@ export function SectionList<ItemT>({
 }: SectionListProps<ItemT>) {
   const palette = useThemeColors();
   const inset = variant === "inset";
-  // Rows are slices of one card: the style's background and border, without a shadow per slice.
-  const card = surface(palette);
-  const edge = card.borderWidth ?? 0;
 
   const renderRow: SectionListRenderItem<ItemT, ListSection<ItemT>> = (info) => {
     const row = renderItem(info);
     if (!inset) return row;
+    // Rows are slices of one card.
     const first = info.index === 0;
     const last = info.index === info.section.data.length - 1;
     const r = themeStyle.radius.card;
@@ -54,12 +52,9 @@ export function SectionList<ItemT>({
       <View
         className="overflow-hidden"
         style={{
-          backgroundColor: card.backgroundColor,
-          borderColor: card.borderColor,
-          borderLeftWidth: edge,
-          borderRightWidth: edge,
-          ...(first ? { borderTopLeftRadius: r, borderTopRightRadius: r, borderTopWidth: edge } : {}),
-          ...(last ? { borderBottomLeftRadius: r, borderBottomRightRadius: r, borderBottomWidth: edge } : {}),
+          ...surface(palette),
+          ...(first ? { borderTopLeftRadius: r, borderTopRightRadius: r } : {}),
+          ...(last ? { borderBottomLeftRadius: r, borderBottomRightRadius: r } : {}),
         }}
       >
         {row}

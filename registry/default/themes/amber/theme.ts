@@ -3,11 +3,11 @@
  * Generated from @nativra/theme-engine by scripts/generate-themes.mjs — do not edit in the registry.
  */
 export const amber = {
-  success: "#15803d",
+  success: "#166534",
   "success-foreground": "#ffffff",
-  warning: "#b45309",
+  warning: "#92400e",
   "warning-foreground": "#ffffff",
-  info: "#0369a1",
+  info: "#075985",
   "info-foreground": "#ffffff",
   background: "#ffffff",
   foreground: "#451a03",
@@ -15,15 +15,15 @@ export const amber = {
   "card-foreground": "#451a03",
   popover: "#ffffff",
   "popover-foreground": "#451a03",
-  primary: "#d97706",
+  primary: "#ab4e07",
   "primary-foreground": "#ffffff",
   secondary: "#fffbeb",
   "secondary-foreground": "#92400e",
-  muted: "#fffbeb",
-  "muted-foreground": "#b45309",
+  muted: "#fef3c7",
+  "muted-foreground": "#92400e",
   accent: "#fef3c7",
   "accent-foreground": "#92400e",
-  destructive: "#ef4444",
+  destructive: "#c81e1e",
   "destructive-foreground": "#ffffff",
   border: "#fde68a",
   input: "#fde68a",
@@ -63,6 +63,6 @@ export type AmberTheme = typeof amber;
 /**
  * The active palette pair. Components read this through the use-theme-colors hook, so
  * installing a different theme over this file restyles every component. Shape, type and
- * density live separately in style.ts (npx nativra-cli style add <id>).
+ * movement live separately in style.ts.
  */
 export const themeColors = { light: amber, dark: amberDark } as const;

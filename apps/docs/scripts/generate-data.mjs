@@ -30,6 +30,7 @@ const cli = JSON.parse(await readFile(join(repoRoot, "packages/cli/package.json"
 const items = [];
 for (const file of (await readdir(itemsDir)).filter((f) => f.endsWith(".json")).sort()) {
   const item = JSON.parse(await readFile(join(itemsDir, file), "utf8"));
+  if (item.unlisted) continue;
   items.push({
     id: item.id,
     name: item.name,

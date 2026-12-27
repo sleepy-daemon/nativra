@@ -1,6 +1,6 @@
 /**
  * Nativra — Settings List Block (StyleSheet)
- * @version 0.1.0
+ * @version 0.3.0
  * @target stylesheet
  * @platforms android, ios
  *
@@ -8,13 +8,15 @@
  * Install: npx nativra-cli add settings-list
  */
 import React from "react";
-import { View, StyleSheet, Pressable } from "react-native";
+import { I18nManager, View, StyleSheet } from "react-native";
+import { ChevronRight } from "lucide-react-native";
 import { Card } from "./Card";
 import { Text } from "./Text";
 import { Switch } from "./Switch";
 import { Badge } from "./Badge";
 import { Separator } from "./Separator";
-import { themeStyle, ts, sp } from "@/hooks/use-theme-colors";
+import { themeStyle, ts, sp, useThemeColors } from "@/hooks/use-theme-colors";
+import { Enter, Pressable } from "@/components/ui/Pressable";
 
 const noop = () => {};
 
@@ -39,41 +41,42 @@ export function SettingsList({
   onBiometricsChange,
   onAccountPress,
 }: SettingsListProps) {
+  const palette = useThemeColors();
   return (
-    <Card elevated padding="md" style={styles.card}>
-      <View style={styles.header}>
+    <Card padding="md" style={styles.card}>
+      <Enter order={1} style={styles.header}>
         <Text variant="h3">{title}</Text>
         <Text variant="muted" style={styles.headerSub}>Manage your mobile app experience</Text>
-      </View>
+      </Enter>
 
-      <View style={styles.separatorContainer}>
+      <Enter order={2} style={styles.separatorContainer}>
         <Separator />
-      </View>
+      </Enter>
 
       {/* Row 1: Notifications */}
-      <View style={styles.row}>
+      <Enter order={3} style={styles.row}>
         <View style={styles.rowInfo}>
           <Text variant="p" style={styles.rowTitle}>Push Notifications</Text>
           <Text variant="muted" style={styles.rowDesc}>Receive updates and mentions</Text>
         </View>
         <Switch value={notifications} onValueChange={onNotificationsChange ?? noop} />
-      </View>
+      </Enter>
 
-      <Separator />
+      <Enter order={4}><Separator /></Enter>
 
       {/* Row 2: Dark Mode */}
-      <View style={styles.row}>
+      <Enter order={5} style={styles.row}>
         <View style={styles.rowInfo}>
           <Text variant="p" style={styles.rowTitle}>Dark Theme</Text>
           <Text variant="muted" style={styles.rowDesc}>Switch to midnight dark palette</Text>
         </View>
         <Switch value={darkMode} onValueChange={onDarkModeChange ?? noop} />
-      </View>
+      </Enter>
 
-      <Separator />
+      <Enter order={6}><Separator /></Enter>
 
       {/* Row 3: Biometrics */}
-      <View style={styles.row}>
+      <Enter order={7} style={styles.row}>
         <View style={styles.rowInfo}>
           <View style={styles.badgeRow}>
             <Text variant="p" style={styles.rowTitle}>Face ID / Biometrics</Text>
@@ -82,18 +85,18 @@ export function SettingsList({
           <Text variant="muted" style={styles.rowDesc}>Require authentication on launch</Text>
         </View>
         <Switch value={biometrics} onValueChange={onBiometricsChange ?? noop} />
-      </View>
+      </Enter>
 
-      <Separator />
+      <Enter order={8}><Separator /></Enter>
 
       {/* Row 4: Account Security */}
-      <Pressable accessibilityRole="button" onPress={onAccountPress} style={styles.navRow}>
+      <Enter order={9}><Pressable feedback="sink" accessibilityRole="button" onPress={onAccountPress} style={styles.navRow}>
         <View>
           <Text variant="p" style={styles.rowTitle}>Account & Security</Text>
           <Text variant="muted" style={styles.rowDesc}>Password, 2FA, session tokens</Text>
         </View>
-        <Text variant="muted" style={styles.chevron}>›</Text>
-      </Pressable>
+        <ChevronRight size={18} color={palette["muted-foreground"]} style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined} />
+      </Pressable></Enter>
     </Card>
   );
 }
@@ -145,9 +148,5 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: sp(12),
     paddingHorizontal: sp(4),
-  },
-  chevron: {
-    fontSize: ts(18),
-    fontWeight: themeStyle.fontWeight.label,
   },
 });

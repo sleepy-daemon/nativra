@@ -6,7 +6,7 @@ import prompts from "prompts";
 import { loadConfig, type NativraConfig } from "../config.js";
 import { assertSafeWriteTarget, contentHash, createBackup, fileExists, findDependents, isStrictlyInside, resolveLockFilePath, writeLock } from "../install.js";
 import { themeSlotDependents } from "../theme-css.js";
-import { markFailed, readLockOrExit } from "./shared.js";
+import { installedItemId, markFailed, readLockOrExit } from "./shared.js";
 
 /** The install folders nativra.json names: emptied by a remove, but never deleted. */
 function configuredDirs(cwd: string, config: NativraConfig): Set<string> {
@@ -39,7 +39,7 @@ export function registerRemoveCommand(program: Command) {
     .option("--force", "Force removal even if local modifications or dependent items are detected")
     .action(
       async (
-        components: string[],
+        refs: string[],
         options: {
           cwd: string;
           yes?: boolean;
@@ -57,6 +57,14 @@ export function registerRemoveCommand(program: Command) {
         if (Object.keys(lock.items).length === 0) {
           console.log(chalk.yellow("\n⚠ No installed components found in nativra.lock.json.\n"));
           return;
+        }
+
+        let components: string[];
+        try {
+          components = refs.map((ref) => installedItemId(ref, (id) => lock.items[id] && (lock.items[id].registry ?? "default")));
+        } catch (err) {
+          console.error(chalk.red(`\n✗ ${(err as Error).message}\n`));
+          process.exit(1);
         }
 
         let anyRemoved = false;
@@ -187,7 +195,7 @@ export function registerRemoveCommand(program: Command) {
           }
           if (present.length > 0) {
             try {
-              await createBackup(options.cwd, componentId, present, lockEntry);
+              await createBackup(options.cwd, componentId, present, lockEntry, config.maxBackupsPerItem);
             } catch (err) {
               console.error(chalk.red(`  ✗ Could not back up "${componentId}" before removing it: ${(err as Error).message}`));
               markFailed();

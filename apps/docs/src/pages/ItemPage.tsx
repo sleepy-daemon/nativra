@@ -156,13 +156,6 @@ export default function ItemPage({ type }: { type: ItemType }) {
         <Block id="preview" title="Preview" description="Rendered with this theme's own tokens.">
           <ThemePreview theme={theme} />
         </Block>
-      ) : type === "style" ? (
-        <Block id="preview" title="Preview" description="Real blocks rendered with this style. Pick any theme for the colors.">
-          <div className="space-y-6">
-            <PreviewFrame id="login-form" type="block" fixedStyle={item.id} />
-            <PreviewFrame id="settings-list" type="block" fixedStyle={item.id} />
-          </div>
-        </Block>
       ) : PREVIEWABLE.has(type) ? (
         <Block id="preview" title="Preview">
           <PreviewFrame id={item.id} type={type} />

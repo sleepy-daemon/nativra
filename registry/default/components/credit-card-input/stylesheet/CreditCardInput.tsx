@@ -6,6 +6,7 @@ import { BRAND_LABEL, cardStatus, formatCardNumber, advanceLength, formatExpiry,
 import { type ThemeColors, sp, themeStyle, ts, useThemeColors } from "@/hooks/use-theme-colors";
 
 export type { CardStatus, CardValue } from "@/components/ui/card-utils";
+import { Pop } from "@/components/ui/Pressable";
 
 export interface CreditCardInputProps {
   value: CardValue;
@@ -65,7 +66,7 @@ export function CreditCardInput({ value, onChange, disabled = false, labels: lab
       <View>
         <View style={styles.labelRow}>
           <Text style={styles.label}>{labels.cardNumber}</Text>
-          {status.brand !== "unknown" ? <Text style={styles.brand}>{BRAND_LABEL[status.brand]}</Text> : null}
+          {status.brand !== "unknown" ? <Pop value={status.brand} onMount><Text style={styles.brand}>{BRAND_LABEL[status.brand]}</Text></Pop> : null}
         </View>
         <Input
           value={value.number}
