@@ -1144,3 +1144,140 @@ describe("2026-11 review round 3", () => {
     expect(r.out).toContain("couldn't be checked");
   });
 });
+
+describe("2027-01 audit", () => {
+  type Lock = { items: Record<string, { version: string; registry?: string; files: Record<string, string> }> };
+  const lockWith = (cwd: string, edit: (lock: Lock) => void) => {
+    const lock = lockOf(cwd) as Lock;
+    edit(lock);
+    writeFileSync(join(cwd, "nativra.lock.json"), JSON.stringify(lock));
+  };
+  const theme = (cwd: string, name = "theme") => readFileSync(join(cwd, `lib/themes/${name}.ts`), "utf8");
+
+  it("update and diff leave theme.ts alone for a theme saved with --as", () => {
+    const cwd = project();
+    expect(reg(cwd, "add", "badge", "--yes", "--no-install").status).toBe(0);
+    const zinc = theme(cwd);
+    expect(reg(cwd, "theme", "add", "rose", "--as", "midnight").status).toBe(0);
+    const rose = theme(cwd, "midnight");
+
+    expect(reg(cwd, "update", "--check").status).toBe(0);
+    expect(reg(cwd, "diff", "rose", "--exit-code").status).toBe(0);
+
+    // An older copy of the saved theme is updated in place.
+    writeFileSync(join(cwd, "lib/themes/midnight.ts"), "// old rose\n");
+    lockWith(cwd, (lock) => {
+      lock.items["rose"]!.files["lib/themes/midnight.ts"] = createHash("sha256").update("// old rose\n").digest("hex");
+    });
+    expect(reg(cwd, "update", "--force").status).toBe(0);
+    expect(theme(cwd, "midnight")).toBe(rose);
+    expect(theme(cwd)).toBe(zinc);
+  });
+
+  it("rolling back a theme switch restores the colors in global.css too", () => {
+    const cwd = project();
+    writeFileSync(join(cwd, "global.css"), "@tailwind base;\n");
+    expect(reg(cwd, "add", "badge", "--yes", "--no-install").status).toBe(0);
+    const before = readFileSync(join(cwd, "global.css"), "utf8");
+    expect(reg(cwd, "theme", "add", "rose", "--overwrite").status).toBe(0);
+    expect(readFileSync(join(cwd, "global.css"), "utf8")).toContain("NATIVRA THEME START: rose");
+    expect(cli(cwd, "rollback", "zinc").status).toBe(0);
+    expect(readFileSync(join(cwd, "global.css"), "utf8")).toBe(before);
+  });
+
+  it.each([
+    ["update", ["update"]],
+    ["add", ["add", "badge", "--yes", "--no-install"]],
+  ])("%s keeps the recorded version of an item whose edited file it skipped", (_name, args) => {
+    const cwd = project();
+    expect(reg(cwd, "add", "badge", "--yes", "--no-install").status).toBe(0);
+    writeFileSync(join(cwd, "components/ui/Badge.tsx"), "// my edits\n");
+    lockWith(cwd, (lock) => {
+      lock.items["badge"]!.version = "0.0.1";
+      lock.items["badge"]!.files["components/ui/Badge.tsx"] = "0".repeat(64);
+    });
+    expect(reg(cwd, ...args).status).toBe(0);
+    expect((lockOf(cwd) as Lock).items["badge"]!.version).toBe("0.0.1");
+    expect(reg(cwd, "list", "--outdated").out).toContain("badge");
+  });
+
+  it("theme add keeps the recorded version when theme.ts was not replaced", () => {
+    const cwd = project();
+    expect(reg(cwd, "add", "zinc", "--yes", "--no-install").status).toBe(0);
+    lockWith(cwd, (lock) => {
+      lock.items["zinc"]!.version = "0.0.1";
+    });
+    expect(reg(cwd, "theme", "add", "zinc", "--as", "spare").status).toBe(0);
+    expect((lockOf(cwd) as Lock).items["zinc"]!.version).toBe("0.0.1");
+  });
+
+  it("rollback fails and points to remove when an installed item has no backup", () => {
+    const cwd = project();
+    expect(reg(cwd, "add", "badge", "--yes", "--no-install").status).toBe(0);
+    const r = cli(cwd, "rollback", "badge");
+    expect(r.status).toBe(1);
+    expect(r.out).toContain("No backups");
+    expect(r.out).toContain("nativra remove badge");
+    expect(cli(cwd, "rollback", "button").out).not.toContain("nativra remove");
+
+    // A theme switch is backed up under the theme it replaced.
+    expect(reg(cwd, "theme", "add", "rose", "--overwrite").status).toBe(0);
+    const switched = cli(cwd, "rollback", "rose");
+    expect(switched.status).toBe(1);
+    expect(switched.out).toContain("nativra backups list");
+    expect(switched.out).not.toContain("nativra remove");
+  });
+
+  it("rollback works without a readable nativra.json", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "nativra-reg-"));
+    dirs.push(cwd);
+    const legacy = `import { TouchableOpacity } from "react-native";\nexport const A = () => <TouchableOpacity />;\n`;
+    writeFileSync(join(cwd, "A.tsx"), legacy);
+    expect(cli(cwd, "audit", "--fix", "--yes").status).toBe(0);
+    expect(cli(cwd, "rollback", "audit-fix").status).toBe(0);
+    expect(readFileSync(join(cwd, "A.tsx"), "utf8")).toBe(legacy);
+
+    const configured = project();
+    const config = readFileSync(join(configured, "nativra.json"), "utf8");
+    expect(cli(configured, "init", "--yes", "--force").status).toBe(0);
+    writeFileSync(join(configured, "nativra.json"), "{ broken");
+    expect(cli(configured, "rollback", "nativra-config", "--force").status).toBe(0);
+    expect(readFileSync(join(configured, "nativra.json"), "utf8")).toBe(config);
+  });
+
+  it("audit --fix --json names the changed and skipped files", () => {
+    const cwd = project();
+    writeFileSync(join(cwd, "A.tsx"), `import { TouchableOpacity } from "react-native";\nexport const A = () => <TouchableOpacity />;\n`);
+    writeFileSync(join(cwd, "B.tsx"), `import * as RN from "react-native";\nconst { TouchableOpacity } = RN;\nexport const B = () => <TouchableOpacity />;\n`);
+    const report = JSON.parse(cli(cwd, "audit", "--fix", "--yes", "--json").out) as {
+      fixedCount: number;
+      changed: string[];
+      skipped: Array<{ file: string; reason: string }>;
+    };
+    expect(report.fixedCount).toBe(1);
+    expect(report.changed).toEqual(["A.tsx"]);
+    expect(report.skipped).toEqual([{ file: "B.tsx", reason: expect.any(String) as string }]);
+  });
+
+  it("a --registry override doesn't change where an installed item came from", () => {
+    const cwd = project();
+    const config = JSON.parse(readFileSync(join(cwd, "nativra.json"), "utf8")) as { registries: unknown[] };
+    config.registries.push({ name: "acme", url: REGISTRY });
+    writeFileSync(join(cwd, "nativra.json"), JSON.stringify(config));
+    expect(cli(cwd, "add", "acme/use-disclosure", "--yes", "--no-install").status).toBe(0);
+    const from = () => (lockOf(cwd) as Lock).items["use-disclosure"]!.registry;
+    expect(from()).toBe("acme");
+    expect(reg(cwd, "update").status).toBe(0);
+    expect(from()).toBe("acme");
+    expect(reg(cwd, "add", "use-disclosure", "--yes", "--overwrite", "--no-install").status).toBe(0);
+    expect(from()).toBe("acme");
+  });
+
+  it("update refuses an item that isn't installed", () => {
+    const cwd = project();
+    const r = reg(cwd, "update", "badge");
+    expect(r.status).toBe(1);
+    expect(r.out).toContain("badge is not installed");
+    expect(existsSync(join(cwd, "components/ui/Badge.tsx"))).toBe(false);
+  });
+});

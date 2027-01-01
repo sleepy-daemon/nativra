@@ -102,7 +102,7 @@ export async function detectProjectEnvironment(cwd: string): Promise<ProjectEnvi
   const suggestedThemesDir = hasSrcDir ? "src/lib/themes" : "lib/themes";
 
   // 5. Detect the TypeScript path alias (e.g. "@/*": ["./src/*"])
-  const importAlias = await detectImportAlias(cwd);
+  const importAlias = await detectImportAlias(cwd, [suggestedComponentsDir, suggestedHooksDir, suggestedUtilsDir, suggestedThemesDir]);
 
   // 6. Detect Package Manager
   const packageManager = await detectPackageManager(cwd, pkgPackageManager);
@@ -205,11 +205,13 @@ export function parseJsonc(text: string): unknown {
 }
 
 /**
- * Reads the first wildcard path alias from tsconfig.json, e.g. `"@/*": ["./src/*"]`
- * becomes `{ prefix: "@/", baseDir: "src" }`. Comments and trailing commas are allowed.
+ * Reads a wildcard path alias from tsconfig.json, e.g. `"@/*": ["./src/*"]` becomes
+ * `{ prefix: "@/", baseDir: "src" }`: the first that reaches every one of `dirs`, so that
+ * `"@assets/*"` listed first isn't used for components, else the first of all.
+ * Comments and trailing commas are allowed.
  * Returns null when none is configured or the file can't be parsed.
  */
-export async function detectImportAlias(cwd: string): Promise<ImportAlias | null> {
+export async function detectImportAlias(cwd: string, dirs: string[] = []): Promise<ImportAlias | null> {
   let tsconfig: { compilerOptions?: { baseUrl?: string; paths?: Record<string, string[]> } };
   try {
     tsconfig = parseJsonc(await readFile(join(cwd, "tsconfig.json"), "utf8")) as typeof tsconfig;
@@ -217,6 +219,7 @@ export async function detectImportAlias(cwd: string): Promise<ImportAlias | null
     return null;
   }
   const paths = tsconfig.compilerOptions?.paths ?? {};
+  const found: ImportAlias[] = [];
   for (const [key, targets] of Object.entries(paths)) {
     const target = targets?.[0];
     if (!key.endsWith("/*") || !target?.endsWith("*")) continue;
@@ -225,9 +228,9 @@ export async function detectImportAlias(cwd: string): Promise<ImportAlias | null
       .replace(/^\.\/?/, "")
       .replace(/\/+$/, "");
     if (base.startsWith("..")) continue;
-    return { prefix: key.slice(0, -1), baseDir: base };
+    found.push({ prefix: key.slice(0, -1), baseDir: base });
   }
-  return null;
+  return found.find((alias) => dirs.every((dir) => aliasForDir(alias, dir) !== null)) ?? found[0] ?? null;
 }
 
 /**

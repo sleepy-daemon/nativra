@@ -3,7 +3,6 @@ import { readFile, writeFile, rm, mkdir } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import chalk from "chalk";
 import { sha256 } from "@nativra/utils";
-import { loadConfig } from "../config.js";
 import {
   BACKUP_ID_REGEX,
   assertChildOfRoot,
@@ -17,6 +16,7 @@ import {
   writeLock,
   type BackupManifest,
 } from "../install.js";
+import { isSlotItem, syncThemeCss } from "../theme-css.js";
 import { installedItemId, readLockOrExit } from "./shared.js";
 
 export function registerRollbackCommand(program: Command) {
@@ -38,15 +38,16 @@ export function registerRollbackCommand(program: Command) {
         process.exit(1);
       }
 
-      await loadConfig(options.cwd).catch((err) => {
-        console.error(chalk.red(`\n✗ ${(err as Error).message}\n`));
-        process.exit(1);
-      });
-
       const backupDir = await findLatestBackup(options.cwd, id);
       if (!backupDir) {
-        console.log(chalk.yellow(`\nNo backups available for "${id}".\n`));
-        return;
+        const lock = await readLockOrExit(options.cwd);
+        const hint = !lock.items[id]
+          ? ""
+          : isSlotItem(lock, id, "theme") || isSlotItem(lock, id, "style")
+            ? " A replaced theme or style is restored by its own id; see: nativra backups list"
+            : ` To undo the add itself: nativra remove ${id}`;
+        console.error(chalk.red(`\n✗ No backups available for "${id}".${hint}\n`));
+        process.exit(1);
       }
 
       let manifest: BackupManifest;
@@ -209,6 +210,7 @@ export function registerRollbackCommand(program: Command) {
         if (Object.keys(lockEntry.files).length > 0) lock.items[id] = lockEntry;
         else delete lock.items[id];
         await writeLock(options.cwd, lock);
+        if (isSlotItem(lock, id, "theme") || isSlotItem(lock, id, "style")) await syncThemeCss(options.cwd, lock);
         if (restoringEntry && lock.items[id]) console.log(chalk.green(`  ✓ "${id}" is tracked in nativra.lock.json again`));
       } else if (ownerRefreshes.length > 0) {
         for (const { owner, key, hash } of ownerRefreshes) {

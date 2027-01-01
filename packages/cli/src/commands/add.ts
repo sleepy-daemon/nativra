@@ -334,8 +334,11 @@ export function registerAddCommand(program: Command) {
               const hash = writtenFiles[destPath];
               if (hash) itemWrites[destPath] = hash;
             }
+            const installed = lock.items[item.id];
             recordLockEntry(lock, options.cwd, item, itemWrites, {
-              registry: registryOf.get(item.id),
+              // --registry only says where to read from this time.
+              registry: options.registry ? installed?.registry : registryOf.get(item.id),
+              incomplete: installed && plan.some((p) => p.componentId === item.id && p.action === "skip"),
               upstream: upstreamHashes(options.cwd, item, config),
             });
             if (item.type === "theme") (Object.keys(itemWrites).length > 0 ? themeIds : keptThemeIds).add(item.id);

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import type { RegistryItem, RegistryManifest } from "@nativra/registry-schema";
-import { ITEM_ID_REGEX, RegistryItemSchema, RegistryManifestSchema } from "@nativra/registry-schema";
+import { ITEM_ID_REGEX, RegistryItemSchema, RegistryManifestSchema, isSafeRegistryPath } from "@nativra/registry-schema";
 import { sha256 } from "@nativra/utils";
 
 /** Upper bound for a single registry JSON document (items embed source, schema caps files at 512 KB × 50). */
@@ -74,20 +74,6 @@ async function fetchWithSafeRedirects(url: string, signal: AbortSignal): Promise
     current = next;
   }
   throw new Error(`Registry request exceeded ${MAX_REDIRECTS} redirects: ${url}`);
-}
-
-function isSafeRelativePath(targetPath: string): boolean {
-  if (!targetPath || typeof targetPath !== "string") return false;
-  if (
-    targetPath.includes("\0") ||
-    /^[a-zA-Z]:/.test(targetPath) ||
-    targetPath.startsWith("/") ||
-    targetPath.startsWith("\\")
-  ) {
-    return false;
-  }
-  const segments = targetPath.split(/[/\\]/);
-  return !segments.includes("..");
 }
 
 /**
@@ -190,7 +176,7 @@ export class RegistryClient {
 
     // Verify integrity hashes and safe relative file paths (Plan Section 2.5 & 2.6)
     for (const file of item.files) {
-      if (!isSafeRelativePath(file.path)) {
+      if (!isSafeRegistryPath(file.path)) {
         throw new Error(`Item "${item.id}" contains an unsafe file path: "${file.path}"`);
       }
       if (file.content !== undefined) {
@@ -297,7 +283,7 @@ export class RegistryClient {
   }
 
   private async fetchJson<T>(source: RegistrySource, relativePath: string): Promise<T> {
-    if (!isSafeRelativePath(relativePath)) {
+    if (!isSafeRegistryPath(relativePath)) {
       throw new Error(`Unsafe registry relative path rejected: "${relativePath}"`);
     }
 

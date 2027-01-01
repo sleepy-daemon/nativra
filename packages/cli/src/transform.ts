@@ -132,14 +132,19 @@ export function transformFileImports(
 
   // Replacer functions, not strings: a configured alias containing "$&" or "$1" must be inserted
   // literally rather than expanded as a replacement pattern.
-  const to = (target: string) => (_match: string, open: string) => `${open}${target}`;
   const spec = (pattern: string) => new RegExp(`${SPECIFIER_OPEN}${pattern}`, "g");
-  let transformed = content
-    .replace(spec(String.raw`@\/lib\/utils(?=["'])`), to(targets.utils))
-    .replace(spec(String.raw`@\/lib\/themes(?=\/|["'])`), to(targets.themes))
-    .replace(spec(String.raw`@\/components\/ui(?=\/|["'])`), to(targets.components))
-    .replace(spec(String.raw`@\/hooks(?=\/|["'])`), to(targets.hooks))
-    .replace(spec(String.raw`@\/blocks(?=\/|["'])`), to(targets.blocks));
+  const canonical: Record<string, string> = {
+    "lib/utils": targets.utils,
+    "lib/themes": targets.themes,
+    "components/ui": targets.components,
+    hooks: targets.hooks,
+    blocks: targets.blocks,
+  };
+  // One pass: with components in "blocks/ui", a second pass would rewrite the first one's result.
+  let transformed = content.replace(
+    spec(String.raw`@\/(lib\/utils(?=["'])|(?:lib\/themes|components\/ui|hooks|blocks)(?=\/|["']))`),
+    (_match, open: string, folder: string) => `${open}${canonical[folder]}`
+  );
 
   if (Object.keys(relativeImports).length > 0) {
     transformed = transformed.replace(

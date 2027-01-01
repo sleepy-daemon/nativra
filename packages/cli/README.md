@@ -62,7 +62,7 @@ Browse everything you can add in the [component docs](https://nativra.vercel.app
 | `add <items...>` | Installs items and their dependencies. `--dry-run` shows the plan without writing. |
 | `update [items...]` | Updates installed items. `--dry-run` shows what would change, `--check` also exits with code 1 when anything is out of date (for CI). Skips files you edited unless `--force`. |
 | `diff <item>` | Shows how your copy differs from the registry version. `--exit-code` exits with code 1 when they differ. |
-| `rollback <item>` | Undoes the last change to an item. |
+| `rollback <item>` | Undoes the last update, overwrite or removal of an item. To undo a plain `add`, use `remove`. |
 | `backups list [item]` | Shows the backups `rollback` can restore, newest first. |
 | `remove <items...>` | Deletes installed items. Refuses while other installed items still use them. |
 | `list` · `search <query>` · `info <item>` | Browses the registry. `list --type block` filters, `list --installed` shows what you installed and what has updates, `info` shows the installed version, `--json` prints JSON. |

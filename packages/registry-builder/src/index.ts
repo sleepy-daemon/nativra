@@ -1,27 +1,8 @@
 import { readFile, readdir, writeFile, mkdir, rm } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
 import type { RegistryItem, RegistryManifest } from "@nativra/registry-schema";
-import { RegistryItemSchema } from "@nativra/registry-schema";
+import { RegistryItemSchema, isSafeRegistryPath } from "@nativra/registry-schema";
 import { sha256 } from "@nativra/utils";
-
-function isSafeRelativePath(targetPath: string): boolean {
-  if (!targetPath || typeof targetPath !== "string") return false;
-  // Disallow null bytes, absolute paths, drive letters, UNC paths
-  if (
-    targetPath.includes("\0") ||
-    /^[a-zA-Z]:/.test(targetPath) ||
-    targetPath.startsWith("/") ||
-    targetPath.startsWith("\\")
-  ) {
-    return false;
-  }
-  // Disallow traversal segments
-  const segments = targetPath.split(/[/\\]/);
-  if (segments.includes("..")) {
-    return false;
-  }
-  return true;
-}
 
 /**
  * @nativra/registry-builder
@@ -231,7 +212,7 @@ export async function buildRegistry(config: BuildConfig): Promise<BuildResult> {
         const files = def["files"] as Array<{ path: string; target?: string }> | undefined;
         if (Array.isArray(files)) {
           for (const file of files) {
-            if (!isSafeRelativePath(file.path)) {
+            if (!isSafeRegistryPath(file.path)) {
               errors.push(`[${entry}] Unsafe file path rejected: ${file.path}`);
               continue;
             }
@@ -256,7 +237,7 @@ export async function buildRegistry(config: BuildConfig): Promise<BuildResult> {
         const docsPath = def["docsPath"];
         if (typeof docsPath === "string") {
           const docsSource = resolve(itemDir, docsPath);
-          if (!isSafeRelativePath(docsPath) || !docsSource.startsWith(resolve(itemDir) + sep)) {
+          if (!isSafeRegistryPath(docsPath) || !docsSource.startsWith(resolve(itemDir) + sep)) {
             errors.push(`[${entry}] Unsafe docsPath rejected: ${docsPath}`);
           } else {
             try {

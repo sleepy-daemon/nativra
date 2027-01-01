@@ -10,12 +10,12 @@ import {
   contentHash,
   createBackup,
   sameContent,
-  upstreamHashes,
   discardBackup,
   PartialRollbackError,
   destPathFor,
   executeInstallTransaction,
   filesForTarget,
+  installedFiles,
   recordLockEntry,
   renderFile,
   writeLock,
@@ -115,6 +115,7 @@ export function registerUpdateCommand(program: Command) {
         try {
           const ref = parseItemRef(target);
           id = ref.id;
+          if (!lock.items[id]) throw new Error(`${id} is not installed. Add it with: nativra add ${target}`);
           // --registry replaces every configured source with one "default" source.
           const registry = options.registry
             ? "default"
@@ -173,9 +174,11 @@ export function registerUpdateCommand(program: Command) {
           const plan: PlannedInstallFile[] = [];
           const toBackup: Array<{ destPath: string; exists: boolean }> = [];
           const unchanged: Record<string, string> = {};
+          const upstream: Record<string, string> = {};
+          const blockedBefore = blocked;
 
-          for (const file of filesForTarget(item, config)) {
-            const dest = destPathFor(options.cwd, item, file, config);
+          for (const { file, dest } of installedFiles(options.cwd, item, entry, config)) {
+            if (file.hash) upstream[dest] = file.hash;
             const key = toLockKey(options.cwd, dest);
             const recordedHash = entry?.files[key] ?? entry?.files[dest];
             const next = renderFile(options.cwd, item, file, items, config);
@@ -292,8 +295,10 @@ export function registerUpdateCommand(program: Command) {
             if (entry?.upstream) delete entry.upstream[d.key];
           }
           recordLockEntry(lock, options.cwd, item, { ...unchanged, ...writtenFiles }, {
-            registry: registryOf.get(item.id),
-            upstream: upstreamHashes(options.cwd, item, config),
+            // --registry only says where to read from this time.
+            registry: options.registry ? entry?.registry : registryOf.get(item.id),
+            upstream,
+            incomplete: entry && blocked > blockedBefore,
           });
           if (entry && Object.keys(entry.files).length === 0) delete lock.items[item.id];
           // Persist after every item so a later failure can't leave updated files with stale hashes.
