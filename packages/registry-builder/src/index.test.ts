@@ -190,6 +190,7 @@ describe("checkAccessibility", () => {
     expect(checkAccessibility(withSource('<View accessibilityRole={x ? "adjustable" : undefined} />'))).toHaveLength(1);
     expect(checkAccessibility(withSource('<View accessibilityRole="adjustable" onAccessibilityAction={f} />'))).toEqual([]);
     expect(checkAccessibility(withSource('<View accessibilityRole="button" />'))).toEqual([]);
+    expect(checkAccessibility(withSource('<View accessibilityRole="button" accessibilityHint="adjustable" />'))).toEqual([]);
     expect(checkAccessibility(withSource('<View accessibilityRole="button" /><View accessibilityRole="adjustable" />'))).toHaveLength(1);
   });
 

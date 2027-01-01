@@ -73,7 +73,7 @@ export function checkAccessibility(item: RegistryItem): string[] {
     const adjustable = src
       .split("accessibilityRole=")
       .slice(1)
-      .some((value) => /^\{?[^}\n]*["']adjustable["']/.test(value));
+      .some((value) => /^(?:\{[^}\n]*)?["']adjustable["']/.test(value));
     if (adjustable && !/\bonAccessibilityAction\b/.test(src)) {
       errors.push(`${file.path}: accessibilityRole "adjustable" needs onAccessibilityAction (increment/decrement)`);
     }
