@@ -968,6 +968,31 @@ describe("2026-11 third review", () => {
     expect(rows.find((r) => r.ref === "use-theme-colors")).toMatchObject({ status: "up-to-date" });
   });
 
+  it("list --installed and --outdated check unlisted items, and still say when one is really gone", () => {
+    const cwd = project();
+    const mirror = mkdtempSync(join(tmpdir(), "nativra-mirror-"));
+    dirs.push(mirror);
+    cpSync(REGISTRY, mirror, { recursive: true });
+    const status = (...flags: string[]) => {
+      const r = cli(cwd, "list", ...flags, "--json", "--registry", mirror);
+      return { exit: r.status, soft: (JSON.parse(r.out) as Array<{ ref: string; status: string }>).find((row) => row.ref === "soft")?.status };
+    };
+    // Every component brings the style, which the manifest leaves out.
+    expect(cli(cwd, "add", "badge", "--yes", "--no-install", "--registry", mirror).status).toBe(0);
+    expect(status("--installed")).toEqual({ exit: 0, soft: "up-to-date" });
+
+    const lock = lockOf(cwd) as { items: Record<string, { version: string }> };
+    lock.items["soft"]!.version = "0.0.1";
+    writeFileSync(join(cwd, "nativra.lock.json"), JSON.stringify(lock));
+    expect(status("--outdated")).toEqual({ exit: 1, soft: "update-available" });
+
+    writeFileSync(join(mirror, "items/soft.json"), "not json");
+    expect(status("--outdated")).toEqual({ exit: 1, soft: "registry-unavailable" });
+
+    rmSync(join(mirror, "items/soft.json"));
+    expect(status("--installed")).toEqual({ exit: 0, soft: "not-in-registry" });
+  });
+
   it("list --installed says a registry is unavailable rather than that the item is gone", () => {
     const cwd = project();
     const config = JSON.parse(readFileSync(join(cwd, "nativra.json"), "utf8")) as Record<string, unknown>;

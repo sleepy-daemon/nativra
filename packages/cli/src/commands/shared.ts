@@ -36,6 +36,11 @@ export async function listAllItemsWithFailures(client: RegistryClient): Promise<
   return { items, unavailable };
 }
 
+/** Whether a registry request failed because the file isn't there, not because of an outage. */
+export function isMissing(err: Error): boolean {
+  return /: 404\b|ENOENT/.test(err.message);
+}
+
 /** Reads nativra.lock.json, or prints why it can't be used and exits (it is never overwritten). */
 export async function readLockOrExit(cwd: string): Promise<LockFile> {
   try {

@@ -33,7 +33,7 @@ import {
   type PackageDependency,
 } from "../installer.js";
 import { installWarnings } from "./add.js";
-import { markFailed, printable, readLockOrExit } from "./shared.js";
+import { isMissing, markFailed, printable, readLockOrExit } from "./shared.js";
 import { ensureNativeWindTheme, installedStyleId, installedThemeId } from "../theme-css.js";
 
 interface DroppedFile {
@@ -71,7 +71,7 @@ async function droppedFiles(cwd: string, item: RegistryItem, entry: LockEntry, c
 async function isRetired(client: RegistryClient, lock: LockFile, target: string, error: Error, override: boolean): Promise<boolean> {
   const id = target.split("/").pop() ?? target;
   const entry = lock.items[id];
-  if (!entry || !/: 404\b|ENOENT/.test(error.message)) return false;
+  if (!entry || !isMissing(error)) return false;
   // Still listed: one of its dependencies is what's missing.
   const listed = await client.listItems(override ? "default" : (entry.registry ?? "default")).catch(() => null);
   return listed !== null && !listed.some((i) => i.id === id);
