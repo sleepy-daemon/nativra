@@ -5,7 +5,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ---
 
-## [Unreleased]
+## [v0.5.1] - 2027-01-01
 
 ### 🐛 Fixes
 - `list --installed` no longer says the installed style (`soft`) is "not in the registry", and `list --outdated` reports its updates.
@@ -22,10 +22,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - `phone-input`: `toE164` keeps the leading 0 where it is part of the number: Italy, San Marino, Vatican City, Côte d'Ivoire, Benin, Burkina Faso, Congo and Tajikistan.
 - `error-boundary` renders nothing, not the error screen, when it has no children.
 - `use-infinite-scroll`: `retry` after a failed refresh refreshes again instead of adding duplicate rows.
+- The CLI installs on Node 20 again with Yarn: a dependency had started to require Node 22.
 - Docs playground: what you type while an item downloads is kept.
 
 ### 🔒 Security
-- Patched `node-forge`, `ws`, `js-yaml`, `minimatch`, `glob`, `postcss-selector-parser` and `ua-parser-js` in the repository's own tooling. `nativra-cli` and `nativra-mcp` don't depend on the vulnerable versions.
+- Patched `node-forge`, `ws`, `js-yaml`, `minimatch`, `glob`, `css-what`, `postcss-selector-parser` and `ua-parser-js` in the repository's own tooling. `nativra-cli` and `nativra-mcp` don't depend on the vulnerable versions.
 
 ### 📦 Dependencies
 - `nativra diff` uses jsdiff 10, which is faster on large files. The docs site uses Shiki 4.
