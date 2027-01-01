@@ -6,7 +6,7 @@ import ora from "ora";
 import { createClient, parseItemRef } from "../client.js";
 import { loadConfig } from "../config.js";
 import type { RegistryItem } from "@nativra/registry-schema";
-import { destPathFor, filesForTarget, normalizeEol, readLock, renderFile, sameContent } from "../install.js";
+import { installedFiles, normalizeEol, readLock, renderFile, sameContent } from "../install.js";
 import { printable } from "./shared.js";
 
 export function registerDiffCommand(program: Command) {
@@ -27,15 +27,14 @@ export function registerDiffCommand(program: Command) {
       const ref = parseItemRef(id);
       // --registry replaces every configured source with one "default" source. Otherwise an
       // installed item is compared against the registry it was installed from.
+      const lock = await readLock(options.cwd).catch((err: Error) => {
+        console.error(chalk.yellow(`  ⚠ ${err.message} Comparing against the ${ref.registry} registry.`));
+        return null;
+      });
+      const entry = lock?.items[ref.id];
       let registry = ref.registry;
       if (options.registry) registry = "default";
-      else if (!id.includes("/")) {
-        const lock = await readLock(options.cwd).catch((err: Error) => {
-          console.error(chalk.yellow(`  ⚠ ${err.message} Comparing against the default registry.`));
-          return null;
-        });
-        registry = lock?.items[ref.id]?.registry ?? "default";
-      }
+      else if (!id.includes("/")) registry = entry?.registry ?? "default";
 
       const spinner = ora(`Fetching registry version of "${printable(id)}"...`).start();
       let item: RegistryItem;
@@ -49,19 +48,18 @@ export function registerDiffCommand(program: Command) {
         process.exit(1);
       }
 
-      const targetFiles = filesForTarget(item, config);
-
       let hasDiff = false;
       const counts = { differ: 0, match: 0, missing: 0 };
 
-      for (const file of targetFiles) {
-        // Shared path resolution (Plan Section 3.3)
-        const localPath = destPathFor(options.cwd, item, file, config);
-
+      for (const { file, dest: localPath } of installedFiles(options.cwd, item, entry, config)) {
         let localContent: string;
         try {
           localContent = await readFile(localPath, "utf8");
-        } catch {
+        } catch (err) {
+          if ((err as NodeJS.ErrnoException).code !== "ENOENT") {
+            console.error(chalk.red(`\n✗ Could not read ${printable(localPath)}: ${(err as Error).message}\n`));
+            process.exit(1);
+          }
           console.log(chalk.yellow(`${options.summary ? "" : "\n"}  Not installed: ${printable(localPath)}`));
           hasDiff = true;
           counts.missing++;

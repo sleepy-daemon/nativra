@@ -142,6 +142,16 @@ export async function applyThemeCss(cwd: string, id: string, styleId?: string): 
   }
 }
 
+/** Puts the theme and style in theme.ts and style.ts back into global.css when its block names others. */
+export async function syncThemeCss(cwd: string, lock: LockFile): Promise<void> {
+  const css = await findGlobalCss(cwd);
+  const block = css ? THEME_BLOCK.exec(await readFile(css, "utf8")) : null;
+  const theme = installedThemeId(lock);
+  const style = installedStyleId(lock);
+  if (!block || !theme || !ownsSlot(lock, theme, "theme")) return;
+  if (block[1] !== theme || (style && !block[0].includes(`/* style: ${style} */`))) await applyThemeCss(cwd, theme, style);
+}
+
 export { TAILWIND_CONFIG_NAMES };
 
 /** Path of the project's Tailwind config, whichever extension it uses, or null. */

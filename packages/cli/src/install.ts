@@ -157,6 +157,31 @@ export function destPathFor(cwd: string, item: RegistryItem, file: SourceFile, c
   return assertChildOfRoot(cwd, target, "destination file path");
 }
 
+/**
+ * Where an installed item's files are: normally `destPathFor` each one. `theme add --as` saves a
+ * theme under another name, and theme.ts then belongs to a different theme, so a theme's file is
+ * looked for at the paths its lock entry tracks.
+ */
+export function installedFiles(
+  cwd: string,
+  item: RegistryItem,
+  entry: LockEntry | undefined,
+  config: NativraConfig
+): Array<{ file: SourceFile; dest: string }> {
+  const shipped = filesForTarget(item, config).map((file) => ({ file, dest: destPathFor(cwd, item, file, config) }));
+  const [only] = shipped;
+  if (item.type !== "theme" || !entry || !only || shipped.length > 1) return shipped;
+  const tracked: Array<{ file: SourceFile; dest: string }> = [];
+  for (const key of Object.keys(entry.files)) {
+    try {
+      tracked.push({ file: only.file, dest: resolveLockFilePath(cwd, key) });
+    } catch {
+      // an unsafe entry is never touched; `remove` reports it
+    }
+  }
+  return tracked;
+}
+
 export async function fileExists(path: string): Promise<boolean> {
   try {
     await access(path);
@@ -194,6 +219,11 @@ export interface LockRecordMeta {
   registry?: string | undefined;
   /** absolute destination path -> registry SHA-256 of the source written there */
   upstream?: Record<string, string> | undefined;
+  /**
+   * Some of the item's files still hold what was installed before (edited, or skipped), so the
+   * recorded version stays and `list --outdated` keeps reporting the update.
+   */
+  incomplete?: boolean | undefined;
 }
 
 export interface LockFile {
@@ -267,11 +297,13 @@ export function recordLockEntry(
     if (upstream) (entry.upstream ??= {})[key] = upstream.toLowerCase();
   }
   if (Object.keys(entry.files).length === 0) return;
-  entry.version = item.version;
+  if (!meta.incomplete) entry.version = item.version;
   entry.type = item.type;
   if (meta.registry && meta.registry !== "default") entry.registry = meta.registry;
   else delete entry.registry;
-  const deps = (item.registryDependencies ?? []).map((d) => d.id);
+  // A file that was not replaced may still import what the old version depended on.
+  const kept = meta.incomplete ? (entry.dependencies ?? []) : [];
+  const deps = [...new Set([...kept, ...(item.registryDependencies ?? []).map((d) => d.id)])];
   if (deps.length > 0) entry.dependencies = deps;
   else delete entry.dependencies;
   lock.items[item.id] = entry;

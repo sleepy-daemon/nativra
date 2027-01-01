@@ -83,6 +83,14 @@ import { useHaptics } from "@/hooks/useHaptics";
     expect(result).toContain('from "$1/hooks/x"');
   });
 
+  it("never rewrites an import twice when one folder's alias looks like another's canonical path", () => {
+    const config = NativraConfigSchema.parse({ componentsDir: "blocks/ui", blocksDir: "screens" });
+    const input = 'import { Pressable } from "@/components/ui/Pressable";\nimport { Hero } from "@/blocks/Hero";\n';
+    const result = transformFileImports(input, config);
+    expect(result).toContain('from "@/blocks/ui/Pressable"');
+    expect(result).toContain('from "@/screens/Hero"');
+  });
+
   it("rewrites theme imports and cross-directory sibling imports", () => {
     const config = NativraConfigSchema.parse({ componentsDir: "components/ui", blocksDir: "components/blocks", themesDir: "theme" });
     const input = `import { Card } from "./Card";

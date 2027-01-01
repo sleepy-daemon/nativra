@@ -33,7 +33,8 @@ function session(target: Target = "stylesheet") {
     clear: () => (output.length = 0),
     setTarget: (t) => (currentTarget = t),
   });
-  return { shell, files: () => files, output, target: () => currentTarget };
+  const edit = (path: string, content: string) => (files = { ...files, [path]: content });
+  return { shell, files: () => files, edit, output, target: () => currentTarget };
 }
 
 describe("playground CLI", () => {
@@ -68,6 +69,15 @@ describe("playground CLI", () => {
     expect(s.files()["lib/themes/theme.ts"]).toBeDefined();
   });
 
+  it("installs a dependency two items share once, without calling it skipped", async () => {
+    const s = session();
+    await s.shell.run("nativra add button badge");
+    const out = s.output.join("\n");
+    expect(out.match(/Written: components\/ui\/Pressable\.tsx/g)).toHaveLength(1);
+    expect(out).not.toContain("Skipped");
+    expect(out).not.toContain("Kept installed");
+  });
+
   it("keeps existing files unless --overwrite", async () => {
     const s = session();
     await s.shell.run("nativra add badge");
@@ -77,6 +87,23 @@ describe("playground CLI", () => {
     expect(s.files()["components/ui/Badge.tsx"]).toBe("// mine");
     await s.shell.run("nativra add badge --overwrite");
     expect(s.files()["components/ui/Badge.tsx"]).not.toBe("// mine");
+  });
+
+  it.each(["nativra add button", "nativra theme add rose"])("keeps what was typed while '%s' downloads", async (command) => {
+    const s = session("nativewind");
+    // Hashing is the last step that yields before the files are saved.
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    const typing = vi.spyOn(crypto.subtle, "digest").mockImplementation((...args) => {
+      s.edit("App.tsx", "// typed meanwhile");
+      s.edit("global.css", "/* mine */");
+      return digest(...args);
+    });
+    await s.shell.run(command);
+    typing.mockRestore();
+    expect(s.files()["App.tsx"]).toBe("// typed meanwhile");
+    expect(s.files()["global.css"]).toContain("/* mine */");
+    expect(s.files()["global.css"]).toContain("NATIVRA THEME START");
+    expect(s.files()["lib/themes/theme.ts"]).toBeDefined();
   });
 
   it("reports unknown items and commands without throwing", async () => {

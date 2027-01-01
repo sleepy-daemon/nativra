@@ -50,6 +50,9 @@ updates:
       # React 19 types arrive with the SDK upgrade (the docs app already has its own).
       - dependency-name: "@types/react"
         update-types: ["version-update:semver-major"]
+      # commander 15 needs Node 22.12; nativra-cli supports Node 20.
+      - dependency-name: "commander"
+        update-types: ["version-update:semver-major"]
     groups:
       production-dependencies:
         dependency-type: "production"

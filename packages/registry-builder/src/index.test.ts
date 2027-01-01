@@ -190,6 +190,22 @@ describe("checkAccessibility", () => {
     expect(checkAccessibility(withSource('<View accessibilityRole={x ? "adjustable" : undefined} />'))).toHaveLength(1);
     expect(checkAccessibility(withSource('<View accessibilityRole="adjustable" onAccessibilityAction={f} />'))).toEqual([]);
     expect(checkAccessibility(withSource('<View accessibilityRole="button" />'))).toEqual([]);
+    expect(checkAccessibility(withSource('<View accessibilityRole="button" accessibilityHint="adjustable" />'))).toEqual([]);
+    expect(checkAccessibility(withSource('<View accessibilityRole="button" /><View accessibilityRole="adjustable" />'))).toHaveLength(1);
+  });
+
+  it("finds an adjustable role whatever its spacing or line breaks", () => {
+    for (const role of ['= "adjustable"', ' = "adjustable"', '=\n"adjustable"', '={ "adjustable" }', '={\n  x ? "adjustable" : undefined\n}']) {
+      expect(checkAccessibility(withSource(`<View accessibilityRole${role} />`)), role).toHaveLength(1);
+    }
+  });
+
+  it("stays fast on a source that repeats an unfinished role", () => {
+    const start = performance.now();
+    expect(checkAccessibility(withSource("accessibilityRole={{".repeat(20_000)))).toEqual([]);
+    expect(checkAccessibility(withSource(`accessibilityRole${" ".repeat(100_000)}`))).toEqual([]);
+    expect(checkAccessibility(withSource(`accessibilityRole={${"\n'".repeat(100_000)}`))).toEqual([]);
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 
   it("requires Pressable over Touchable* and a role or label on every Pressable", () => {

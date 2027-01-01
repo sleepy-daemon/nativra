@@ -33,12 +33,41 @@
       "dependsOn": [
         "^build",
         "build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/registry/**",
+        "$TURBO_ROOT$/dist/registry/**"
       ]
     },
     "nativra-mcp#test": {
       "dependsOn": [
         "^build",
         "build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/registry/**",
+        "$TURBO_ROOT$/dist/registry/**"
+      ]
+    },
+    "@nativra/registry-tests#test": {
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/registry/**"
+      ]
+    },
+    "@nativra/docs#test": {
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/registry/**",
+        "$TURBO_ROOT$/scripts/build-registry.mjs"
       ]
     },
     "dev": {

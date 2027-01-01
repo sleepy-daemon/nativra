@@ -16,3 +16,12 @@ export const useLayoutEffect = () => undefined;
 export const useMemo = () => undefined;
 export const useRef = () => undefined;
 export const useState = () => undefined;
+export const StyleSheet = { create: <T>(styles: T) => styles };
+export class Component<P> {
+  constructor(readonly props: P) {}
+}
+export const forwardRef = <T>(render: T) => render;
+/** The JSX runtime: an element is its type and props. */
+export const jsx = (type: unknown, props: unknown) => ({ type, props });
+export { jsx as jsxs, jsx as jsxDEV };
+export default { forwardRef };

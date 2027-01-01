@@ -33,8 +33,8 @@ The server acts on the directory it starts in. Each tool also takes an absolute 
 | `nativra_diff` | Compare an installed item with the registry (`summary` for one line per file) |
 | `nativra_update` | Update installed items; files you edited are skipped, never overwritten |
 | `nativra_remove` | Remove items, backed up first; refused for edited files or items others need, unless `force` |
-| `nativra_rollback` | Undo the last operation on an item; refused when its files were edited since |
-| `nativra_audit` | Score adoption, token use and accessibility; `fix` migrates `<TouchableOpacity>` to `<Pressable>` |
+| `nativra_rollback` | Undo the last overwrite, update or removal of an item (use `nativra_remove` after a plain add); refused when its files were edited since |
+| `nativra_audit` | Score adoption, token use and accessibility; `fix` migrates `<TouchableOpacity>` to `<Pressable>` and lists the files changed and skipped |
 | `nativra_doctor` | Check the setup and report problems |
 
 `nativra_add` keeps existing files unless `overwrite` is set. Overwritten files are backed up, so `nativra_rollback` restores them. Everything that replaces or removes a file backs it up first. Nothing here can force an update or a rollback over your edits: do that yourself with the CLI.

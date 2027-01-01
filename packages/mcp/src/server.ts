@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { ITEM_REF, resolveProjectRoot, runCli, type CliResult } from "./run-cli.js";
+import { ITEM_REF, resolveProjectRoot, runCli, runCliWrite, type CliResult } from "./run-cli.js";
 
 declare const __NATIVRA_VERSION__: string;
 const VERSION = typeof __NATIVRA_VERSION__ === "string" ? __NATIVRA_VERSION__ : "0.0.0-dev";
@@ -69,7 +69,7 @@ export function createServer(): McpServer {
       description:
         "Search every configured registry by id, name, description or tag. Returns matching items with their type and status. " +
         "Set includeDocs to also inline the Markdown usage docs of the first 10 matches.",
-      inputSchema: { query: z.string().min(1).max(100), includeDocs: z.boolean().optional(), cwd },
+      inputSchema: { query: z.string().max(100).regex(/^[^-]/, 'A search text that doesn\'t start with "-"'), includeDocs: z.boolean().optional(), cwd },
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     ({ query, includeDocs, cwd: dir }) =>
@@ -120,10 +120,10 @@ export function createServer(): McpServer {
       title: "Initialize Nativra",
       description: "Create nativra.json in a React Native / Expo project, with detected defaults. Fails if one already exists.",
       inputSchema: { cwd },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
     },
     ({ cwd: dir }) =>
-      guarded(async () => fromCli(await runCli(["init", "--yes"], await resolveProjectRoot(dir))))
+      guarded(async () => fromCli(await runCliWrite(["init", "--yes"], await resolveProjectRoot(dir))))
   );
 
   server.registerTool(
@@ -147,7 +147,7 @@ export function createServer(): McpServer {
         const args = ["add", ...items, "--yes", installDependencies ? "--install" : "--no-install"];
         if (dryRun) args.push("--dry-run");
         if (overwrite) args.push("--overwrite");
-        return fromCli(await runCli(args, await resolveProjectRoot(dir), 600_000));
+        return fromCli(await runCliWrite(args, await resolveProjectRoot(dir), 600_000));
       })
   );
 
@@ -173,7 +173,7 @@ export function createServer(): McpServer {
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
     ({ items = [], dryRun, cwd: dir }) =>
-      guarded(async () => fromCli(await runCli(["update", ...items, ...(dryRun ? ["--dry-run"] : [])], await resolveProjectRoot(dir), 600_000)))
+      guarded(async () => fromCli(await runCliWrite(["update", ...items, ...(dryRun ? ["--dry-run"] : [])], await resolveProjectRoot(dir), 600_000)))
   );
 
   server.registerTool(
@@ -201,7 +201,7 @@ export function createServer(): McpServer {
       annotations: { readOnlyHint: false, destructiveHint: true },
     },
     ({ items, force, cwd: dir }) =>
-      guarded(async () => fromCli(await runCli(["remove", ...items, "--yes", ...(force ? ["--force"] : [])], await resolveProjectRoot(dir))))
+      guarded(async () => fromCli(await runCliWrite(["remove", ...items, "--yes", ...(force ? ["--force"] : [])], await resolveProjectRoot(dir))))
   );
 
   server.registerTool(
@@ -209,7 +209,7 @@ export function createServer(): McpServer {
     {
       title: "Roll back the last operation on an item",
       description:
-        "Undo the most recent write to an item (add, add --overwrite, update, remove, audit-fix). Restores the files to their state before that operation, from the matching backup snapshot. Refused when files were edited since: the user can run `nativra rollback <id> --force` themselves, which discards those edits for good. Use when a just-performed operation went wrong, or when the user asked to undo.",
+        "Undo the most recent change to an item that replaced or removed files (add with overwrite, update, remove, audit-fix). A plain add keeps no backup, so this fails for it: use nativra_remove to undo one. Restores the files to their state before that operation, from the matching backup snapshot. Refused when files were edited since: the user can run `nativra rollback <id> --force` themselves, which discards those edits for good. Use when a just-performed operation went wrong, or when the user asked to undo.",
       inputSchema: {
         item: itemRef,
         cwd,
@@ -217,7 +217,7 @@ export function createServer(): McpServer {
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
     },
     // No force option: a forced rollback discards edits that no backup holds.
-    ({ item, cwd: dir }) => guarded(async () => fromCli(await runCli(["rollback", item], await resolveProjectRoot(dir))))
+    ({ item, cwd: dir }) => guarded(async () => fromCli(await runCliWrite(["rollback", item], await resolveProjectRoot(dir))))
   );
 
   server.registerTool(
@@ -225,7 +225,7 @@ export function createServer(): McpServer {
     {
       title: "Audit project health",
       description:
-        "Scan the project for Nativra adoption, token hygiene (hardcoded hex colors) and mobile accessibility coverage (interactive elements, dynamic type). Returns a 0-100 score with letter grade and a bounded list of findings. Read-only by default; set fix to also migrate legacy <TouchableOpacity>/<TouchableHighlight> to <Pressable> (files are backed up; `nativra_rollback` on \"audit-fix\" undoes it).",
+        "Scan the project for Nativra adoption, token hygiene (hardcoded hex colors) and mobile accessibility coverage (interactive elements, dynamic type). Returns a 0-100 score with letter grade and a bounded list of findings. Read-only by default; set fix to also migrate legacy <TouchableOpacity>/<TouchableHighlight> to <Pressable> (files are backed up; `nativra_rollback` on \"audit-fix\" undoes it), and list the files it changed and those it skipped with the reason.",
       inputSchema: {
         fix: z.boolean().optional().describe("Also run the auto-fix for legacy <Touchable*> tags. Only when the user asked."),
         minScore: z.number().int().min(0).max(100).optional().describe("Exit the CLI non-zero when the score is below this (surfaces as an error result)."),
@@ -239,7 +239,7 @@ export function createServer(): McpServer {
         if (fix) args.push("--fix", "--yes");
         if (minScore !== undefined) args.push("--min-score", String(minScore));
         // audit exits 1 when the score is below minScore: that is a result, not a failure.
-        return fromJson(await runCli(args, await resolveProjectRoot(dir), 600_000), { findingsExit1: minScore !== undefined });
+        return fromJson(await (fix ? runCliWrite : runCli)(args, await resolveProjectRoot(dir), 600_000), { findingsExit1: minScore !== undefined });
       })
   );
 

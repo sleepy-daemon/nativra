@@ -1,6 +1,6 @@
 {
   "name": "@nativra/config",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Shared ESLint, TypeScript, and test configs for the Nativra monorepo",
   "private": true,
   "type": "module",

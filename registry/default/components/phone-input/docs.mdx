@@ -26,7 +26,7 @@ export function Example() {
 await api.sendOtp(toE164(country, phone));
 ```
 
-`toE164` drops a leading trunk `0` ("0812…" becomes "+62812…"). It doesn't check that the number is valid for the country; use a library such as `libphonenumber-js` on your server for that.
+`toE164` drops a leading trunk `0` ("0812…" becomes "+62812…"), except in countries where the 0 is part of the number, such as Italy ("06 1234…" becomes "+39061234…"). It doesn't check that the number is valid for the country; use a library such as `libphonenumber-js` on your server for that.
 
 ## Props
 

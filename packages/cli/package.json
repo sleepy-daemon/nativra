@@ -1,6 +1,6 @@
 {
   "name": "nativra-cli",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Nativra CLI — add, update, diff, and manage UI components in your React Native project",
   "license": "MIT",
   "type": "module",
@@ -56,7 +56,7 @@
   },
   "dependencies": {
     "chalk": "^5.3.0",
-    "commander": "^15.1.0",
+    "commander": "^14.0.3",
     "diff": "^10.0.1",
     "ora": "^8.1.1",
     "prompts": "^2.4.2",

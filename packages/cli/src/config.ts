@@ -1,7 +1,7 @@
 import { access, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import { REGISTRY_NAME_REGEX } from "@nativra/registry-schema";
+import { REGISTRY_NAME_REGEX, isSafeRegistryPath } from "@nativra/registry-schema";
 import { aliasForDir, type ImportAlias } from "./detect.js";
 import { assertSafeWriteTarget } from "./install.js";
 
@@ -13,21 +13,7 @@ function cleanPath(p: unknown): string | undefined {
   return p.trim().replace(/^[@~]\//, "").replace(/^\.\//, "");
 }
 
-function isSafeRelativeConfigDir(dir: string): boolean {
-  if (!dir || typeof dir !== "string") return false;
-  if (
-    dir.includes("\0") ||
-    /^[a-zA-Z]:/.test(dir) ||
-    dir.startsWith("/") ||
-    dir.startsWith("\\")
-  ) {
-    return false;
-  }
-  const segments = dir.split(/[/\\]/);
-  return !segments.includes("..");
-}
-
-const SafeRelativeDirSchema = z.string().min(1).refine(isSafeRelativeConfigDir, {
+const SafeRelativeDirSchema = z.string().min(1).refine(isSafeRegistryPath, {
   message: "Directory must be a safe relative path within the project root (no '..' or absolute paths)",
 });
 

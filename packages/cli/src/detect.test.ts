@@ -85,6 +85,16 @@ describe("tsconfig parsing", () => {
     expect(await detectImportAlias(dir)).toEqual({ prefix: "~/", baseDir: "src" });
   });
 
+  it("prefers an alias that reaches the install folders over one listed earlier", async () => {
+    const dir = await tempDir();
+    await writeFile(join(dir, "package.json"), "{}");
+    await writeFile(
+      join(dir, "tsconfig.json"),
+      JSON.stringify({ compilerOptions: { paths: { "@assets/*": ["./assets/*"], "@/*": ["./*"] } } })
+    );
+    expect((await detectProjectEnvironment(dir)).importAlias).toEqual({ prefix: "@/", baseDir: "" });
+  });
+
   it("leaves comment markers and trailing-comma lookalikes inside strings alone", () => {
     expect(parseJsonc('{ "url": "https://x.dev/*a*/", "s": "a,}", }')).toEqual({ url: "https://x.dev/*a*/", s: "a,}" });
   });

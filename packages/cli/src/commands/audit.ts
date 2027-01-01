@@ -35,6 +35,10 @@ export interface AuditReport {
   grade: string;
   findings: AuditFinding[];
   fixedCount?: number;
+  /** With --fix: files migrated (with --dry-run, files that would be). */
+  changed?: string[];
+  /** With --fix: files left for the user to migrate by hand, and why. */
+  skipped?: FixResult["skipped"];
 }
 
 const IGNORED_DIRS = new Set([
@@ -533,8 +537,9 @@ export function registerAuditCommand(program: Command) {
         }
       }
       let fixedCount = 0;
+      let plan: FixResult | undefined;
       if (options.fix) {
-        const plan = await planLegacyTouchableFix(options.cwd);
+        plan = await planLegacyTouchableFix(options.cwd);
         if (!options.json) {
           for (const c of plan.changed) console.log(chalk.cyan(`  ~ ${relative(options.cwd, c.file)}`));
           for (const s of plan.skipped) console.log(chalk.yellow(`  ! ${s.file}: skipped — ${s.reason}; migrate manually`));
@@ -567,6 +572,10 @@ export function registerAuditCommand(program: Command) {
       const report = await runProjectAudit(options.cwd);
       if (fixedCount > 0) {
         report.fixedCount = fixedCount;
+      }
+      if (plan) {
+        report.changed = plan.changed.map((c) => relative(options.cwd, c.file).replace(/\\/g, "/"));
+        report.skipped = plan.skipped;
       }
 
       const belowMinimum = minScore !== undefined && report.score < minScore;

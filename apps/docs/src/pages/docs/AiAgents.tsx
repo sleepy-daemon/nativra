@@ -70,8 +70,8 @@ export default function AiAgents() {
             { term: "nativra_diff", desc: "Compare installed files with the registry, as a patch or a one-line-per-file summary." },
             { term: "nativra_update", desc: "Update installed items. Files you edited are skipped and reported." },
             { term: "nativra_remove", desc: "Remove items, with a backup. Refused for edited files or items others need, unless the agent passes force." },
-            { term: "nativra_rollback", desc: "Undo the last operation on an item. Refused when its files were edited since." },
-            { term: "nativra_audit", desc: "Score adoption, token use and accessibility; with fix, migrate TouchableOpacity to Pressable (backed up)." },
+            { term: "nativra_rollback", desc: "Undo the last overwrite, update or removal of an item. A plain add is undone with nativra_remove. Refused when its files were edited since." },
+            { term: "nativra_audit", desc: "Score adoption, token use and accessibility; with fix, migrate TouchableOpacity to Pressable (backed up) and list the files changed and skipped." },
             { term: "nativra_doctor", desc: "Check the setup: config, aliases, NativeWind and dependencies." },
           ]}
         />

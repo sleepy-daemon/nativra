@@ -9,5 +9,5 @@
   },
   // These import sources that need packages of the preview app, which type-checks them.
   "include": ["src/**/*"],
-  "exclude": ["src/elastic.test.ts", "src/cn.test.ts"]
+  "exclude": ["src/elastic.test.ts", "src/cn.test.ts", "src/items.test.ts", "src/use-infinite-scroll.test.ts"]
 }

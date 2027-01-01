@@ -132,7 +132,15 @@ export function registerThemeCommand(program: Command) {
             : destPathFor(options.cwd, item, file, config);
           if (file.hash) upstream[dest] = file.hash;
         }
-        recordLockEntry(lock, options.cwd, item, writes, { registry, upstream });
+        const installed = lock.items[item.id];
+        const written = new Set(Object.keys(writes).map((dest) => toLockKey(options.cwd, dest)));
+        recordLockEntry(lock, options.cwd, item, writes, {
+          // --registry only says where to read from this time.
+          registry: options.registry ? installed?.registry : registry,
+          upstream,
+          // Another saved copy of this theme was not rewritten.
+          incomplete: installed && Object.keys(installed.files).some((key) => !written.has(key)),
+        });
         await writeLock(options.cwd, lock);
         for (const owner of undoHints) console.log(chalk.gray(`  Undo with: nativra rollback ${owner}`));
 
