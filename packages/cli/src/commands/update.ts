@@ -298,7 +298,7 @@ export function registerUpdateCommand(program: Command) {
             // --registry only says where to read from this time.
             registry: options.registry ? entry?.registry : registryOf.get(item.id),
             upstream,
-            incomplete: entry && blocked > blockedBefore,
+            incomplete: blocked > blockedBefore,
           });
           if (entry && Object.keys(entry.files).length === 0) delete lock.items[item.id];
           // Persist after every item so a later failure can't leave updated files with stale hashes.

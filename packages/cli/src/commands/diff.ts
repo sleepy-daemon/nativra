@@ -55,7 +55,11 @@ export function registerDiffCommand(program: Command) {
         let localContent: string;
         try {
           localContent = await readFile(localPath, "utf8");
-        } catch {
+        } catch (err) {
+          if ((err as NodeJS.ErrnoException).code !== "ENOENT") {
+            console.error(chalk.red(`\n✗ Could not read ${printable(localPath)}: ${(err as Error).message}\n`));
+            process.exit(1);
+          }
           console.log(chalk.yellow(`${options.summary ? "" : "\n"}  Not installed: ${printable(localPath)}`));
           hasDiff = true;
           counts.missing++;

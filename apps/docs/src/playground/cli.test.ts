@@ -69,6 +69,15 @@ describe("playground CLI", () => {
     expect(s.files()["lib/themes/theme.ts"]).toBeDefined();
   });
 
+  it("installs a dependency two items share once, without calling it skipped", async () => {
+    const s = session();
+    await s.shell.run("nativra add button badge");
+    const out = s.output.join("\n");
+    expect(out.match(/Written: components\/ui\/Pressable\.tsx/g)).toHaveLength(1);
+    expect(out).not.toContain("Skipped");
+    expect(out).not.toContain("Kept installed");
+  });
+
   it("keeps existing files unless --overwrite", async () => {
     const s = session();
     await s.shell.run("nativra add badge");

@@ -19,6 +19,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Imports are rewritten correctly when one install folder is named like another's default, such as components in `blocks/ui`.
 - `audit --fix --json` lists the `changed` and `skipped` files.
 - MCP server: tools that change a project run one at a time, so items added in parallel are all recorded in the lockfile. `nativra_search` no longer takes a CLI flag as its query.
+- `diff` reports a file it cannot read instead of calling it "not installed".
 - `phone-input`: `toE164` keeps the leading 0 where it is part of the number: Italy, San Marino, Vatican City, Côte d'Ivoire, Benin, Burkina Faso, Congo and Tajikistan.
 - `error-boundary` renders nothing, not the error screen, when it has no children.
 - `use-infinite-scroll`: `retry` after a failed refresh refreshes again instead of adding duplicate rows.

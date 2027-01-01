@@ -35,7 +35,7 @@ export async function resolveProjectRoot(cwd: string | undefined): Promise<strin
   return resolve(root);
 }
 
-/** The last writing command of each project. */
+/** The last writing command of each project that has one running. */
 const writes = new Map<string, Promise<unknown>>();
 
 /**
@@ -48,7 +48,11 @@ export async function runCliWrite(args: string[], cwd: string, timeoutMs?: numbe
   const run = () => runCli(args, cwd, timeoutMs);
   const turn = (writes.get(project) ?? Promise.resolve()).then(run, run);
   writes.set(project, turn);
-  return turn;
+  try {
+    return await turn;
+  } finally {
+    if (writes.get(project) === turn) writes.delete(project);
+  }
 }
 
 const REGISTRY_COMMANDS = new Set(["add", "diff", "info", "list", "search", "update"]);

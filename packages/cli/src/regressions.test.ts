@@ -1273,6 +1273,18 @@ describe("2027-01 audit", () => {
     expect(from()).toBe("acme");
   });
 
+  it("diff reports a file it can't read instead of calling it not installed", () => {
+    const cwd = project();
+    expect(reg(cwd, "add", "badge", "--yes", "--no-install").status).toBe(0);
+    rmSync(join(cwd, "components/ui/Badge.tsx"));
+    expect(reg(cwd, "diff", "badge").out).toContain("Not installed");
+    mkdirSync(join(cwd, "components/ui/Badge.tsx")); // reading a directory fails, but not with ENOENT
+    const r = reg(cwd, "diff", "badge");
+    expect(r.status).toBe(1);
+    expect(r.out).toContain("Could not read");
+    expect(r.out).not.toContain("Not installed");
+  });
+
   it("update refuses an item that isn't installed", () => {
     const cwd = project();
     const r = reg(cwd, "update", "badge");

@@ -440,10 +440,13 @@ export class PlaygroundShell {
     const files = { ...this.host.files() };
     const lock = readLock(files);
     let wroteSlot = false;
+    /** Written by this command: two requested items can share a dependency. */
+    const done = new Set<string>();
     for (const { id, item, prepared } of resolved) {
       if (item.status === "deprecated") this.print(line(`  ⚠ ${item.id} is deprecated${item.deprecationMessage ? `: ${item.deprecationMessage}` : "."}`, "warn"));
       const written: Record<string, string> = {};
       for (const { dest, content, hash } of prepared) {
+        if (done.has(dest) && files[dest] === content) continue;
         if (files[dest] !== undefined) {
           if ((item.type === "theme" || item.type === "style") && item.id !== id) {
             this.print(line(`  → Kept installed ${item.type}: ${dest}`, "muted"));
@@ -456,6 +459,7 @@ export class PlaygroundShell {
         }
         files[dest] = content;
         written[dest] = hash;
+        done.add(dest);
         this.print(line(`  ✓ Written: ${dest}`, "success"));
         if (item.type === "theme" || item.type === "style") wroteSlot = true;
       }
