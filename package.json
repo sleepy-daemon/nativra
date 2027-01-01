@@ -18,8 +18,8 @@
     "@nativra/registry-builder": "workspace:^",
     "@nativra/theme-engine": "workspace:^",
     "@types/node": "^26.6.11",
-    "rimraf": "^6.1.5",
-    "turbo": "^2.11.17",
+    "rimraf": "^6.1.7",
+    "turbo": "^2.11.18",
     "typescript": "^5.7.2"
   },
   "engines": {

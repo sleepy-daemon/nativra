@@ -69,7 +69,7 @@
     "@nativra/theme-engine": "workspace:*",
     "@nativra/utils": "workspace:*",
     "@types/prompts": "^2.4.9",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.7",
     "tsup": "^9.0.0",
     "typescript": "^5.7.2",
     "vitest": "^5.1.2"
