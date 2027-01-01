@@ -9,6 +9,23 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### 🐛 Fixes
 - `list --installed` no longer says the installed style (`soft`) is "not in the registry", and `list --outdated` reports its updates.
+- `update` and `diff` no longer compare a theme saved with `theme add --as` with your active theme. `update --check` failed for these projects, and `update --force` replaced the active theme.
+- `rollback` of a theme switch also restores the colors in `global.css`.
+- `rollback` exits with code 1 when there is no backup and says how to undo a plain `add`. It no longer needs a readable `nativra.json`, so `rollback audit-fix` and restoring a broken config work.
+- An update that skips files you edited no longer counts as done: the item keeps its old version, and `list --outdated` still shows it.
+- `update <item>` refuses items that aren't installed instead of installing them.
+- `--registry` no longer changes the registry recorded for an installed item.
+- `init` picks the `tsconfig` alias that reaches your components when another, such as `@assets/*`, is listed first.
+- Imports are rewritten correctly when one install folder is named like another's default, such as components in `blocks/ui`.
+- `audit --fix --json` lists the `changed` and `skipped` files.
+- MCP server: tools that change a project run one at a time, so items added in parallel are all recorded in the lockfile. `nativra_search` no longer takes a CLI flag as its query.
+- `phone-input`: `toE164` keeps the leading 0 where it is part of the number: Italy, San Marino, Vatican City, Côte d'Ivoire, Benin, Burkina Faso, Congo and Tajikistan.
+- `error-boundary` renders nothing, not the error screen, when it has no children.
+- `use-infinite-scroll`: `retry` after a failed refresh refreshes again instead of adding duplicate rows.
+- Docs playground: what you type while an item downloads is kept.
+
+### 🔒 Security
+- Patched `node-forge`, `ws`, `js-yaml`, `minimatch`, `glob`, `postcss-selector-parser` and `ua-parser-js` in the repository's own tooling. `nativra-cli` and `nativra-mcp` don't depend on the vulnerable versions.
 
 ### 📦 Dependencies
 - `nativra diff` uses jsdiff 10, which is faster on large files. The docs site uses Shiki 4.
