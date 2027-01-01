@@ -8,8 +8,8 @@
     "./eslint": "./eslint.js"
   },
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "^8.76.0",
-    "@typescript-eslint/parser": "^8.76.0",
+    "@typescript-eslint/eslint-plugin": "^8.79.0",
+    "@typescript-eslint/parser": "^8.79.0",
     "eslint": "^10.17.0"
   },
   "license": "MIT",
