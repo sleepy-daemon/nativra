@@ -34,7 +34,7 @@
     "react-markdown": "^10.1.0",
     "react-router": "^8.5.3",
     "remark-gfm": "^4.0.1",
-    "shiki": "^4.8.2"
+    "shiki": "^4.8.3"
   },
   "devDependencies": {
     "@nativra/config": "workspace:*",
