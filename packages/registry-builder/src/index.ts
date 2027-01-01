@@ -69,7 +69,12 @@ export function checkAccessibility(item: RegistryItem): string[] {
   const errors: string[] = [];
   for (const file of item.files) {
     const src = file.content ?? "";
-    if (/accessibilityRole=\{?[^}\n]*["']adjustable["']/.test(src) && !/\bonAccessibilityAction\b/.test(src)) {
+    // Split first, so each piece is read once: one expression over the whole file is quadratic.
+    const adjustable = src
+      .split("accessibilityRole=")
+      .slice(1)
+      .some((value) => /^\{?[^}\n]*["']adjustable["']/.test(value));
+    if (adjustable && !/\bonAccessibilityAction\b/.test(src)) {
       errors.push(`${file.path}: accessibilityRole "adjustable" needs onAccessibilityAction (increment/decrement)`);
     }
     // Pressable is the primitive: Touchable* is what `nativra audit` tells users to migrate away from.
