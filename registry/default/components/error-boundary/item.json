@@ -4,7 +4,7 @@
   "description": "Mobile crash recovery error boundary card with diagnostic summary and retry action.",
   "type": "component",
   "status": "stable",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "stylingTargets": [
     "nativewind",
     "stylesheet"

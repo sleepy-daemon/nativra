@@ -38,10 +38,14 @@ const DEFAULT_LABELS: PhoneInputLabels = {
   phone: "Phone number",
 };
 
+/** Countries without a trunk prefix, where a leading 0 is part of the number. */
+const KEEPS_ZERO = new Set(["BF", "BJ", "CG", "CI", "IT", "SM", "TJ", "VA"]);
+
 /** "+6281234567890" from the country and the national number; a leading trunk 0 is dropped. */
 export function toE164(countryCode: string, national: string): string {
   const country = countryByCode(countryCode);
-  const digits = national.replace(/\D/g, "").replace(/^0+/, "");
+  const typed = national.replace(/\D/g, "");
+  const digits = country && KEEPS_ZERO.has(country.code) ? typed : typed.replace(/^0+/, "");
   return country && digits ? `+${country.dial}${digits}` : "";
 }
 

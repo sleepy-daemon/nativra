@@ -23,6 +23,8 @@ export function useInfiniteScroll<T, C = string>({ fetchPage, enabled = true }: 
 
   const cursor = useRef<C | undefined>(undefined);
   const inFlight = useRef(false);
+  /** Whether the last request was a first page, so retry repeats the same one. */
+  const lastReset = useRef(true);
   // Bumped by every refresh: a page requested before it is dropped when it arrives.
   const generation = useRef(0);
   const fetchRef = useRef(fetchPage);
@@ -39,6 +41,7 @@ export function useInfiniteScroll<T, C = string>({ fetchPage, enabled = true }: 
     if (inFlight.current && !reset) return;
     const gen = reset ? ++generation.current : generation.current;
     inFlight.current = true;
+    lastReset.current = reset;
     if (reset) setRefreshing(true);
     else setLoading(true);
     setError(null);
@@ -73,7 +76,7 @@ export function useInfiniteScroll<T, C = string>({ fetchPage, enabled = true }: 
   const refresh = useCallback(() => void load(true), [load]);
 
   /** Repeats the request that failed. */
-  const retry = useCallback(() => void load(items.length === 0), [load, items.length]);
+  const retry = useCallback(() => void load(lastReset.current), [load]);
 
   useEffect(() => {
     if (enabled) void load(true);

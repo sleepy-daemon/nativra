@@ -37,7 +37,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   };
 
   override render() {
-    if (this.state.hasError || !this.props.children) {
+    if (this.state.hasError) {
       const title = this.props.fallbackTitle ?? "Something went wrong";
       const message =
         this.props.fallbackMessage ??
@@ -47,7 +47,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       return <ErrorFallback title={title} message={message} onReset={this.handleReset} />;
     }
 
-    return this.props.children;
+    return this.props.children ?? null;
   }
 }
 
