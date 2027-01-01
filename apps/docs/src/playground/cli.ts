@@ -399,14 +399,22 @@ export class PlaygroundShell {
     ]);
   }
 
+  /** An item's files as this project would get them. Everything slow happens here, before the project is read. */
+  private prepare(item: RegistryItem, items: RegistryItem[], config: NativraConfig) {
+    return Promise.all(
+      filesForTarget(item, config).map(async (file) => {
+        const content = transformFileImports(file.content ?? "", config, crossImports(item, items, config));
+        return { dest: destPath(item, file, config), content, hash: await sha256(content) };
+      })
+    );
+  }
+
   private async add(ids: string[], flags: Record<string, string | true>) {
     if (ids.length === 0) throw new Error("No components specified. Usage: npx nativra-cli add <components...>");
     const overwrite = flags.overwrite === true || flags["on-conflict"] === "overwrite";
-    const files = { ...this.host.files() };
-    const config = readConfig(files);
-    const lock = readLock(files);
+    const config = readConfig(this.host.files());
     const npm = new Map<string, string>();
-    let wroteSlot = false;
+    const resolved: Array<{ id: string; item: RegistryItem; prepared: Array<{ dest: string; content: string; hash: string }> }> = [];
 
     for (const id of ids) {
       this.print(line(`\n📦 Resolving ${id}...`, "command"));
@@ -424,31 +432,35 @@ export class PlaygroundShell {
         );
       }
       this.print(line(`✔ Resolved ${items.length} item(s)`, "success"));
+      for (const item of items) resolved.push({ id, item, prepared: await this.prepare(item, items, config) });
+    }
 
-      for (const item of items) {
-        if (item.status === "deprecated") this.print(line(`  ⚠ ${item.id} is deprecated${item.deprecationMessage ? `: ${item.deprecationMessage}` : "."}`, "warn"));
-        const written: Record<string, string> = {};
-        for (const file of filesForTarget(item, config)) {
-          const dest = destPath(item, file, config);
-          if (files[dest] !== undefined) {
-            if ((item.type === "theme" || item.type === "style") && item.id !== id) {
-              this.print(line(`  → Kept installed ${item.type}: ${dest}`, "muted"));
-              continue;
-            }
-            if (!overwrite) {
-              this.print(line(`  → Skipped (existing file): ${dest}. Use --overwrite to replace it.`, "muted"));
-              continue;
-            }
+    // No await from here to setFiles: the editor stays usable during the downloads above, and
+    // saving a copy of the project taken before them would discard what was typed.
+    const files = { ...this.host.files() };
+    const lock = readLock(files);
+    let wroteSlot = false;
+    for (const { id, item, prepared } of resolved) {
+      if (item.status === "deprecated") this.print(line(`  ⚠ ${item.id} is deprecated${item.deprecationMessage ? `: ${item.deprecationMessage}` : "."}`, "warn"));
+      const written: Record<string, string> = {};
+      for (const { dest, content, hash } of prepared) {
+        if (files[dest] !== undefined) {
+          if ((item.type === "theme" || item.type === "style") && item.id !== id) {
+            this.print(line(`  → Kept installed ${item.type}: ${dest}`, "muted"));
+            continue;
           }
-          const content = transformFileImports(file.content ?? "", config, crossImports(item, items, config));
-          files[dest] = content;
-          written[dest] = await sha256(content);
-          this.print(line(`  ✓ Written: ${dest}`, "success"));
-          if (item.type === "theme" || item.type === "style") wroteSlot = true;
+          if (!overwrite) {
+            this.print(line(`  → Skipped (existing file): ${dest}. Use --overwrite to replace it.`, "muted"));
+            continue;
+          }
         }
-        recordLock(lock, item, written);
-        for (const dep of item.npmDependencies ?? []) npm.set(dep.package, dep.version);
+        files[dest] = content;
+        written[dest] = hash;
+        this.print(line(`  ✓ Written: ${dest}`, "success"));
+        if (item.type === "theme" || item.type === "style") wroteSlot = true;
       }
+      recordLock(lock, item, written);
+      for (const dep of item.npmDependencies ?? []) npm.set(dep.package, dep.version);
     }
 
     writeLockTo(files, lock);
@@ -553,19 +565,20 @@ export class PlaygroundShell {
     const item = await getItem(id);
     if (item.type !== "theme") throw new Error(`"${id}" is a ${item.type}, not a theme.`);
 
+    const config = readConfig(this.host.files());
+    const prepared = await this.prepare(item, [item], config);
+
+    // No await from here to setFiles, as in `add`.
     const files = { ...this.host.files() };
-    const config = readConfig(files);
     const lock = readLock(files);
     const written: Record<string, string> = {};
-    for (const file of filesForTarget(item, config)) {
-      const dest = destPath(item, file, config);
+    for (const { dest, content, hash } of prepared) {
       if (files[dest] !== undefined && !flags.overwrite) {
         this.print(line(`  → Skipped (existing file): ${dest}. Use --overwrite to switch themes.`, "warn"));
         continue;
       }
-      const content = transformFileImports(file.content ?? "", config);
       files[dest] = content;
-      written[dest] = await sha256(content);
+      written[dest] = hash;
       this.print(line(`  ✓ Written: ${dest}`, "success"));
     }
     recordLock(lock, item, written);

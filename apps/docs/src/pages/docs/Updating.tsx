@@ -111,7 +111,8 @@ export default function Updating() {
           <p>
             Before an operation changes files, the CLI copies the current versions into <code>.nativra/backups/&lt;id&gt;/&lt;timestamp&gt;/</code>{" "}
             with a <code>manifest.json</code>. <code>rollback</code> restores the newest snapshot for an item and consumes it, so
-            running it again goes one step further back. Files the operation created are removed.
+            running it again goes one step further back. Files the operation created are removed. A plain <code>add</code> replaces
+            nothing and keeps no backup: undo it with <code>remove</code>.
           </p>
           <p>
             <code>nativra backups list</code> shows what each <code>rollback</code> would restore. The newest 10 backups per item are
@@ -125,7 +126,7 @@ export default function Updating() {
             { term: "update", desc: "Backs up every file it is about to replace, per item." },
             { term: "add --overwrite", desc: "Backs up every existing file it replaces, per item." },
             { term: "remove", desc: <>Backs up the item&apos;s files and its lockfile entry. <C>rollback &lt;id&gt;</C> restores both.</> },
-            { term: "theme add --overwrite", desc: "Backs up the existing theme file under the theme's id." },
+            { term: "theme add --overwrite", desc: "Backs up the existing theme file under the id of the theme it replaces. Rolling back restores global.css too." },
             { term: "audit --fix", desc: <>Backs up every file it rewrites under <C>audit-fix</C>. Undo with <C>rollback audit-fix</C>.</> },
           ]}
         />

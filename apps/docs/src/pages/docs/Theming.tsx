@@ -137,8 +137,9 @@ export default function Theming() {
         <CommandLine command="npx nativra-cli theme add midnight --overwrite --apply-css" switcher />
         <P>
           <p>
-            <code>--overwrite</code> replaces <code>theme.ts</code> (the old one is backed up — undo with{" "}
-            <code>nativra rollback midnight</code>). <code>--apply-css</code> rewrites the CSS variables for NativeWind; it
+            <code>--overwrite</code> replaces <code>theme.ts</code> (the old one is backed up under the theme it
+            replaces — undo with <code>nativra rollback zinc</code> if you had zinc, which also restores the colors in{" "}
+            <code>global.css</code>). <code>--apply-css</code> rewrites the CSS variables for NativeWind; it
             is harmless with StyleSheet.
           </p>
         </P>
