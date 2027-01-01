@@ -71,9 +71,9 @@ export function checkAccessibility(item: RegistryItem): string[] {
     const src = file.content ?? "";
     // Split first, so each piece is read once: one expression over the whole file is quadratic.
     const adjustable = src
-      .split("accessibilityRole=")
+      .split(/accessibilityRole\s*=\s*/)
       .slice(1)
-      .some((value) => /^(?:\{[^}\n]*)?["']adjustable["']/.test(value));
+      .some((value) => /^(?:\{[^}]*)?["']adjustable["']/.test(value));
     if (adjustable && !/\bonAccessibilityAction\b/.test(src)) {
       errors.push(`${file.path}: accessibilityRole "adjustable" needs onAccessibilityAction (increment/decrement)`);
     }
