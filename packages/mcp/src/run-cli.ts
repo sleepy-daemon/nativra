@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { stat } from "node:fs/promises";
+import { realpath, stat } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 
@@ -33,6 +33,22 @@ export async function resolveProjectRoot(cwd: string | undefined): Promise<strin
   const info = await stat(root).catch(() => null);
   if (!info?.isDirectory()) throw new Error(`cwd "${root}" is not a directory`);
   return resolve(root);
+}
+
+/** The last writing command of each project. */
+const writes = new Map<string, Promise<unknown>>();
+
+/**
+ * `runCli` for commands that change the project, one at a time per project: agents call tools in
+ * parallel, and two CLI processes would overwrite each other's nativra.lock.json.
+ * shortcut: only covers this server; a CLI in another terminal can still clash, use a lock file if that happens.
+ */
+export async function runCliWrite(args: string[], cwd: string, timeoutMs?: number): Promise<CliResult> {
+  const project = await realpath(cwd);
+  const run = () => runCli(args, cwd, timeoutMs);
+  const turn = (writes.get(project) ?? Promise.resolve()).then(run, run);
+  writes.set(project, turn);
+  return turn;
 }
 
 const REGISTRY_COMMANDS = new Set(["add", "diff", "info", "list", "search", "update"]);

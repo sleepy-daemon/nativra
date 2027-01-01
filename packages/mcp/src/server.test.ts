@@ -111,6 +111,30 @@ describe("nativra MCP server", () => {
     expect(r.body).toMatch(/item id/i);
   });
 
+  it("records every item when several adds arrive at once", async () => {
+    const cwd = project();
+    await call("nativra_init", { cwd });
+    const items = ["use-disclosure", "use-keyboard", "badge", "separator"];
+    const results = await Promise.all(items.map((item) => call("nativra_add", { items: [item], installDependencies: false, cwd })));
+    expect(results.map((r) => r.isError)).toEqual(items.map(() => false));
+    const lock = JSON.parse(readFileSync(join(cwd, "nativra.lock.json"), "utf8")) as { items: Record<string, unknown> };
+    expect(Object.keys(lock.items)).toEqual(expect.arrayContaining(items));
+  });
+
+  it("reports a rollback with nothing to undo as an error", async () => {
+    const cwd = project();
+    await call("nativra_init", { cwd });
+    await call("nativra_add", { items: ["use-disclosure"], installDependencies: false, cwd });
+    const r = await call("nativra_rollback", { item: "use-disclosure", cwd });
+    expect(r.isError).toBe(true);
+    expect(r.body).toContain("remove");
+  });
+
+  it("rejects a search query that reads as a CLI option", async () => {
+    const r = await call("nativra_search", { query: "--help", cwd: project() });
+    expect(r.isError).toBe(true);
+  });
+
   it("removes and rolls back, but never discards edits on rollback", async () => {
     const cwd = project();
     await call("nativra_init", { cwd });
